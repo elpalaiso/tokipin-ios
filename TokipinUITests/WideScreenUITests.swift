@@ -179,11 +179,10 @@ final class WideScreenUITests: XCTestCase {
         print("window \(window.size), keyboard \(keyboard.frame.height), left \(window.height - keyboard.frame.height)")
         XCTAssertTrue(today.exists && today.frame.midX < window.midX, "the calendar pane stays")
         XCTAssertGreaterThanOrEqual(field.frame.minX, window.midX - 1, "the editor stays in the day pane")
-        let tools = app.otherElements["입력 종류"].firstMatch
-        if tools.exists {
-            XCTAssertLessThanOrEqual(tools.frame.maxY, keyboard.frame.minY + 1, "tool bar above the keyboard")
-            XCTAssertGreaterThan(tools.frame.maxY, keyboard.frame.minY - 80, "and right above it, not padded twice")
-        }
+        let tools = app.descendants(matching: .any)["입력 종류"].firstMatch
+        XCTAssertTrue(tools.waitForExistence(timeout: 3), "the editor's tool bar")
+        XCTAssertLessThanOrEqual(tools.frame.maxY, keyboard.frame.minY + 1, "tool bar above the keyboard")
+        XCTAssertGreaterThan(tools.frame.maxY, keyboard.frame.minY - 80, "and right above it, not padded twice")
     }
 
     /// v0.4 §3 (7efb087): saving in two panes keeps the calendar pane's level (월간 stays 월간).

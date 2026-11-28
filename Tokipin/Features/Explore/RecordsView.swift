@@ -61,6 +61,7 @@ struct RecordsMonthPage: View {
     @Environment(RecordStore.self) private var store
     @Environment(AppModel.self) private var app
     @Environment(\.shownLevel) private var shownLevel
+    @Environment(\.paneRole) private var paneRole
     let month: MonthKey
     let onLongPress: (DayKey) -> Void
 
@@ -85,6 +86,10 @@ struct RecordsMonthPage: View {
                 }
             }
             .scrollIndicators(.hidden)
+            .onScrollPhaseChange { _, phase in
+                // Two panes: while a finger moves the calendar, the day pane does not move it (§4).
+                if paneRole == .calendar { app.calendarScrolling = phase == .interacting || phase == .decelerating }
+            }
             .onAppear { scroll(proxy, days: days, to: app.selectedDay, anchorY: nil) }
             .onChange(of: app.reveal) { _, request in
                 guard let request, (shownLevel ?? app.level) == .records, request.day.monthKey == month else { return }

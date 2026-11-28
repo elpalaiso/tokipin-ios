@@ -6,6 +6,7 @@ struct MonthView: View {
     @Environment(RecordStore.self) private var store
     @Environment(AppModel.self) private var app
     @Environment(\.shownLevel) private var shownLevel
+    @Environment(\.paneRole) private var paneRole
     @Environment(SampleTour.self) private var tour: SampleTour?
     @State private var gestureOrigin: CGFloat?
     @State private var visibleMonth: MonthKey?
@@ -47,6 +48,9 @@ struct MonthView: View {
                     .padding(.bottom, 24)
                 }
                 .onScrollPhaseChange { _, phase, context in
+                    // Two panes: while a finger moves the calendar (or it coasts), the day pane does
+                    // not move it (§4). Programmatic scrolls (reveal) do not count.
+                    if paneRole == .calendar { app.calendarScrolling = phase == .interacting || phase == .decelerating }
                     guard let tour, tour.guided, tour.cue == .monthScroll, (shownLevel ?? app.level) == .month else { return }
                     if phase == .interacting { gestureOrigin = context.geometry.contentOffset.y }
                     if phase == .idle { gestureOrigin = nil }

@@ -74,3 +74,19 @@ final class PinchAreaTests: XCTestCase {
         XCTAssertFalse(PinchCatcher.accepts(CGPoint(x: 660, y: 500), in: pane))
     }
 }
+
+/// v0.4 §4: while a finger moves the calendar pane, following the day pane is dropped.
+@MainActor
+final class FollowWhileScrollingTests: XCTestCase {
+    func testNoFollowWhileTheCalendarIsScrolled() {
+        let app = AppModel()
+        app.twoPane = true
+        app.setNavigationStateForTests(level: .day, dayReturnLevel: .month, selectedDay: DayKey(year: 2026, month: 3, day: 1), recordsMonth: nil)
+        app.calendarScrolling = true
+        app.followInCalendar(listedMonths: [])
+        XCTAssertNil(app.reveal, "no request while the calendar is being scrolled")
+        app.calendarScrolling = false
+        app.followInCalendar(listedMonths: [])
+        XCTAssertEqual(app.reveal?.day, DayKey(year: 2026, month: 3, day: 1), "followed once the calendar is still")
+    }
+}

@@ -72,6 +72,8 @@ final class AppModel {
     private(set) var recordsMonth: MonthKey = DayKey.today.monthKey
     /// True while two fingers pinch; pagers cancel any unsettled horizontal move.
     var isPinching = false
+    /// The pane the current pinch is in (nil when none).
+    var pinchingRole: PaneRole?
     /// The device's local date. Refreshed when the app becomes active or the day/time zone
     /// changes; never moves the selection by itself.
     var today: DayKey = .today
@@ -128,13 +130,16 @@ final class AppModel {
 
     /// The calendar pane's content area in window coordinates (set by ExploreView in that role).
     @ObservationIgnored var calendarViewport: CGRect = .zero
+    /// True while the calendar pane's list is dragged or decelerating (set by its scroll views).
+    @ObservationIgnored var calendarScrolling = false
 
     /// Two panes: after the day pane changed the date, the calendar pane brings it into view without
     /// a tick, moving only as much as needed (v0.4 §4): nothing when the date (the card in 기록한 날)
     /// is already visible; in 기록한 날 a month change only to a listed month, and within the same
     /// month nothing when the date has no card.
     func followInCalendar(listedMonths: [MonthKey], dayHasRecords: Bool = true) {
-        guard twoPane else { return }
+        // Not while a finger moves the calendar (or it is still coasting); the request is dropped.
+        guard twoPane, !calendarScrolling else { return }
         let shown = calendarLevel
         if shown == .records {
             let month = selectedDay.monthKey

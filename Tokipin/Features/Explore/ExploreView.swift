@@ -17,6 +17,8 @@ extension EnvironmentValues {
     /// False inside a pane: the window draws the backdrop once (v0.4 §2), so a screen covering a
     /// pane hides what it covers instead of painting its own gradient over it.
     @Entry var drawsOwnBackground: Bool = true
+    /// Which pane a view is in, so a pinch only cancels the swipes of its own pane.
+    @Entry var paneRole: PaneRole = .single
 }
 
 /// Home: the four explore levels with a shared header, "오늘" and "+".
@@ -356,6 +358,7 @@ struct ExploreView: View {
         let liveScale = active && pinchActive && !reduceMotion ? min(max(pinchScale, 0.5), 2.0) : 1
         return content()
             .environment(\.shownLevel, shown)
+            .environment(\.paneRole, role)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .scaleEffect(liveScale * (layerScale[level] ?? 1), anchor: zoomAnchor)
             .opacity(active ? 1 : 0)
@@ -399,9 +402,10 @@ struct ExploreView: View {
         // Only pinches that start on the calendar content count (not header or bottom bar).
         guard contentFrame.contains(point) else { pinchActive = false; return }
         pinchActive = true
-        // Only the one column's own pager listens to this; a calendar-pane pinch must not cancel a
-        // swipe in the day pane (v0.4 §4).
-        app.isPinching = role == .single
+        // Pagers in the pinching pane settle back (no month/day commit with a pinch, v0.2); a
+        // calendar-pane pinch never cancels a swipe in the day pane (v0.4 §4).
+        app.isPinching = true
+        app.pinchingRole = role
         pinchScale = 1
         pinchAnchor = app.pinchTarget(at: point, in: shown, visibleIn: contentFrame)
         let focus = pinchAnchor.map { CGPoint(x: $0.frame.midX, y: $0.frame.midY) } ?? point
@@ -414,6 +418,7 @@ struct ExploreView: View {
     /// The anchored date keeps its place on screen in the next view.
     private func finishPinch(_ scale: CGFloat) {
         app.isPinching = false
+        app.pinchingRole = nil
         guard pinchActive else { return }
         pinchActive = false
         let from = shown

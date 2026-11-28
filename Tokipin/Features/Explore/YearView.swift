@@ -5,6 +5,7 @@ struct YearView: View {
     @Environment(RecordStore.self) private var store
     @Environment(AppModel.self) private var app
     @Environment(\.shownLevel) private var shownLevel
+    @Environment(\.paneRole) private var paneRole
     @State private var visibleYear: Int?
     @State private var didInitialScroll = false
     /// Width of the pane (or column) the year view is drawn in.
@@ -41,6 +42,10 @@ struct YearView: View {
             }
             .scrollIndicators(.hidden)
             .scrollPosition(id: $visibleYear, anchor: .top)
+            .onScrollPhaseChange { _, phase in
+                // Two panes: while a finger moves the calendar, the day pane does not move it (§4).
+                if paneRole == .calendar { app.calendarScrolling = phase == .interacting || phase == .decelerating }
+            }
             .onAppear {
                 guard !didInitialScroll else { return }
                 didInitialScroll = true

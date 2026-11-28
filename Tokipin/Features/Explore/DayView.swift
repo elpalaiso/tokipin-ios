@@ -48,6 +48,9 @@ struct SwipePager<Page: View>: View {
     @ViewBuilder let page: (Int) -> Page
 
     @Environment(AppModel.self) private var app
+    @Environment(\.paneRole) private var paneRole
+    /// A pinch in this pager's own pane (the other pane's pinch leaves it alone).
+    private var pinchHere: Bool { app.isPinching && (app.pinchingRole ?? paneRole) == paneRole }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var offset: CGFloat = 0
     @State private var axis: InteractionRules.Axis = .undecided
@@ -69,7 +72,7 @@ struct SwipePager<Page: View>: View {
             .simultaneousGesture(drag(width: width))
         }
         .clipped()
-        .onChange(of: app.isPinching) { _, pinching in
+        .onChange(of: pinchHere) { _, pinching in
             if pinching { cancelDrag() }
         }
         .onChange(of: touching) { _, isTouching in
@@ -101,7 +104,7 @@ struct SwipePager<Page: View>: View {
                 let delta = InteractionRules.swipeDelta(
                     width: width, dx: value.translation.width, dy: value.translation.height,
                     vx: value.velocity.width, region: region, systemEdgeBack: fromEdge,
-                    osCancel: app.isPinching)
+                    osCancel: pinchHere)
                 settle(delta: delta, width: width)
             }
     }

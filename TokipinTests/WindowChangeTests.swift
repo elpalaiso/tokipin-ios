@@ -312,12 +312,21 @@ final class WindowChangeTests: XCTestCase {
         app.requestReveal(DayKey(year: 2025, month: 6, day: 10))
         await wait(1.2)
         let scroll = try XCTUnwrap(views(UIScrollView.self, in: window).filter { $0.frame.width > 300 }.max { $0.contentSize.height < $1.contentSize.height })
-        // Nudge the list so the month title is not at the top: a re-anchor would show.
-        scroll.setContentOffset(CGPoint(x: 0, y: scroll.contentOffset.y - 60), animated: false)
-        await wait()
-        let before = scroll.contentOffset.y
+        _ = scroll
+        await wait(1.0)
+        // June 11 is on screen next to June 10: following asks for no reveal (the request would
+        // re-anchor the list; the scroll offset itself also moves with SwiftUI's own settling).
+        // Precondition: the list has settled with June 11 inside the calendar pane.
+        let june11 = PinchTarget.day(DayKey(year: 2025, month: 6, day: 11))
+        for _ in 0..<15 where !(app.pinchFrames[.month]?[june11].map { app.calendarViewport.contains($0) } ?? false) || app.calendarScrolling {
+            await wait(0.2)
+        }
+        let revealBefore = app.reveal?.id
+        let dbg = "viewport=\(app.calendarViewport) frame=\(String(describing: app.pinchFrames[.month]?[.day(DayKey(year: 2025, month: 6, day: 11))])) count=\(app.pinchFrames[.month]?.count ?? -1) scrolling=\(app.calendarScrolling)"
         app.selectInDay(DayKey(year: 2025, month: 6, day: 11), listedMonths: [], dayHasRecords: false)
-        await wait(1.2)
-        XCTAssertEqual(scroll.contentOffset.y, before, accuracy: 1, "a visible date does not move the calendar pane")
+        XCTAssertEqual(app.reveal?.id, revealBefore, "a visible date does not move the calendar pane \(dbg)")
+        // A date far away is not visible: following asks for it.
+        app.selectInDay(DayKey(year: 2025, month: 1, day: 20), listedMonths: [], dayHasRecords: false)
+        XCTAssertEqual(app.reveal?.day, DayKey(year: 2025, month: 1, day: 20), "a hidden date is brought into view")
     }
 }
