@@ -4,6 +4,7 @@ import SwiftUI
 /// Both page with the finger 1:1 (UX v0.1 §2): the body by one day, the rail by one week.
 struct DayView: View {
     @Environment(AppModel.self) private var app
+    @Environment(RecordStore.self) private var store
     let onUndo: (PendingUndo) -> Void
     let onError: (Error) -> Void
 
@@ -29,7 +30,8 @@ struct DayView: View {
     }
 
     private func move(_ days: Int) {
-        app.select(min(app.selectedDay.adding(days: days), CalendarRange.lastWritableDay(today: app.today)))
+        let day = min(app.selectedDay.adding(days: days), CalendarRange.lastWritableDay(today: app.today))
+        app.selectInDay(day, listedMonths: RecordedMonths.visible(recordedMonths: store.recordedMonths, today: app.today), dayHasRecords: !store.items(on: day).isEmpty)
     }
 }
 
@@ -46,6 +48,9 @@ struct SwipePager<Page: View>: View {
     @ViewBuilder let page: (Int) -> Page
 
     @Environment(AppModel.self) private var app
+    @Environment(\.paneRole) private var paneRole
+    /// A pinch in this pager's own pane (the other pane's pinch leaves it alone).
+    private var pinchHere: Bool { app.isPinching && (app.pinchingRole ?? paneRole) == paneRole }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var offset: CGFloat = 0
     @State private var axis: InteractionRules.Axis = .undecided
@@ -67,7 +72,7 @@ struct SwipePager<Page: View>: View {
             .simultaneousGesture(drag(width: width))
         }
         .clipped()
-        .onChange(of: app.isPinching) { _, pinching in
+        .onChange(of: pinchHere) { _, pinching in
             if pinching { cancelDrag() }
         }
         .onChange(of: touching) { _, isTouching in
@@ -99,7 +104,7 @@ struct SwipePager<Page: View>: View {
                 let delta = InteractionRules.swipeDelta(
                     width: width, dx: value.translation.width, dy: value.translation.height,
                     vx: value.velocity.width, region: region, systemEdgeBack: fromEdge,
-                    osCancel: app.isPinching)
+                    osCancel: pinchHere)
                 settle(delta: delta, width: width)
             }
     }
@@ -153,6 +158,7 @@ struct SwipePager<Page: View>: View {
 /// 일~토 (or the device's week start) for the week containing `center`.
 struct WeekRail: View {
     @Environment(AppModel.self) private var app
+    @Environment(RecordStore.self) private var store
     let center: DayKey
 
     var body: some View {
@@ -162,7 +168,7 @@ struct WeekRail: View {
             ForEach(0..<7, id: \.self) { offset in
                 let day = start.adding(days: offset)
                 let selected = day == center
-                Button { app.select(day) } label: {
+                Button { app.selectInDay(day, listedMonths: RecordedMonths.visible(recordedMonths: store.recordedMonths, today: app.today), dayHasRecords: !store.items(on: day).isEmpty) } label: {
                     VStack(spacing: 8) {
                         Text(symbols[offset])
                             .font(.brand(12))

@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Search words, emoji, places, times and dates; results grouped by day, newest first.
 struct SearchView: View {
+    @Environment(\.drawsOwnBackground) private var drawsOwnBackground
     @Environment(RecordStore.self) private var store
     @Environment(AppModel.self) private var app
     @FocusState private var focused: Bool
@@ -9,7 +10,7 @@ struct SearchView: View {
     var body: some View {
         @Bindable var app = app
         ZStack {
-            BrandBackground()
+            if drawsOwnBackground { BrandBackground() }
             VStack(spacing: 0) {
                 HStack(spacing: 10) {
                     CircleIconButton(accessibilityLabel: "검색 닫기", action: close) {
@@ -117,6 +118,13 @@ struct SearchView: View {
         app.isSearching = false
         app.searchHighlight = nil
         app.searchQuery = ""
+        if app.twoPane {
+            // Two panes: the calendar pane goes back to its view and shows the selected date
+            // (the result's date when one was opened); nothing else moves.
+            app.searchReturn = nil
+            app.requestReveal(app.selectedDay)
+            return
+        }
         if let (level, day) = app.searchReturn {
             app.navigate(to: day, level: level, haptic: false)
             app.requestReveal(day)

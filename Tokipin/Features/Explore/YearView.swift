@@ -4,10 +4,18 @@ import SwiftUI
 struct YearView: View {
     @Environment(RecordStore.self) private var store
     @Environment(AppModel.self) private var app
+    @Environment(\.shownLevel) private var shownLevel
+    @Environment(\.paneRole) private var paneRole
     @State private var visibleYear: Int?
     @State private var didInitialScroll = false
+    /// Width of the pane (or column) the year view is drawn in.
+    @State private var paneWidth: CGFloat = 0
 
     var body: some View {
+        content.onGeometryChange(for: CGFloat.self) { $0.size.width } action: { paneWidth = $0 }
+    }
+
+    private var content: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 20) {
@@ -34,6 +42,10 @@ struct YearView: View {
             }
             .scrollIndicators(.hidden)
             .scrollPosition(id: $visibleYear, anchor: .top)
+            .onScrollPhaseChange { _, phase in
+                // Two panes: while a finger moves the calendar, the day pane does not move it (§4).
+                if paneRole == .calendar { app.calendarScrolling = phase == .interacting || phase == .decelerating }
+            }
             .onAppear {
                 guard !didInitialScroll else { return }
                 didInitialScroll = true
@@ -41,7 +53,7 @@ struct YearView: View {
                 proxy.scrollTo(clamped(app.focusedMonth.year), anchor: .top)
             }
             .onChange(of: app.reveal) { _, request in
-                guard let request, app.level == .year else { return }
+                guard let request, (shownLevel ?? app.level) == .year else { return }
                 let year = clamped(request.day.year)
                 openGap(for: year)
                 Task { @MainActor in
@@ -52,7 +64,7 @@ struct YearView: View {
             }
             .onChange(of: visibleYear) { _, year in
                 // Only the visible year changes while scrolling.
-                if let year, app.level == .year, year != app.focusedMonth.year {
+                if let year, (shownLevel ?? app.level) == .year, year != app.focusedMonth.year {
                     app.focusedMonth = MonthKey(year: year, month: app.focusedMonth.month)
                 }
             }
@@ -101,9 +113,8 @@ struct YearView: View {
         .glassCard(cornerRadius: 22, fill: Palette.surface.opacity(0.78))
     }
 
-    @Environment(\.horizontalSizeClass) private var sizeClass
-    /// Phones: 3×4. Wide screens: 4×3 or 6×2.
-    private var columns: Int { sizeClass == .regular ? 4 : 3 }
+    /// Four months a row from a 560pt pane, three below (v0.4 §2), whatever the size class.
+    private var columns: Int { Adaptive.yearColumns(paneWidth: paneWidth) }
 }
 
 /// Small dot next to a year or month title meaning "has records".

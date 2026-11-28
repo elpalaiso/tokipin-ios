@@ -162,4 +162,171 @@ final class WindowChangeTests: XCTestCase {
         }
         XCTAssertEqual(app.editorDay, day)
     }
+
+    /// UX v0.4: two panes on a wide window, one column when narrowed, and back. The editor is a
+    /// layer of the pane container, so the same field keeps text, caret and focus throughout.
+    func testEditorKeepsItsFieldBetweenTwoPanesAndOneColumn() async throws {
+        let (store, app, usage) = try await makeEnvironment()
+        host(RootView().environment(store).environment(app).environment(usage))
+        await wait(1.5)
+        XCTAssertTrue(app.twoPane, "a 13-inch iPad window shows two panes")
+        let day = DayKey(year: 2026, month: 11, day: 27)
+        app.openEditor(for: day)
+        await wait(1.2)
+        let field = try XCTUnwrap(inputFields(in: window).first)
+        if !field.isFirstResponder { field.becomeFirstResponder() }
+        field.insertText("봄바람")
+        let caret = try XCTUnwrap(field.position(from: field.beginningOfDocument, offset: 1))
+        field.selectedTextRange = field.textRange(from: caret, to: caret)
+        await wait()
+        // The editor sits in the day pane: narrower than the window.
+        XCTAssertLessThanOrEqual(field.window!.convert(field.bounds, from: field).width, Adaptive.paneMaxWidth)
+        let full = window.bounds.size
+        for size in [CGSize(width: 500, height: full.height), full] {
+            await resize(width: size.width, height: size.height)
+            XCTAssertEqual(app.twoPane, size.width >= Adaptive.twoPaneMinWidth)
+            let now = try XCTUnwrap(inputFields(in: window).first)
+            XCTAssertTrue(now === field, "the editor's field was rebuilt at \(size)")
+            XCTAssertEqual(now.text, "봄바람")
+            XCTAssertEqual(now.offset(from: now.beginningOfDocument, to: now.selectedTextRange!.start), 1)
+            XCTAssertTrue(now.isFirstResponder)
+        }
+    }
+
+    /// UX v0.4 §4: a date tapped in the calendar pane opens in the day pane; the calendar keeps its
+    /// level; one tick, none for the date already shown; back goes up from the calendar's level.
+    func testTwoPaneNavigationKeepsTheCalendarLevel() async throws {
+        let (store, app, usage) = try await makeEnvironment()
+        var ticks = 0
+        app.hapticSink = { ticks += 1 }
+        app.hapticsEnabled = { true }
+        host(RootView().environment(store).environment(app).environment(usage))
+        await wait(1.5)
+        XCTAssertTrue(app.twoPane)
+        app.setLevel(.month)
+        ticks = 0
+        app.openDay(DayKey(year: 2026, month: 11, day: 12))
+        XCTAssertEqual(app.level, .day)
+        XCTAssertEqual(app.calendarLevel, .month)
+        XCTAssertEqual(ticks, 1)
+        app.openDay(DayKey(year: 2026, month: 11, day: 12))
+        XCTAssertEqual(ticks, 1, "the date already shown")
+        app.setLevel(.month)
+        XCTAssertEqual(ticks, 1, "the level the calendar already shows")
+        app.goToday()
+        XCTAssertEqual(ticks, 1, "오늘 is silent")
+    }
+
+    /// Split View ⅓ cannot be driven from tests; this is the nearest: the window narrowed to a
+    /// third (375pt) with the compact size class Split View gives, while editing, and back.
+    func testEditorKeepsItsFieldThroughACompactThirdWidthAndBack() async throws {
+        let (store, app, usage) = try await makeEnvironment()
+        host(RootView().environment(store).environment(app).environment(usage))
+        await wait(1.5)
+        app.openEditor(for: DayKey(year: 2026, month: 11, day: 27))
+        await wait(1.2)
+        let field = try XCTUnwrap(inputFields(in: window).first)
+        if !field.isFirstResponder { field.becomeFirstResponder() }
+        field.insertText("귤잼")
+        await wait()
+        let full = window.bounds.size
+        let root = try XCTUnwrap(window.rootViewController)
+        root.traitOverrides.horizontalSizeClass = .compact
+        await resize(width: 375, height: full.height)
+        XCTAssertEqual(root.traitCollection.horizontalSizeClass, .compact)
+        XCTAssertFalse(app.twoPane)
+        var now = try XCTUnwrap(inputFields(in: window).first)
+        XCTAssertTrue(now === field)
+        XCTAssertEqual(now.text, "귤잼")
+        XCTAssertTrue(now.isFirstResponder)
+        root.traitOverrides.horizontalSizeClass = .regular
+        await resize(width: full.width, height: full.height)
+        XCTAssertTrue(app.twoPane)
+        now = try XCTUnwrap(inputFields(in: window).first)
+        XCTAssertTrue(now === field)
+        XCTAssertEqual(now.text, "귤잼")
+        XCTAssertTrue(now.isFirstResponder)
+    }
+
+    /// v0.4 review: crossing the 600pt boundary keeps the first explore screen (one column ↔
+    /// calendar pane): the search field and the month list are the same instances afterwards.
+    func testSearchAndMonthListSurviveCrossingTheTwoPaneBoundary() async throws {
+        let (store, app, usage) = try await makeEnvironment()
+        for month in 1...12 { try store.save(day: DayKey(year: 2025, month: month, day: 10), items: [RecordItem(kind: .word, value: "달\(month)")]) }
+        host(RootView().environment(store).environment(app).environment(usage))
+        await wait(1.5)
+        XCTAssertTrue(app.twoPane)
+        app.setLevel(.month, haptic: false)
+        await wait()
+        let scroll = try XCTUnwrap(views(UIScrollView.self, in: window).filter { $0.frame.width > 300 }.max { $0.contentSize.height < $1.contentSize.height })
+        scroll.setContentOffset(CGPoint(x: 0, y: max(scroll.contentOffset.y - 1200, 0)), animated: false)
+        await wait()
+        app.isSearching = true
+        await wait()
+        let field = try XCTUnwrap(views(UITextField.self, in: window).first)
+        if !field.isFirstResponder { field.becomeFirstResponder() }
+        field.insertText("달")
+        await wait()
+        let full = window.bounds.size
+        for size in [CGSize(width: 500, height: full.height), full] {
+            await resize(width: size.width, height: size.height)
+            XCTAssertEqual(app.twoPane, size.width >= Adaptive.twoPaneMinWidth)
+            let now = try XCTUnwrap(views(UITextField.self, in: window).first)
+            XCTAssertTrue(now === field, "the search field was rebuilt at \(size)")
+            XCTAssertEqual(now.text, "달")
+            XCTAssertTrue(now.isFirstResponder)
+            XCTAssertTrue(views(UIScrollView.self, in: window).contains { $0 === scroll }, "the month list was rebuilt at \(size)")
+        }
+    }
+
+    /// v0.4 review: in two panes `app.level` is 일간 after a date tap, yet the calendar pane still
+    /// shows the month view and must answer 오늘 (§4: both panes show today).
+    func testTodayReachesTheCalendarPaneWhileTheDayPaneWasUsedLast() async throws {
+        let (store, app, usage) = try await makeEnvironment()
+        for month in 1...12 { try store.save(day: DayKey(year: 2025, month: month, day: 10), items: [RecordItem(kind: .word, value: "달\(month)")]) }
+        host(RootView().environment(store).environment(app).environment(usage))
+        await wait(1.5)
+        app.setLevel(.month, haptic: false)
+        await wait()
+        app.openDay(DayKey(year: 2025, month: 3, day: 10))
+        XCTAssertEqual(app.level, .day)
+        await wait()
+        let scroll = try XCTUnwrap(views(UIScrollView.self, in: window).filter { $0.frame.width > 300 }.max { $0.contentSize.height < $1.contentSize.height })
+        scroll.setContentOffset(.zero, animated: false)
+        await wait()
+        app.goToday()
+        await wait(1.2)
+        XCTAssertGreaterThan(scroll.contentOffset.y, 200, "the calendar pane scrolled to today")
+    }
+
+    /// v0.4 §4 (7efb087): the calendar pane follows only as far as needed. A day-pane step to a date
+    /// that is already visible leaves the month list where it is.
+    func testFollowingDoesNotMoveTheCalendarWhenTheDateIsVisible() async throws {
+        let (store, app, usage) = try await makeEnvironment()
+        for month in 1...12 { try store.save(day: DayKey(year: 2025, month: month, day: 10), items: [RecordItem(kind: .word, value: "달\(month)")]) }
+        host(RootView().environment(store).environment(app).environment(usage))
+        await wait(1.5)
+        app.setLevel(.month, haptic: false)
+        await wait()
+        app.openDay(DayKey(year: 2025, month: 6, day: 10))
+        app.requestReveal(DayKey(year: 2025, month: 6, day: 10))
+        await wait(1.2)
+        let scroll = try XCTUnwrap(views(UIScrollView.self, in: window).filter { $0.frame.width > 300 }.max { $0.contentSize.height < $1.contentSize.height })
+        _ = scroll
+        await wait(1.0)
+        // June 11 is on screen next to June 10: following asks for no reveal (the request would
+        // re-anchor the list; the scroll offset itself also moves with SwiftUI's own settling).
+        // Precondition: the list has settled with June 11 inside the calendar pane.
+        let june11 = PinchTarget.day(DayKey(year: 2025, month: 6, day: 11))
+        for _ in 0..<15 where !(app.pinchFrames[.month]?[june11].map { app.calendarViewport.contains($0) } ?? false) || app.calendarScrolling {
+            await wait(0.2)
+        }
+        let revealBefore = app.reveal?.id
+        let dbg = "viewport=\(app.calendarViewport) frame=\(String(describing: app.pinchFrames[.month]?[.day(DayKey(year: 2025, month: 6, day: 11))])) count=\(app.pinchFrames[.month]?.count ?? -1) scrolling=\(app.calendarScrolling)"
+        app.selectInDay(DayKey(year: 2025, month: 6, day: 11), listedMonths: [], dayHasRecords: false)
+        XCTAssertEqual(app.reveal?.id, revealBefore, "a visible date does not move the calendar pane \(dbg)")
+        // A date far away is not visible: following asks for it.
+        app.selectInDay(DayKey(year: 2025, month: 1, day: 20), listedMonths: [], dayHasRecords: false)
+        XCTAssertEqual(app.reveal?.day, DayKey(year: 2025, month: 1, day: 20), "a hidden date is brought into view")
+    }
 }
