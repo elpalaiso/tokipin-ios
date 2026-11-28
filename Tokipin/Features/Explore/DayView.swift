@@ -194,6 +194,11 @@ struct WeekRail: View {
 /// One page of 일간: the shared empty art on an empty day, else the day's items.
 struct DayPage: View {
     @Environment(RecordStore.self) private var store
+    @Environment(AppModel.self) private var app
+    @State private var position = ScrollPosition(edge: .top)
+    /// The offset still to reach after appearing in a new layout; until then nothing is recorded.
+    @State private var restoring: CGFloat?
+    @State private var appeared = false
     let day: DayKey
     let onUndo: (PendingUndo) -> Void
     let onError: (Error) -> Void
@@ -211,6 +216,30 @@ struct DayPage: View {
             }
         }
         .scrollIndicators(.hidden)
+        .scrollPosition($position)
+        // The selected day's offset outlives this view: one column ↔ two panes builds a new one.
+        .onScrollGeometryChange(for: [CGFloat].self) { g in
+            // [offset from the top, the furthest it can go]
+            [g.contentOffset.y + g.contentInsets.top,
+             max(0, g.contentSize.height + g.contentInsets.top + g.contentInsets.bottom - g.containerSize.height)]
+        } action: { _, g in
+            // A new view reports its starting offset before it appears: not the person's scroll.
+            guard appeared else { return }
+            if let target = restoring {
+                // The content may be laid out after the first try: keep trying until the offset is
+                // reached, or as far as this layout's content goes.
+                let reachable = min(target, g[1])
+                if abs(g[0] - reachable) < 1 { restoring = nil } else { position.scrollTo(y: reachable); return }
+            }
+            if day == app.selectedDay { app.dayScroll = (day, max(0, g[0])) }
+        }
+        .onAppear {
+            if let saved = app.dayScroll, saved.day == day, saved.y > 0 {
+                restoring = saved.y
+                position.scrollTo(y: saved.y)
+            }
+            appeared = true
+        }
     }
 }
 

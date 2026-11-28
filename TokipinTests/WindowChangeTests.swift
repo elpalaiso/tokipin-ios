@@ -329,4 +329,37 @@ final class WindowChangeTests: XCTestCase {
         app.selectInDay(DayKey(year: 2025, month: 1, day: 20), listedMonths: [], dayHasRecords: false)
         XCTAssertEqual(app.reveal?.day, DayKey(year: 2025, month: 1, day: 20), "a hidden date is brought into view")
     }
+
+    /// v0.4 §5: the day view's scroll position survives two panes → one column → two panes, even
+    /// though the day pane exists only in two panes (one column shows the day in its own view).
+    func testDayScrollSurvivesCrossingTheTwoPaneBoundary() async throws {
+        let (store, app, usage) = try await makeEnvironment()
+        let day = DayKey(year: 2026, month: 11, day: 12)
+        try store.save(day: day, items: (1...40).map { RecordItem(kind: .word, value: "줄\($0)") })
+        host(RootView().environment(store).environment(app).environment(usage))
+        await wait(1.5)
+        XCTAssertTrue(app.twoPane)
+        app.openDay(day)
+        await wait()
+        func dayScroll() throws -> UIScrollView {
+            // The day's items: the tallest list (the month list is not on screen in one column at 일간).
+            try XCTUnwrap(views(UIScrollView.self, in: window)
+                .filter { (2000...4500).contains($0.contentSize.height) && $0.convert($0.bounds, to: window).midX > (app.twoPane ? window.bounds.midX : 0) }
+                .max { $0.contentSize.height < $1.contentSize.height })
+        }
+        try dayScroll().setContentOffset(CGPoint(x: 0, y: 600), animated: false)
+        await wait()
+        let full = window.bounds.size
+        for size in [CGSize(width: 500, height: full.height), full] {
+            await resize(width: size.width, height: size.height)
+            XCTAssertEqual(app.twoPane, size.width >= Adaptive.twoPaneMinWidth)
+            XCTAssertEqual(app.level, .day)
+            let scroll = try dayScroll()
+            XCTAssertEqual(scroll.contentOffset.y + scroll.adjustedContentInset.top, 600, accuracy: 2, "the day's scroll at \(size)")
+        }
+        // Another day starts at the top.
+        app.openDay(DayKey(year: 2026, month: 11, day: 25))
+        await wait()
+        XCTAssertEqual(app.dayScroll?.y ?? 0, 0)
+    }
 }
