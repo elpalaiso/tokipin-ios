@@ -64,3 +64,13 @@ final class PaneNavigationReplayTests: XCTestCase {
         }
     }
 }
+
+/// v0.4 §4: a pinch takes only touches inside the pane that hosts it.
+final class PinchAreaTests: XCTestCase {
+    func testOnlyTouchesInsideTheCalendarPaneCount() {
+        let pane = CGRect(x: 0, y: 0, width: 640, height: 1000)
+        XCTAssertTrue(PinchCatcher.accepts(CGPoint(x: 600, y: 500), in: pane))
+        // A finger just across the split, in the day pane, is not part of the calendar's pinch.
+        XCTAssertFalse(PinchCatcher.accepts(CGPoint(x: 660, y: 500), in: pane))
+    }
+}

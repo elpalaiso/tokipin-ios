@@ -1,7 +1,10 @@
 import SwiftUI
 import UIKit
 
-/// Reports two-finger pinches anywhere in the window, alongside scrolling and taps.
+/// Reports two-finger pinches on the view it backs, alongside scrolling and taps. The recognizer
+/// sits on the window (so it runs alongside scrolling) but only takes touches inside this view:
+/// in two panes a pinch starts only when both fingers are in the calendar pane, and one finger per
+/// pane stays two one-finger gestures (UX v0.4 §4).
 /// SwiftUI's MagnifyGesture loses to ScrollView and card gestures, so this uses a
 /// UIKit recognizer that runs alongside scrolling.
 struct PinchCatcher: UIViewRepresentable {
@@ -35,6 +38,7 @@ struct PinchCatcher: UIViewRepresentable {
         override func didMoveToWindow() {
             super.didMoveToWindow()
             guard let coordinator else { return }
+            coordinator.area = self
             coordinator.recognizer.view?.removeGestureRecognizer(coordinator.recognizer)
             window?.addGestureRecognizer(coordinator.recognizer)
         }
@@ -43,6 +47,8 @@ struct PinchCatcher: UIViewRepresentable {
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         var parent: PinchCatcher
         let recognizer = UIPinchGestureRecognizer()
+        /// The view whose bounds are the pinch area.
+        weak var area: UIView?
 
         init(parent: PinchCatcher) {
             self.parent = parent
@@ -73,5 +79,15 @@ struct PinchCatcher: UIViewRepresentable {
                                shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
             true
         }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            guard let area else { return false }
+            return PinchCatcher.accepts(touch.location(in: area), in: area.bounds)
+        }
+    }
+
+    /// Whether a touch at `point` (in the pinch area's coordinates) belongs to this pinch area.
+    static func accepts(_ point: CGPoint, in bounds: CGRect) -> Bool {
+        bounds.contains(point)
     }
 }

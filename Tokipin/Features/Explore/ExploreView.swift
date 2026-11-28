@@ -385,7 +385,9 @@ struct ExploreView: View {
         // Only pinches that start on the calendar content count (not header or bottom bar).
         guard contentFrame.contains(point) else { pinchActive = false; return }
         pinchActive = true
-        app.isPinching = true
+        // Only the one column's own pager listens to this; a calendar-pane pinch must not cancel a
+        // swipe in the day pane (v0.4 §4).
+        app.isPinching = role == .single
         pinchScale = 1
         pinchAnchor = app.pinchTarget(at: point, in: shown, visibleIn: contentFrame)
         let focus = pinchAnchor.map { CGPoint(x: $0.frame.midX, y: $0.frame.midY) } ?? point
