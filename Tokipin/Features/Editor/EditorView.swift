@@ -160,6 +160,8 @@ struct EditorView: View {
                     CircleIconButton(accessibilityLabel: "홈으로, 초안 보관", action: close) {
                         Image("IconBack").renderingMode(.template).resizable().scaledToFit()
                     }
+                    // Esc closes the editor and keeps the draft (UX v0.4 §6.3).
+                    .keyboardShortcut(.escape, modifiers: [])
                     Spacer()
                     if !model.items.isEmpty {
                         CircleIconButton(accessibilityLabel: "항목 선택", action: { model.beginSelection(); keyboardWanted = false }) {
@@ -169,6 +171,8 @@ struct EditorView: View {
                     CircleIconButton(accessibilityLabel: "기록 저장", action: finish) {
                         Image("IconCheck").renderingMode(.template).resizable().scaledToFit()
                     }
+                    // ⌘Return saves, like ✓ (UX v0.4 §6.3).
+                    .keyboardShortcut(.return, modifiers: .command)
                     .trialHighlight(tour?.guided == true && trialStep == .save, radius: 22)
                 }
             }

@@ -63,6 +63,8 @@ final class AppModel {
     /// Explore level and day to restore when search closes.
     var searchReturn: (ExploreLevel, DayKey)?
     var isShowingSettings = false
+    /// The open right-click menu, if any.
+    var contextMenu: ContextMenuRequest?
     /// The one undo notice on screen (under the day pane in two panes, see ExploreView).
     var pendingUndo: PendingUndo?
     /// View that opened 일간; closing the day returns there.
@@ -262,13 +264,38 @@ final class AppModel {
 }
 
 /// Registers a view's frame as a pinch anchor while it is on screen.
+/// A right click on a date or month (UX v0.4 §6.3), shown as a menu by the pane it came from.
+struct ContextMenuRequest: Equatable {
+    let target: PinchTarget
+    let role: PaneRole
+}
+
+/// A secondary (right) click from a mouse or trackpad; touches never trigger it.
+struct SecondaryClick: UIGestureRecognizerRepresentable {
+    let action: () -> Void
+
+    func makeUIGestureRecognizer(context: Context) -> UITapGestureRecognizer {
+        let recognizer = UITapGestureRecognizer()
+        recognizer.buttonMaskRequired = .secondary
+        return recognizer
+    }
+
+    func handleUIGestureRecognizerAction(_ recognizer: UITapGestureRecognizer, context: Context) {
+        if recognizer.state == .ended { action() }
+    }
+}
+
 struct PinchTargetModifier: ViewModifier {
     @Environment(AppModel.self) private var app
+    @Environment(\.paneRole) private var paneRole
     let target: PinchTarget
     let level: ExploreLevel
 
     func body(content: Content) -> some View {
         content
+            // Pointer (v0.4 §6.3): a highlight under the pointer, and a right-click menu.
+            .hoverEffect(.highlight)
+            .gesture(SecondaryClick { app.contextMenu = ContextMenuRequest(target: target, role: paneRole) })
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
                 app.pinchFrames[level, default: [:]][target] = $0
             }

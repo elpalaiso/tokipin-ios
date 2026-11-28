@@ -13,6 +13,9 @@ struct PinchCatcher: UIViewRepresentable {
     var onBegin: (CGPoint) -> Void
     var onChange: (CGFloat) -> Void
     var onEnd: (CGFloat) -> Void
+    /// Ctrl + mouse wheel (UX v0.4 §6.3): +1 = wheel away (more detail), -1 = towards; once per
+    /// wheel gesture, at the pointer (window coordinates).
+    var onWheel: ((Int, CGPoint) -> Void)? = nil
 
     func makeUIView(context: Context) -> HostView {
         let view = HostView()
@@ -24,10 +27,12 @@ struct PinchCatcher: UIViewRepresentable {
     func updateUIView(_ view: HostView, context: Context) {
         context.coordinator.parent = self
         context.coordinator.recognizer.isEnabled = isEnabled
+        context.coordinator.wheel.isEnabled = isEnabled && onWheel != nil
     }
 
     static func dismantleUIView(_ view: HostView, coordinator: Coordinator) {
         coordinator.recognizer.view?.removeGestureRecognizer(coordinator.recognizer)
+        coordinator.wheel.view?.removeGestureRecognizer(coordinator.wheel)
     }
 
     func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
@@ -40,13 +45,18 @@ struct PinchCatcher: UIViewRepresentable {
             guard let coordinator else { return }
             coordinator.area = self
             coordinator.recognizer.view?.removeGestureRecognizer(coordinator.recognizer)
+            coordinator.wheel.view?.removeGestureRecognizer(coordinator.wheel)
             window?.addGestureRecognizer(coordinator.recognizer)
+            window?.addGestureRecognizer(coordinator.wheel)
         }
     }
 
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         var parent: PinchCatcher
         let recognizer = UIPinchGestureRecognizer()
+        /// Scroll-only pan (no touches) for Ctrl + wheel.
+        let wheel = UIPanGestureRecognizer()
+        private var lastWheel: TimeInterval = 0
         /// The view whose bounds are the pinch area.
         weak var area: UIView?
 
@@ -58,6 +68,29 @@ struct PinchCatcher: UIViewRepresentable {
             recognizer.cancelsTouchesInView = true
             recognizer.delaysTouchesBegan = false
             recognizer.delegate = self
+            wheel.allowedScrollTypesMask = .all
+            wheel.allowedTouchTypes = []
+            wheel.cancelsTouchesInView = false
+            wheel.addTarget(self, action: #selector(handleWheel(_:)))
+            wheel.delegate = self
+        }
+
+        @objc func handleWheel(_ pan: UIPanGestureRecognizer) {
+            guard pan.state == .ended || pan.state == .changed, let view = pan.view, let area,
+                  PinchCatcher.accepts(pan.location(in: area), in: area.bounds) else { return }
+            let dy = pan.translation(in: view).y
+            guard abs(dy) > 0.5 else { return }
+            let now = ProcessInfo.processInfo.systemUptime
+            defer { lastWheel = now }
+            // Notches closer than this belong to one gesture: one level per gesture.
+            guard now - lastWheel > PinchCatcher.wheelGap else { return }
+            // Content follows the wheel: wheel away scrolls content down (positive translation).
+            parent.onWheel?(dy > 0 ? 1 : -1, pan.location(in: view))
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive event: UIEvent) -> Bool {
+            if gestureRecognizer === wheel { return event.modifierFlags.contains(.control) }
+            return true
         }
 
         @objc func handle(_ recognizer: UIPinchGestureRecognizer) {
@@ -85,6 +118,8 @@ struct PinchCatcher: UIViewRepresentable {
             return PinchCatcher.accepts(touch.location(in: area), in: area.bounds)
         }
     }
+
+    static let wheelGap: TimeInterval = 0.35
 
     /// Whether a touch at `point` (in the pinch area's coordinates) belongs to this pinch area.
     static func accepts(_ point: CGPoint, in bounds: CGRect) -> Bool {
