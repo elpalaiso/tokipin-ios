@@ -278,4 +278,24 @@ final class WindowChangeTests: XCTestCase {
             XCTAssertTrue(views(UIScrollView.self, in: window).contains { $0 === scroll }, "the month list was rebuilt at \(size)")
         }
     }
+
+    /// v0.4 review: in two panes `app.level` is 일간 after a date tap, yet the calendar pane still
+    /// shows the month view and must answer 오늘 (§4: both panes show today).
+    func testTodayReachesTheCalendarPaneWhileTheDayPaneWasUsedLast() async throws {
+        let (store, app, usage) = try await makeEnvironment()
+        for month in 1...12 { try store.save(day: DayKey(year: 2025, month: month, day: 10), items: [RecordItem(kind: .word, value: "달\(month)")]) }
+        host(RootView().environment(store).environment(app).environment(usage))
+        await wait(1.5)
+        app.setLevel(.month, haptic: false)
+        await wait()
+        app.openDay(DayKey(year: 2025, month: 3, day: 10))
+        XCTAssertEqual(app.level, .day)
+        await wait()
+        let scroll = try XCTUnwrap(views(UIScrollView.self, in: window).filter { $0.frame.width > 300 }.max { $0.contentSize.height < $1.contentSize.height })
+        scroll.setContentOffset(.zero, animated: false)
+        await wait()
+        app.goToday()
+        await wait(1.2)
+        XCTAssertGreaterThan(scroll.contentOffset.y, 200, "the calendar pane scrolled to today")
+    }
 }

@@ -4,6 +4,7 @@ import SwiftUI
 struct YearView: View {
     @Environment(RecordStore.self) private var store
     @Environment(AppModel.self) private var app
+    @Environment(\.shownLevel) private var shownLevel
     @State private var visibleYear: Int?
     @State private var didInitialScroll = false
 
@@ -41,7 +42,7 @@ struct YearView: View {
                 proxy.scrollTo(clamped(app.focusedMonth.year), anchor: .top)
             }
             .onChange(of: app.reveal) { _, request in
-                guard let request, app.level == .year else { return }
+                guard let request, (shownLevel ?? app.level) == .year else { return }
                 let year = clamped(request.day.year)
                 openGap(for: year)
                 Task { @MainActor in
@@ -52,7 +53,7 @@ struct YearView: View {
             }
             .onChange(of: visibleYear) { _, year in
                 // Only the visible year changes while scrolling.
-                if let year, app.level == .year, year != app.focusedMonth.year {
+                if let year, (shownLevel ?? app.level) == .year, year != app.focusedMonth.year {
                     app.focusedMonth = MonthKey(year: year, month: app.focusedMonth.month)
                 }
             }

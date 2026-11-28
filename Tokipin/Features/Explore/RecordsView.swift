@@ -4,6 +4,7 @@ import SwiftUI
 /// month's cards vertically, and use the month rail on top to jump or fling across months.
 struct RecordsView: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.shownLevel) private var shownLevel
     @Environment(RecordStore.self) private var store
     let onLongPress: (DayKey) -> Void
     /// Body drag progress (−1…1) mirrored by the rail while the finger is down.
@@ -37,10 +38,10 @@ struct RecordsView: View {
         }
         .onAppear { reconcile(months) }
         .onChange(of: months) { _, list in reconcile(list) }
-        .onChange(of: app.level) { _, level in if level == .records { reconcile(months) } }
+        .onChange(of: shownLevel ?? app.level) { _, level in if level == .records { reconcile(months) } }
         .onChange(of: app.recordsMonth) { _, month in
             // Only a settled month is announced; previews and cancelled drags never are.
-            if app.level == .records, store.days(in: month).isEmpty, UIAccessibility.isVoiceOverRunning {
+            if (shownLevel ?? app.level) == .records, store.days(in: month).isEmpty, UIAccessibility.isVoiceOverRunning {
                 UIAccessibility.post(notification: .announcement, argument: EmptyStateText.month(month))
             }
         }
@@ -59,6 +60,7 @@ struct RecordsView: View {
 struct RecordsMonthPage: View {
     @Environment(RecordStore.self) private var store
     @Environment(AppModel.self) private var app
+    @Environment(\.shownLevel) private var shownLevel
     let month: MonthKey
     let onLongPress: (DayKey) -> Void
 
@@ -85,7 +87,7 @@ struct RecordsMonthPage: View {
             .scrollIndicators(.hidden)
             .onAppear { scroll(proxy, days: days, to: app.selectedDay, anchorY: nil) }
             .onChange(of: app.reveal) { _, request in
-                guard let request, app.level == .records, request.day.monthKey == month else { return }
+                guard let request, (shownLevel ?? app.level) == .records, request.day.monthKey == month else { return }
                 withAnimation(.easeOut(duration: InteractionRules.commitDuration)) {
                     scroll(proxy, days: days, to: request.day, anchorY: request.anchorY)
                 }

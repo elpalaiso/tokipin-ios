@@ -5,6 +5,7 @@ import SwiftUI
 struct MonthView: View {
     @Environment(RecordStore.self) private var store
     @Environment(AppModel.self) private var app
+    @Environment(\.shownLevel) private var shownLevel
     @Environment(SampleTour.self) private var tour: SampleTour?
     @State private var gestureOrigin: CGFloat?
     @State private var visibleMonth: MonthKey?
@@ -46,7 +47,7 @@ struct MonthView: View {
                     .padding(.bottom, 24)
                 }
                 .onScrollPhaseChange { _, phase, context in
-                    guard let tour, tour.guided, tour.cue == .monthScroll, app.level == .month else { return }
+                    guard let tour, tour.guided, tour.cue == .monthScroll, (shownLevel ?? app.level) == .month else { return }
                     if phase == .interacting { gestureOrigin = context.geometry.contentOffset.y }
                     if phase == .idle { gestureOrigin = nil }
                 }
@@ -65,7 +66,7 @@ struct MonthView: View {
                     proxy.scrollTo(clamped(app.focusedMonth), anchor: .top)
                 }
                 .onChange(of: app.reveal) { _, request in
-                    guard let request, app.level == .month else { return }
+                    guard let request, (shownLevel ?? app.level) == .month else { return }
                     // Entering a folded month on purpose opens its period first.
                     let month = clamped(request.day.monthKey)
                     openGap(for: month)
@@ -79,7 +80,7 @@ struct MonthView: View {
         }
         .onChange(of: visibleMonth) { _, month in
             // Scrolling only changes the visible period; the selected day stays (UX v0.1 §2).
-            if let month, app.level == .month { app.focusedMonth = month }
+            if let month, (shownLevel ?? app.level) == .month { app.focusedMonth = month }
         }
     }
 

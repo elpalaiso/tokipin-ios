@@ -85,6 +85,17 @@ final class AppModel {
     @ObservationIgnored var hapticSink: () -> Void = { Haptics.tick() }
     @ObservationIgnored var hapticsEnabled: () -> Bool = { Haptics.isEnabled }
 
+    #if DEBUG
+    /// Tests (PaneNavigationReplayTests): put the navigation state where a shared case starts.
+    func setNavigationStateForTests(level: ExploreLevel, dayReturnLevel: ExploreLevel, selectedDay: DayKey, recordsMonth: MonthKey?) {
+        self.level = level
+        self.dayReturnLevel = dayReturnLevel
+        self.selectedDay = selectedDay
+        focusedMonth = selectedDay.monthKey
+        if let recordsMonth { self.recordsMonth = recordsMonth }
+    }
+    #endif
+
     // MARK: Two panes (UX v0.4)
 
     /// Set by the window container while the window shows the calendar and day panes. The state is
@@ -184,6 +195,10 @@ final class AppModel {
     func commitRecordsMonth(_ month: MonthKey, haptic: Bool = true) -> Bool {
         guard month != recordsMonth else { return false }
         recordsMonth = month
+        // Two panes: a month the person committed in the calendar pane (swipe, rail) means the
+        // calendar pane was used last (paneNavigation.recordedMonthCommit). Silent moves — 오늘,
+        // following the day pane, a month that left the list — keep `level`.
+        if twoPane, haptic, level != .records { level = .records }
         if haptic, InteractionRules.ticks(for: [.recordedDaysMonthCommit], enabled: hapticsEnabled()) == 1 { hapticSink() }
         return true
     }

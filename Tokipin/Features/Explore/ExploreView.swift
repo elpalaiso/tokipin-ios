@@ -9,6 +9,13 @@ struct PendingUndo: Identifiable {
 /// Which part of the window a screen is drawn in (UX v0.4).
 enum PaneRole { case single, calendar, day }
 
+extension EnvironmentValues {
+    /// The level the surrounding screen shows: `app.level` in one column, the calendar pane's level
+    /// in two panes (where `app.level` is often 일간 while the calendar shows a month). Views decide
+    /// whether they are the one on screen with this, not with `app.level`.
+    @Entry var shownLevel: ExploreLevel? = nil
+}
+
 /// Home: the four explore levels with a shared header, "오늘" and "+".
 /// UX v0.4: in two panes it is drawn twice, as the calendar pane (the level it shows, search,
 /// views, 오늘) and as the day pane (the selected day, 더보기, pencil or +).
@@ -334,6 +341,7 @@ struct ExploreView: View {
         let active = shown == level
         let liveScale = active && pinchActive && !reduceMotion ? min(max(pinchScale, 0.5), 2.0) : 1
         return content()
+            .environment(\.shownLevel, shown)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .scaleEffect(liveScale * (layerScale[level] ?? 1), anchor: zoomAnchor)
             .opacity(active ? 1 : 0)
