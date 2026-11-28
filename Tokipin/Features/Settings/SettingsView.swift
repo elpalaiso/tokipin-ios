@@ -1,7 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// 설정 sheet: touch feedback, JSON export, storage note, policies.
+/// Journal preferences and local file transfers.
 struct SettingsView: View {
     @Environment(RecordStore.self) private var store
     @Environment(UsageAnalytics.self) private var usage
@@ -75,6 +75,10 @@ struct SettingsView: View {
                                 .padding(.bottom, 10)
                         }
                         Rectangle().fill(Palette.line).frame(height: 1)
+                        if !store.isSample {
+                            SettingsImportRow()
+                            Rectangle().fill(Palette.line).frame(height: 1)
+                        }
                         // Available with or without records; back returns to this sheet as it was.
                         NavigationLink { FeedbackView() } label: {
                             HStack(spacing: 10) {

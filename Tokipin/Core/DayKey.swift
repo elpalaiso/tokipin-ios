@@ -43,6 +43,15 @@ struct DayKey: Hashable, Comparable, Identifiable, Sendable {
         self.init(year: parts[0], month: parts[1], day: parts[2])
     }
 
+    /// The archive uses a real proleptic Gregorian day in fixed-width ASCII form.
+    init?(archiveDate raw: String) {
+        guard let key = DayKey(string: raw), (1...9999).contains(key.year), key.string == raw else { return nil }
+        let leap = key.year.isMultiple(of: 4) && (!key.year.isMultiple(of: 100) || key.year.isMultiple(of: 400))
+        let lengths = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+        guard key.day <= lengths[key.month - 1] else { return nil }
+        self = key
+    }
+
     static var today: DayKey { DayKey(date: Date()) }
 
     var id: String { string }
@@ -152,7 +161,7 @@ extension DayKey: Codable {
     init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
         let raw = try container.decode(String.self)
-        guard let key = DayKey(string: raw) else {
+        guard let key = DayKey(archiveDate: raw) else {
             throw DecodingError.dataCorruptedError(in: container, debugDescription: "Invalid day \(raw)")
         }
         self = key
