@@ -6,7 +6,27 @@ struct RecordArchive: Codable, Sendable {
     struct Day: Codable, Sendable {
         var date: DayKey
         var items: [RecordItem]
-        var updatedAt: Date
+        var updatedAt: String
+
+        init(date: DayKey, items: [RecordItem], updatedAt: String) {
+            self.date = date
+            self.items = items
+            self.updatedAt = updatedAt
+        }
+
+        init(date: DayKey, items: [RecordItem], updatedAt: Date) {
+            self.init(date: date, items: items, updatedAt: updatedAt.ISO8601Format())
+        }
+
+        init(from decoder: Decoder) throws {
+            let values = try decoder.container(keyedBy: CodingKeys.self)
+            date = try values.decode(DayKey.self, forKey: .date)
+            items = try values.decode([RecordItem].self, forKey: .items)
+            updatedAt = try values.decode(String.self, forKey: .updatedAt)
+            guard RecordImport.instant(updatedAt) != nil else {
+                throw DecodingError.dataCorruptedError(forKey: .updatedAt, in: values, debugDescription: "Invalid record timestamp")
+            }
+        }
     }
 
     var version: Int = 1
@@ -34,7 +54,7 @@ final class RecordStore {
 
     private(set) var state: LoadState = .idle
     private(set) var records: [DayKey: [RecordItem]] = [:]
-    private(set) var updatedAt: [DayKey: Date] = [:]
+    private(set) var updatedAt: [DayKey: String] = [:]
     /// Derived from `records`, kept in step on every write so views never scan all days per
     /// frame: days per month (newest first), recorded months and years, earliest day.
     private(set) var monthIndex: [MonthKey: [DayKey]] = [:]
@@ -116,7 +136,7 @@ final class RecordStore {
         switch result {
         case .success(let (archive, drafts)):
             var records: [DayKey: [RecordItem]] = [:]
-            var updated: [DayKey: Date] = [:]
+            var updated: [DayKey: String] = [:]
             for day in archive?.days ?? [] where !day.items.isEmpty {
                 records[day.date] = day.items
                 updated[day.date] = day.updatedAt
@@ -162,7 +182,7 @@ final class RecordStore {
             nextUpdated[day] = nil
         } else {
             next[day] = items
-            nextUpdated[day] = Date()
+            nextUpdated[day] = Date().ISO8601Format()
         }
         try write(next, updated: nextUpdated, changed: [day])
         records = next
@@ -206,10 +226,10 @@ final class RecordStore {
     private func primeDayJSON() {
         let snapshot = records, updated = updatedAt, version = recordsVersion
         Task.detached(priority: .utility) {
-            let encoder = JSONEncoder.tokipinCompact
+            let encoder = JSONEncoder()
             var cache: [DayKey: Data] = [:]
             for (day, items) in snapshot {
-                cache[day] = try? encoder.encode(RecordArchive.Day(date: day, items: items, updatedAt: updated[day] ?? Date()))
+                cache[day] = try? encoder.encode(RecordArchive.Day(date: day, items: items, updatedAt: updated[day] ?? Date().ISO8601Format()))
             }
             await MainActor.run { [cache] in
                 if self.recordsVersion == version && self.dayJSON.isEmpty { self.dayJSON = cache }
@@ -243,19 +263,19 @@ final class RecordStore {
 
     /// Writes the whole archive atomically. Each day's JSON is cached, so saving one day
     /// re-encodes only that day (`changed`; nil = everything) and joins the rest.
-    private func write(_ records: [DayKey: [RecordItem]], updated: [DayKey: Date], changed: Set<DayKey>?) throws {
+    private func write(_ records: [DayKey: [RecordItem]], updated: [DayKey: String], changed: Set<DayKey>?) throws {
         guard let files else { return }
         if simulateWriteFailure { throw CocoaError(.fileWriteOutOfSpace) }
         try FileManager.default.createDirectory(at: files.directory, withIntermediateDirectories: true)
         var cache = changed == nil ? [:] : dayJSON
-        let encoder = JSONEncoder.tokipinCompact
+        let encoder = JSONEncoder()
         var data = Data(#"{"version":1,"days":["#.utf8)
         for (index, day) in records.keys.sorted().enumerated() {
             let chunk: Data
             if let cached = cache[day], changed?.contains(day) == false {
                 chunk = cached
             } else {
-                chunk = try encoder.encode(RecordArchive.Day(date: day, items: records[day]!, updatedAt: updated[day] ?? Date()))
+                chunk = try encoder.encode(RecordArchive.Day(date: day, items: records[day]!, updatedAt: updated[day] ?? Date().ISO8601Format()))
                 cache[day] = chunk
             }
             if index > 0 { data.append(UInt8(ascii: ",")) }
@@ -268,9 +288,9 @@ final class RecordStore {
         recordsVersion += 1
     }
 
-    private static func archive(_ records: [DayKey: [RecordItem]], updated: [DayKey: Date]) -> RecordArchive {
+    private static func archive(_ records: [DayKey: [RecordItem]], updated: [DayKey: String]) -> RecordArchive {
         RecordArchive(days: records.keys.sorted().map {
-            .init(date: $0, items: records[$0]!, updatedAt: updated[$0] ?? Date())
+            .init(date: $0, items: records[$0]!, updatedAt: updated[$0] ?? Date().ISO8601Format())
         })
     }
 
@@ -278,7 +298,7 @@ final class RecordStore {
     func replaceAll(with archive: RecordArchive) throws {
         guard state == .loaded else { throw StoreError.notLoaded }
         var next: [DayKey: [RecordItem]] = [:]
-        var nextUpdated: [DayKey: Date] = [:]
+        var nextUpdated: [DayKey: String] = [:]
         for day in archive.days where !day.items.isEmpty {
             next[day.date] = day.items
             nextUpdated[day.date] = day.updatedAt
@@ -397,6 +417,44 @@ final class RecordStore {
         }
     }
 
+    /// Recalculate against current records and drafts on confirmation. The MainActor contains
+    /// the merge and its single atomic write, so another editor cannot interleave a save.
+    func importRecords(_ backup: RecordImport, commit: Bool) throws -> RecordImportSummary {
+        guard state == .loaded else { throw StoreError.notLoaded }
+        guard !isSample else { throw StoreError.sampleIsPrivate }
+        let existingIDs = Set(records.values.lazy.flatMap { $0 }.map(\.id))
+        var next = records
+        var stamps = updatedAt
+        var changed = Set<DayKey>()
+        var summary = RecordImportSummary()
+        for day in backup.days {
+            let additions = day.items.filter { !existingIDs.contains($0.id) }
+            summary.existing += day.items.count - additions.count
+            if drafts[day.date] != nil {
+                summary.draft += additions.count
+                continue
+            }
+            guard !additions.isEmpty else { continue }
+            summary.added += additions.count
+            guard commit else { continue }
+            next[day.date, default: []].append(contentsOf: additions)
+            if let local = stamps[day.date], let localTime = RecordImport.instant(local),
+               let importedTime = RecordImport.instant(day.updatedAt) {
+                stamps[day.date] = localTime >= importedTime ? local : day.updatedAt
+            } else {
+                stamps[day.date] = day.updatedAt
+            }
+            changed.insert(day.date)
+        }
+        if !changed.isEmpty {
+            try write(next, updated: stamps, changed: changed)
+            records = next
+            updatedAt = stamps
+            reindex()
+        }
+        return summary
+    }
+
     func exportData() throws -> Data {
         guard !isSample else { throw StoreError.sampleIsPrivate }
         return try JSONEncoder.tokipin.encode(Self.archive(records, updated: updatedAt))
@@ -410,24 +468,6 @@ extension JSONEncoder {
         encoder.dateEncodingStrategy = .iso8601
         return encoder
     }
-}
-
-extension JSONEncoder {
-    static var tokipinCompact: JSONEncoder {
-        let encoder = JSONEncoder()
-        // Same ISO 8601 text as `.iso8601`, with one shared formatter instead of one per date.
-        encoder.dateEncodingStrategy = .custom { date, encoder in
-            var container = encoder.singleValueContainer()
-            try container.encode(isoFormatter.string(from: date))
-        }
-        return encoder
-    }
-
-    nonisolated(unsafe) private static let isoFormatter: ISO8601DateFormatter = {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime]
-        return formatter
-    }()
 }
 
 extension JSONDecoder {

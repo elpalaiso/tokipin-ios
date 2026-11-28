@@ -124,6 +124,8 @@ Stored at `Application Support/Tokipin/records.json` (atomic writes); unsaved dr
 
 `kind` is one of `word`, `emoji`, `place`, `time`; times are `HH:mm` (24h). Keep this identical on Android so exports are interchangeable.
 
+Settings can import a version 1 JSON export from Tokipin on iOS, Android, or the web. The file is validated and previewed before saving. Existing UUIDs keep their local values. New items append in file order, except on days with unsaved drafts. A repeated import is a no-op, and a failed write preserves the previous journal. Drafts and preferences are kept on the device.
+
 ## Brand
 
 Palette 세이지 차콜: Canvas `#39453D`, Surface `#252C29`, Primary `#F3F3EC`, Secondary `#C3CDC5`, Focus `#BBD2F2`. Fonts: DM Sans (numbers/Latin) with Noto Sans KR fallback for Hangul, bundled as variable TTFs (SIL OFL). Icons and the peek rabbit come from the homepage assets.

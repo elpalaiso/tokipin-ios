@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "days": [
+    {
+      "date": "2016-02-29",
+      "updatedAt": "2016-02-29T23:40:10.123456789+09:00",
+      "items": [
+        { "id": "A143D1EC-7695-432F-815F-1317A751DD01", "kind": "word", "value": "산책" },
+        { "id": "a143d1ec-7695-432f-815f-1317a751dd02", "kind": "place", "value": "Parc du Mont-Royal" },
+        { "id": "a143d1ec-7695-432f-815f-1317a751dd03", "kind": "time", "value": "18:45" },
+        { "id": "a143d1ec-7695-432f-815f-1317a751dd04", "kind": "emoji", "value": "🌿" }
+      ]
+    },
+    {
+      "date": "2016-03-01",
+      "updatedAt": "2016-03-01T08:30:00Z",
+      "items": [
+        { "id": "a143d1ec-7695-432f-815f-1317a751dd05", "kind": "word", "value": "朝の散歩" }
+      ]
+    }
+  ]
+}

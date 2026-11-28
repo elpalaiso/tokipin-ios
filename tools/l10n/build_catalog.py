@@ -42,6 +42,10 @@ def convert(value, mapping):
 # Adjusted rows: iOS key -> (web key, placeholder mapping) or a function(lang) -> value.
 VIEW_BACK = {"연간 달력으로": "연간 달력", "월간 달력으로": "월간 달력", "기록한 날로": "기록한 날", "일간으로": "일간"}
 DERIVED = {
+    "추가할 조각: %lld": ("추가할 조각: {count}", {"count": "%lld"}),
+    "이미 있는 조각: %lld": ("이미 있는 조각: {count}", {"count": "%lld"}),
+    "초안이 있어 건너뛴 조각: %lld": ("초안이 있어 건너뛴 조각: {count}", {"count": "%lld"}),
+    "가져온 조각: %lld": ("가져온 조각: {count}", {"count": "%lld"}),
     "kind.word": ("단어", {}), "kind.emoji": ("이모지", {}), "kind.place": ("장소", {}), "kind.time": ("시간", {}),
     "level.day": ("일간", {}), "level.records": ("기록한 날", {}), "level.month": ("월간 달력", {}),
     "level.year": ("연간 달력", {}),           # TP-0207: Korean menu keeps the short '연간'
