@@ -159,4 +159,30 @@ final class WideScreenUITests: XCTestCase {
         undo.tap()
         XCTAssertTrue(app.buttons["이날 더보기"].firstMatch.waitForExistence(timeout: 5), "the record is back")
     }
+
+    /// v0.4 review §1: the software keyboard does not change the layout (two panes stay in a
+    /// landscape window whose height minus the keyboard is under 480), and the editor's tool bar sits
+    /// right above the keyboard. Skipped when the simulator has a hardware keyboard connected.
+    func testSoftwareKeyboardKeepsTwoPanesAndTheToolbarAboveIt() throws {
+        launch()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        add.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        if !hasFocus(field) { field.tap() }
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.waitForExistence(timeout: 3) else { throw XCTSkip("hardware keyboard connected: no software keyboard") }
+        sleep(1)
+        shot("software keyboard, landscape")
+        // On an 11-inch or mini iPad in landscape this is under 480: the window minus the keyboard
+        // would have been a single column before the fix.
+        print("window \(window.size), keyboard \(keyboard.frame.height), left \(window.height - keyboard.frame.height)")
+        XCTAssertTrue(today.exists && today.frame.midX < window.midX, "the calendar pane stays")
+        XCTAssertGreaterThanOrEqual(field.frame.minX, window.midX - 1, "the editor stays in the day pane")
+        let tools = app.otherElements["입력 종류"].firstMatch
+        if tools.exists {
+            XCTAssertLessThanOrEqual(tools.frame.maxY, keyboard.frame.minY + 1, "tool bar above the keyboard")
+            XCTAssertGreaterThan(tools.frame.maxY, keyboard.frame.minY - 80, "and right above it, not padded twice")
+        }
+    }
 }
