@@ -14,6 +14,9 @@ extension EnvironmentValues {
     /// in two panes (where `app.level` is often 일간 while the calendar shows a month). Views decide
     /// whether they are the one on screen with this, not with `app.level`.
     @Entry var shownLevel: ExploreLevel? = nil
+    /// False inside a pane: the window draws the backdrop once (v0.4 §2), so a screen covering a
+    /// pane hides what it covers instead of painting its own gradient over it.
+    @Entry var drawsOwnBackground: Bool = true
 }
 
 /// Home: the four explore levels with a shared header, "오늘" and "+".
@@ -83,9 +86,14 @@ struct ExploreView: View {
                 }
                 content
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { contentFrame = $0 }
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                        contentFrame = $0
+                        if role == .calendar { app.calendarViewport = $0 }
+                    }
             }
             .contentColumn()
+            // The search list covers the calendar pane without its own backdrop: hide what it covers.
+            .opacity(role == .calendar && showsSearch ? 0 : 1)
             .background(
                 PinchCatcher(
                     // The day pane takes no pinch (v0.4 §4).
@@ -100,7 +108,12 @@ struct ExploreView: View {
                 EmptyHomeRabbit()
             }
         }
-        .safeAreaInset(edge: .bottom) { bottomBar.contentColumn() }
+        .safeAreaInset(edge: .bottom) {
+            bottomBar.contentColumn()
+                // Under the search list in the calendar pane (no backdrop there), hide it with the rest.
+                .opacity(role == .calendar && showsSearch ? 0 : 1)
+                .allowsHitTesting(!(role == .calendar && showsSearch))
+        }
         .onChange(of: Navigation(level: app.level, day: app.selectedDay, month: app.recordsMonth)) { old, new in
             guard let tour else { return }
             if old.level != new.level {
@@ -204,7 +217,8 @@ struct ExploreView: View {
                         app.searchHighlight = nil
                         if role == .calendar {
                             // Up from the level the calendar pane shows, never "closing" the day pane.
-                            app.setLevel(parent)
+                            // No tick, like the one column's back (§4).
+                            app.setLevel(parent, haptic: false)
                             app.requestReveal(app.selectedDay)
                         } else if app.level == .day {
                             app.closeDay()

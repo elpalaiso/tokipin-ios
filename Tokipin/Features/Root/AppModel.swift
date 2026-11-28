@@ -109,10 +109,9 @@ final class AppModel {
     /// or the committed 기록한 날 month really changes (Adaptive.navigate).
     private func navigatePanes(to day: DayKey?, level newLevel: ExploreLevel?, haptic: Bool, keepRecordsMonth: Bool) -> Bool {
         let before = (day: selectedDay, calendar: calendarLevel, month: recordsMonth)
-        if let day, day != selectedDay {
-            selectedDay = day
-            focusedMonth = day.monthKey
-        }
+        // The calendar pane's title follows the month it actually shows (focusedMonth, set by its
+        // scrolling), so a date change does not rewrite it here.
+        if let day, day != selectedDay { selectedDay = day }
         if let newLevel {
             if newLevel == .day {
                 if level != .day { dayReturnLevel = level; level = .day }
@@ -127,12 +126,29 @@ final class AppModel {
         return changed
     }
 
-    /// Two panes: after the day pane changed the date, the calendar pane brings it into view
-    /// without a tick. 기록한 날 moves only to a month it lists.
-    func followInCalendar(listedMonths: [MonthKey]) {
+    /// The calendar pane's content area in window coordinates (set by ExploreView in that role).
+    @ObservationIgnored var calendarViewport: CGRect = .zero
+
+    /// Two panes: after the day pane changed the date, the calendar pane brings it into view without
+    /// a tick, moving only as much as needed (v0.4 §4): nothing when the date (the card in 기록한 날)
+    /// is already visible; in 기록한 날 a month change only to a listed month, and within the same
+    /// month nothing when the date has no card.
+    func followInCalendar(listedMonths: [MonthKey], dayHasRecords: Bool = true) {
         guard twoPane else { return }
-        focusedMonth = selectedDay.monthKey
-        if calendarLevel == .records, listedMonths.contains(selectedDay.monthKey) { commitRecordsMonth(selectedDay.monthKey, haptic: false) }
+        let shown = calendarLevel
+        if shown == .records {
+            let month = selectedDay.monthKey
+            if month != recordsMonth {
+                if listedMonths.contains(month) {
+                    commitRecordsMonth(month, haptic: false)
+                    if dayHasRecords { requestReveal(selectedDay) }
+                }
+                return
+            }
+            guard dayHasRecords else { return }
+        }
+        let target: PinchTarget = shown == .year ? .month(selectedDay.monthKey) : .day(selectedDay)
+        if let frame = pinchFrames[shown]?[target], calendarViewport.contains(frame) { return }
         requestReveal(selectedDay)
     }
 
@@ -178,9 +194,9 @@ final class AppModel {
     /// A date chosen in the day view (week rail, day or week swipe). Two panes: the day pane is
     /// the one in use, and the calendar pane follows.
     @discardableResult
-    func selectInDay(_ day: DayKey, listedMonths: [MonthKey]) -> Bool {
+    func selectInDay(_ day: DayKey, listedMonths: [MonthKey], dayHasRecords: Bool = true) -> Bool {
         let changed = navigate(to: day, level: twoPane ? .day : nil)
-        if changed { followInCalendar(listedMonths: listedMonths) }
+        if changed { followInCalendar(listedMonths: listedMonths, dayHasRecords: dayHasRecords) }
         return changed
     }
 

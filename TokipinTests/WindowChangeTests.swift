@@ -298,4 +298,26 @@ final class WindowChangeTests: XCTestCase {
         await wait(1.2)
         XCTAssertGreaterThan(scroll.contentOffset.y, 200, "the calendar pane scrolled to today")
     }
+
+    /// v0.4 §4 (7efb087): the calendar pane follows only as far as needed. A day-pane step to a date
+    /// that is already visible leaves the month list where it is.
+    func testFollowingDoesNotMoveTheCalendarWhenTheDateIsVisible() async throws {
+        let (store, app, usage) = try await makeEnvironment()
+        for month in 1...12 { try store.save(day: DayKey(year: 2025, month: month, day: 10), items: [RecordItem(kind: .word, value: "달\(month)")]) }
+        host(RootView().environment(store).environment(app).environment(usage))
+        await wait(1.5)
+        app.setLevel(.month, haptic: false)
+        await wait()
+        app.openDay(DayKey(year: 2025, month: 6, day: 10))
+        app.requestReveal(DayKey(year: 2025, month: 6, day: 10))
+        await wait(1.2)
+        let scroll = try XCTUnwrap(views(UIScrollView.self, in: window).filter { $0.frame.width > 300 }.max { $0.contentSize.height < $1.contentSize.height })
+        // Nudge the list so the month title is not at the top: a re-anchor would show.
+        scroll.setContentOffset(CGPoint(x: 0, y: scroll.contentOffset.y - 60), animated: false)
+        await wait()
+        let before = scroll.contentOffset.y
+        app.selectInDay(DayKey(year: 2025, month: 6, day: 11), listedMonths: [], dayHasRecords: false)
+        await wait(1.2)
+        XCTAssertEqual(scroll.contentOffset.y, before, accuracy: 1, "a visible date does not move the calendar pane")
+    }
 }

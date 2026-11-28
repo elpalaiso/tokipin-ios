@@ -57,6 +57,7 @@ struct PaneContainer: View {
             BrandBackground()
             // One column, or the calendar pane: the same instance either way.
             ExploreView(role: panes ? .calendar : .single)
+                .environment(\.drawsOwnBackground, !panes)
                 .safeAreaPadding(paneInsets(calendar))
                 .frame(width: calendar.width, height: calendar.height)
                 // Two panes, editing: the calendar is dimmed and out of reach of touch and VoiceOver.
@@ -69,6 +70,8 @@ struct PaneContainer: View {
                 ExploreView(role: .day)
                     .safeAreaPadding(paneInsets(day))
                     .frame(width: day.width, height: day.height)
+                    // The editor takes this place without its own backdrop: hide what it covers.
+                    .opacity(editing ? 0 : 1)
                     .accessibilityHidden(editing)
                     .accessibilityElement(children: .contain)
                     .offset(x: day.minX, y: day.minY)
@@ -89,6 +92,7 @@ struct PaneContainer: View {
                 EditorView(day: editorDay, focusItem: app.editorFocusItem, startsWithKeyboard: app.editorStartsWithKeyboard,
                            allowsKeyboard: editorAllowsKeyboard)
                     .id(editorDay)
+                    .environment(\.drawsOwnBackground, !panes)
                     .safeAreaPadding(paneInsets(day))
                     .frame(width: day.width, height: day.height)
                     .offset(x: day.minX, y: day.minY)

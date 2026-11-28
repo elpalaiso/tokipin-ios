@@ -7,8 +7,14 @@ struct YearView: View {
     @Environment(\.shownLevel) private var shownLevel
     @State private var visibleYear: Int?
     @State private var didInitialScroll = false
+    /// Width of the pane (or column) the year view is drawn in.
+    @State private var paneWidth: CGFloat = 0
 
     var body: some View {
+        content.onGeometryChange(for: CGFloat.self) { $0.size.width } action: { paneWidth = $0 }
+    }
+
+    private var content: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 20) {
@@ -102,9 +108,8 @@ struct YearView: View {
         .glassCard(cornerRadius: 22, fill: Palette.surface.opacity(0.78))
     }
 
-    @Environment(\.horizontalSizeClass) private var sizeClass
-    /// Phones: 3×4. Wide screens: 4×3 or 6×2.
-    private var columns: Int { sizeClass == .regular ? 4 : 3 }
+    /// Four months a row from a 560pt pane, three below (v0.4 §2), whatever the size class.
+    private var columns: Int { Adaptive.yearColumns(paneWidth: paneWidth) }
 }
 
 /// Small dot next to a year or month title meaning "has records".

@@ -2,6 +2,7 @@ import SwiftUI
 
 /// 기록 입력: items stack in the order written; four kind tools stay above the keyboard.
 struct EditorView: View {
+    @Environment(\.drawsOwnBackground) private var drawsOwnBackground
     @Environment(SampleTour.self) private var tour: SampleTour?
     @State private var choseTool = false
     @State private var committedTrialItem = false
@@ -52,7 +53,7 @@ struct EditorView: View {
 
     var body: some View {
         ZStack {
-            BrandBackground()
+            if drawsOwnBackground { BrandBackground() }
             VStack(spacing: 0) {
                 if let tour {
                     TourRail(tour: tour, editor: true, replay: {
@@ -648,7 +649,14 @@ struct EditorView: View {
 
     private func leave(to day: DayKey?) {
         keyboardWanted = false
-        if let day {
+        if let day, app.twoPane {
+            // Two panes (v0.4 §3): saving uses the day pane (level .day, the calendar level kept in
+            // dayReturnLevel); the calendar pane keeps its level, month and scroll, and only follows
+            // when the date changed.
+            let changed = day != app.selectedDay
+            app.navigate(to: day, level: .day, haptic: false)
+            if changed { app.followInCalendar(listedMonths: RecordedMonths.visible(recordedMonths: store.recordedMonths, today: app.today), dayHasRecords: !store.items(on: day).isEmpty) }
+        } else if let day {
             app.navigate(to: day, level: tour != nil || app.level == .day ? .day : .records, haptic: false)
             app.focusedMonth = day.monthKey
             app.requestReveal(day)

@@ -185,4 +185,25 @@ final class WideScreenUITests: XCTestCase {
             XCTAssertGreaterThan(tools.frame.maxY, keyboard.frame.minY - 80, "and right above it, not padded twice")
         }
     }
+
+    /// v0.4 §3 (7efb087): saving in two panes keeps the calendar pane's level (월간 stays 월간).
+    func testSavingInTwoPanesKeepsTheCalendarLevel() {
+        launch()
+        let menu = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "탐색 보기")).firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 10))
+        menu.tap()
+        let month = app.buttons["월간 달력"].firstMatch
+        XCTAssertTrue(month.waitForExistence(timeout: 5))
+        month.tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label == %@", "탐색 보기, 월간 달력")).firstMatch.waitForExistence(timeout: 5))
+        add.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        if !hasFocus(field) { field.tap() }
+        field.typeKey("7", modifierFlags: [])
+        app.buttons["기록 저장"].firstMatch.tap()
+        sleep(1)
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label == %@", "탐색 보기, 월간 달력")).firstMatch.waitForExistence(timeout: 5),
+                      "the calendar pane is still the month calendar after saving")
+        shot("after saving in two panes")
+    }
 }

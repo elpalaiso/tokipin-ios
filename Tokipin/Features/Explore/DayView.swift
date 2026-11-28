@@ -31,7 +31,7 @@ struct DayView: View {
 
     private func move(_ days: Int) {
         let day = min(app.selectedDay.adding(days: days), CalendarRange.lastWritableDay(today: app.today))
-        app.selectInDay(day, listedMonths: RecordedMonths.visible(recordedMonths: store.recordedMonths, today: app.today))
+        app.selectInDay(day, listedMonths: RecordedMonths.visible(recordedMonths: store.recordedMonths, today: app.today), dayHasRecords: !store.items(on: day).isEmpty)
     }
 }
 
@@ -165,7 +165,7 @@ struct WeekRail: View {
             ForEach(0..<7, id: \.self) { offset in
                 let day = start.adding(days: offset)
                 let selected = day == center
-                Button { app.selectInDay(day, listedMonths: RecordedMonths.visible(recordedMonths: store.recordedMonths, today: app.today)) } label: {
+                Button { app.selectInDay(day, listedMonths: RecordedMonths.visible(recordedMonths: store.recordedMonths, today: app.today), dayHasRecords: !store.items(on: day).isEmpty) } label: {
                     VStack(spacing: 8) {
                         Text(symbols[offset])
                             .font(.brand(12))
