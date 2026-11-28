@@ -17,6 +17,19 @@ final class PhoneKeyboardUITests: XCTestCase {
 
     override func tearDown() { app?.terminate() }
 
+    /// The on-screen button with this label. Keyboard-shortcut buttons share names with visible
+    /// controls but have no frame (UX v0.4 §6.3), so they are skipped.
+    private func onScreen(_ label: String) -> XCUIElement { onScreen(NSPredicate(format: "label == %@", label)) }
+    private func onScreen(_ predicate: NSPredicate) -> XCUIElement {
+        let query = app.buttons.matching(predicate)
+        let deadline = Date().addingTimeInterval(10)
+        repeat {
+            if let shown = query.allElementsBoundByIndex.first(where: { $0.exists && $0.frame.width > 0 && $0.frame.width.isFinite }) { return shown }
+            usleep(200_000)
+        } while Date() < deadline
+        return query.firstMatch
+    }
+
     private func shot(_ name: String) {
         let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         a.name = name; a.lifetime = .keepAlways; add(a)
@@ -29,7 +42,7 @@ final class PhoneKeyboardUITests: XCTestCase {
     }
 
     func testEditorToolBarSitsOnTheKeyboardAndMovesWithIt() throws {
-        let add = app.buttons["기록 추가"].firstMatch
+        let add = onScreen("기록 추가")
         XCTAssertTrue(add.waitForExistence(timeout: 10))
         add.tap()
         let field = app.textFields.firstMatch
@@ -50,7 +63,7 @@ final class PhoneKeyboardUITests: XCTestCase {
     }
 
     func testSearchResultsEndAboveTheKeyboard() throws {
-        let search = app.buttons["기록 검색"].firstMatch
+        let search = onScreen("기록 검색")
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         search.tap()
         let box = app.textFields.firstMatch

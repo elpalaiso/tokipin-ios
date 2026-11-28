@@ -6,6 +6,14 @@ struct PendingUndo: Identifiable {
     let undo: () -> Void
 }
 
+private extension View {
+    /// A button that exists only for its keyboard shortcut: zero-sized, invisible and out of the
+    /// accessibility tree, so it never stands in for the visible control with the same name.
+    func shortcutOnly() -> some View {
+        accessibilityHidden(true).frame(width: 0, height: 0).opacity(0)
+    }
+}
+
 /// Which part of the window a screen is drawn in (UX v0.4).
 enum PaneRole { case single, calendar, day }
 
@@ -102,7 +110,8 @@ struct ExploreView: View {
                     isEnabled: role != .day && app.editorDay == nil && !showsSearch && !app.isShowingSettings,
                     onBegin: beginPinch,
                     onChange: { scale in if pinchActive { pinchScale = scale } },
-                    onEnd: finishPinch
+                    onEnd: finishPinch,
+                    onWheel: wheelLevel
                 )
             )
 
@@ -110,6 +119,7 @@ struct ExploreView: View {
                 EmptyHomeRabbit()
             }
         }
+        .background { keyboardShortcuts }
         .safeAreaInset(edge: .bottom) {
             bottomBar.contentColumn()
                 // Under the search list in the calendar pane (no backdrop there), hide it with the rest.
@@ -156,6 +166,11 @@ struct ExploreView: View {
                 .presentationDragIndicator(.visible)
                 .presentationBackground(Color(hex: 0x2E3832))
                 .presentationCornerRadius(28)
+        }
+        .confirmationDialog(contextTitle, isPresented: Binding(
+            get: { app.contextMenu?.role == role }, set: { if !$0 { app.contextMenu = nil } }
+        ), titleVisibility: .visible, presenting: app.contextMenu) { request in
+            contextActions(request.target)
         }
         .confirmationDialog(dayToDelete?.label ?? "", isPresented: Binding(
             get: { dayToDelete != nil }, set: { if !$0 { dayToDelete = nil } }
@@ -215,20 +230,7 @@ struct ExploreView: View {
     private var buttonsRow: some View {
             HStack(spacing: 0) {
                 if let parent = parentLevel {
-                    Button {
-                        app.searchHighlight = nil
-                        if role == .calendar {
-                            // Up from the level the calendar pane shows, never "closing" the day pane.
-                            // No tick, like the one column's back (§4).
-                            app.setLevel(parent, haptic: false)
-                            app.requestReveal(app.selectedDay)
-                        } else if app.level == .day {
-                            app.closeDay()
-                        } else {
-                            app.setLevel(parent, haptic: false)
-                            app.requestReveal(app.selectedDay)
-                        }
-                    } label: {
+                    Button { goBack(to: parent) } label: {
                         Image(systemName: "chevron.left")
                             .font(.system(size: 19, weight: .regular))
                             .foregroundStyle(Palette.primary)
@@ -348,7 +350,10 @@ struct ExploreView: View {
                 }
             }
             if role != .calendar {
-                layer(.day) { DayView(onUndo: showUndo, onError: showError) }
+                layer(.day) {
+                    DayView(onUndo: showUndo, onError: showError)
+                        .gesture(SecondaryClick { app.contextMenu = ContextMenuRequest(target: .day(app.selectedDay), role: role) })
+                }
             }
         }
     }
@@ -479,8 +484,125 @@ struct ExploreView: View {
 
     /// + opens the day on screen in 일간 (today elsewhere). That day's own draft is resumed;
     /// drafts kept on other days stay where they are.
+    /// The header's back: up from the level shown (the calendar pane never "closes" the day pane).
+    private func goBack(to parent: ExploreLevel) {
+        app.searchHighlight = nil
+        if role == .calendar {
+            // No tick, like the one column's back (§4).
+            app.setLevel(parent, haptic: false)
+            app.requestReveal(app.selectedDay)
+        } else if app.level == .day {
+            app.closeDay()
+        } else {
+            app.setLevel(parent, haptic: false)
+            app.requestReveal(app.selectedDay)
+        }
+    }
+
+    /// Ctrl + wheel (UX v0.4 §6.3): one level per wheel gesture, from the date under the pointer,
+    /// like a pinch that ends past its threshold.
+    private func wheelLevel(_ step: Int, at point: CGPoint) {
+        guard contentFrame.contains(point), let to = ExploreLevel(rawValue: shown.rawValue + step) else { return }
+        var day = app.selectedDay
+        switch app.pinchTarget(at: point, in: shown, visibleIn: contentFrame)?.target {
+        case .day(let anchored): day = anchored
+        case .month(let month):
+            day = month == app.selectedDay.monthKey ? app.selectedDay : store.days(in: month).first ?? month.firstDay
+        case nil: break
+        }
+        app.searchHighlight = nil
+        withAnimation(reduceMotion ? nil : .easeOut(duration: InteractionRules.commitDuration)) {
+            app.navigate(to: day, level: role == .calendar && to == .day ? .day : to)
+        }
+        app.requestReveal(day)
+    }
+
+    // MARK: Right-click menu (UX v0.4 §6.3)
+
+    private var contextTitle: String {
+        switch app.contextMenu?.target {
+        case .day(let day): day.label
+        case .month(let month): month.dotted
+        case nil: ""
+        }
+    }
+
+    /// The same actions as tapping, "+"/pencil and the day menu.
+    @ViewBuilder
+    private func contextActions(_ target: PinchTarget) -> some View {
+        switch target {
+        case .day(let day):
+            let count = store.items(on: day).count
+            if role != .day {
+                Button(day.label) { app.searchHighlight = nil; app.openDay(day) }
+            }
+            if count > 0 {
+                Button("이날 기록 편집") { app.openEditor(for: day, keyboard: false) }
+                Button("이날 기록 \(count)개 삭제", role: .destructive) { dayToDelete = day }
+            } else {
+                Button("기록 추가") { app.openEditor(for: day) }
+            }
+        case .month(let month):
+            Button(month.dotted) {
+                let day = month == app.selectedDay.monthKey ? app.selectedDay : store.days(in: month).first ?? month.firstDay
+                app.navigate(to: day, level: .month)
+                app.requestReveal(day)
+            }
+        }
+        Button("취소", role: .cancel) {}
+    }
+
+    // MARK: Keyboard (UX v0.4 §6.3)
+
+    /// Hardware-keyboard shortcuts, as invisible buttons so iPadOS lists them when ⌘ is held.
+    /// ⌘ here is Ctrl on Android; the same keys do the same things in both apps. Only the first
+    /// screen (one column or the calendar pane) carries them, and not while editing or searching
+    /// (the editor and search have their own Esc and ⌘Return).
+    @ViewBuilder
+    private var keyboardShortcuts: some View {
+        if role != .day && app.editorDay == nil && !app.isSearching && !app.isShowingSettings {
+            Group {
+                Button("새 기록") { openAdd() }.keyboardShortcut("n", modifiers: .command).shortcutOnly()
+                Button("검색") { app.isSearching = true }.keyboardShortcut("f", modifiers: .command).shortcutOnly()
+                Button("오늘") { app.goToday() }.keyboardShortcut("t", modifiers: .command).shortcutOnly()
+                Button("설정") { app.isShowingSettings = true }.keyboardShortcut(",", modifiers: .command).shortcutOnly()
+                Button(ExploreLevel.year.title) { switchLevel(.year) }.keyboardShortcut("1", modifiers: .command).shortcutOnly()
+                Button(ExploreLevel.month.title) { switchLevel(.month) }.keyboardShortcut("2", modifiers: .command).shortcutOnly()
+                Button(ExploreLevel.records.title) { switchLevel(.records) }.keyboardShortcut("3", modifiers: .command).shortcutOnly()
+                if role == .single {
+                    Button(ExploreLevel.day.title) { switchLevel(.day) }.keyboardShortcut("4", modifiers: .command).shortcutOnly()
+                }
+                // Esc goes up a level; at the year view there is nothing above and the app stays.
+                Button("뒤로") { if let parent = parentLevel { goBack(to: parent) } }.keyboardShortcut(.escape, modifiers: []).shortcutOnly()
+                // ← / → a day, with ⇧ a week: the day view (one column) or the day pane.
+                if role == .calendar || app.level == .day {
+                    Button("이전 날") { stepDay(-1) }.keyboardShortcut(.leftArrow, modifiers: []).shortcutOnly()
+                    Button("다음 날") { stepDay(1) }.keyboardShortcut(.rightArrow, modifiers: []).shortcutOnly()
+                    Button("이전 주") { stepDay(-7) }.keyboardShortcut(.leftArrow, modifiers: .shift).shortcutOnly()
+                    Button("다음 주") { stepDay(7) }.keyboardShortcut(.rightArrow, modifiers: .shift).shortcutOnly()
+                }
+            }
+            .frame(width: 0, height: 0)
+            .opacity(0)
+            .accessibilityHidden(true)
+        }
+    }
+
+    private func switchLevel(_ level: ExploreLevel) {
+        app.searchHighlight = nil
+        app.setLevel(level)
+        app.requestReveal(app.selectedDay)
+    }
+
+    private func stepDay(_ days: Int) {
+        let day = min(app.selectedDay.adding(days: days), CalendarRange.lastWritableDay(today: app.today))
+        app.selectInDay(day, listedMonths: RecordedMonths.visible(recordedMonths: store.recordedMonths, today: app.today),
+                        dayHasRecords: !store.items(on: day).isEmpty)
+    }
+
     private func openAdd() {
-        app.openEditor(for: shown == .day ? app.selectedDay : .today)
+        // Two panes: "+" (and ⌘N) opens the date the day pane shows.
+        app.openEditor(for: shown == .day || app.twoPane ? app.selectedDay : .today)
     }
 
     private func deleteDay(_ day: DayKey) {

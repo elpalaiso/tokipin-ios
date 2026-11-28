@@ -24,6 +24,19 @@ final class WideScreenUITests: XCTestCase {
         app.launch()
     }
 
+    /// The on-screen button with this label. Keyboard-shortcut buttons share names with visible
+    /// controls but have no frame (UX v0.4 §6.3), so they are skipped.
+    private func onScreen(_ label: String) -> XCUIElement { onScreen(NSPredicate(format: "label == %@", label)) }
+    private func onScreen(_ predicate: NSPredicate) -> XCUIElement {
+        let query = app.buttons.matching(predicate)
+        let deadline = Date().addingTimeInterval(10)
+        repeat {
+            if let shown = query.allElementsBoundByIndex.first(where: { $0.exists && $0.frame.width > 0 && $0.frame.width.isFinite }) { return shown }
+            usleep(200_000)
+        } while Date() < deadline
+        return query.firstMatch
+    }
+
     private func shot(_ name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name
@@ -32,8 +45,8 @@ final class WideScreenUITests: XCTestCase {
     }
 
     private var window: CGRect { app.windows.firstMatch.frame }
-    private var today: XCUIElement { app.buttons["오늘"].firstMatch }
-    private var add: XCUIElement { app.buttons["기록 추가"].firstMatch }
+    private var today: XCUIElement { onScreen("오늘") }
+    private var add: XCUIElement { onScreen("기록 추가") }
     private var field: XCUIElement { app.textFields.firstMatch }
 
     private func hasFocus(_ element: XCUIElement) -> Bool { (element.value(forKey: "hasKeyboardFocus") as? Bool) ?? false }
@@ -101,7 +114,7 @@ final class WideScreenUITests: XCTestCase {
 
     func testSearchTypesWithHardwareKeys() {
         launch()
-        let search = app.buttons["기록 검색"].firstMatch
+        let search = onScreen("기록 검색")
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         XCTAssertLessThan(search.frame.midX, window.midX, "search lives in the calendar pane")
         search.tap()
@@ -124,7 +137,7 @@ final class WideScreenUITests: XCTestCase {
         let close = app.buttons.matching(NSPredicate(format: "label IN %@", ["입력 안내 닫기", "탐색 안내 닫기"])).firstMatch
         XCTAssertTrue(close.waitForExistence(timeout: 5))
         close.tap()
-        let keepExploring = app.buttons["계속 둘러보기"].firstMatch
+        let keepExploring = onScreen("계속 둘러보기")
         XCTAssertTrue(keepExploring.waitForExistence(timeout: 5))
         shot("tour leave-guide panel")
         keepExploring.tap()
@@ -143,21 +156,21 @@ final class WideScreenUITests: XCTestCase {
     /// back to one column; the undo notice must still be there and bring the record back.
     func testUndoAfterDeletingTheLastRecordInTwoPanes() {
         launch(["-uiTestOneRecordToday"])
-        let more = app.buttons["이날 더보기"].firstMatch
+        let more = onScreen("이날 더보기")
         XCTAssertTrue(more.waitForExistence(timeout: 10))
         XCTAssertGreaterThan(more.frame.midX, window.midX, "the day pane's 더보기")
         more.tap()
-        let delete = app.buttons["이날 기록 삭제"].firstMatch
+        let delete = onScreen("이날 기록 삭제")
         XCTAssertTrue(delete.waitForExistence(timeout: 5))
         delete.tap()
         let confirm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "이날 기록 1개 삭제")).firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
         confirm.tap()
-        let undo = app.buttons["실행 취소"].firstMatch
+        let undo = onScreen("실행 취소")
         XCTAssertTrue(undo.waitForExistence(timeout: 5), "the undo notice survived the change to one column")
         shot("undo after the last record")
         undo.tap()
-        XCTAssertTrue(app.buttons["이날 더보기"].firstMatch.waitForExistence(timeout: 5), "the record is back")
+        XCTAssertTrue(onScreen("이날 더보기").waitForExistence(timeout: 5), "the record is back")
     }
 
     /// v0.4 review §1: the software keyboard does not change the layout (two panes stay in a
@@ -188,10 +201,10 @@ final class WideScreenUITests: XCTestCase {
     /// v0.4 §3 (7efb087): saving in two panes keeps the calendar pane's level (월간 stays 월간).
     func testSavingInTwoPanesKeepsTheCalendarLevel() {
         launch()
-        let menu = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "탐색 보기")).firstMatch
+        let menu = onScreen(NSPredicate(format: "label BEGINSWITH %@", "탐색 보기"))
         XCTAssertTrue(menu.waitForExistence(timeout: 10))
         menu.tap()
-        let month = app.buttons["월간 달력"].firstMatch
+        let month = onScreen("월간 달력")
         XCTAssertTrue(month.waitForExistence(timeout: 5))
         month.tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label == %@", "탐색 보기, 월간 달력")).firstMatch.waitForExistence(timeout: 5))
@@ -199,7 +212,7 @@ final class WideScreenUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         if !hasFocus(field) { field.tap() }
         field.typeKey("7", modifierFlags: [])
-        app.buttons["기록 저장"].firstMatch.tap()
+        onScreen("기록 저장").tap()
         sleep(1)
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label == %@", "탐색 보기, 월간 달력")).firstMatch.waitForExistence(timeout: 5),
                       "the calendar pane is still the month calendar after saving")

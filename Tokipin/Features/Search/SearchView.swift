@@ -16,6 +16,8 @@ struct SearchView: View {
                     CircleIconButton(accessibilityLabel: "검색 닫기", action: close) {
                         Image("IconBack").renderingMode(.template).resizable().scaledToFit()
                     }
+                    // Esc closes search (UX v0.4 §6.3).
+                    .keyboardShortcut(.escape, modifiers: [])
                     HStack(spacing: 8) {
                         Image(systemName: "magnifyingglass")
                             .font(.system(size: 15))
