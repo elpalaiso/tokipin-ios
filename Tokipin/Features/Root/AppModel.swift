@@ -63,6 +63,8 @@ final class AppModel {
     /// Explore level and day to restore when search closes.
     var searchReturn: (ExploreLevel, DayKey)?
     var isShowingSettings = false
+    /// The one undo notice on screen (under the day pane in two panes, see ExploreView).
+    var pendingUndo: PendingUndo?
     /// View that opened 일간; closing the day returns there.
     private(set) var dayReturnLevel: ExploreLevel = .month
     private(set) var reveal: RevealRequest?

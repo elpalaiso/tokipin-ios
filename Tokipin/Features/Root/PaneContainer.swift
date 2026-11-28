@@ -3,30 +3,43 @@ import SwiftUI
 /// UX v0.4 window container. Reads the app window's size (the keyboard never shrinks it), decides
 /// one column or two panes with `Adaptive.layout`, and draws the same state either way: one column
 /// is the v0.3 screen; two panes put the calendar (or the search list) on the left and the day on
-/// the right. The editor is a layer here, not a full-screen cover, so a window change only moves
-/// its frame: the same field keeps its text, caret and keyboard. Folds are read from iOS 27.1 on;
-/// below that a window has none.
+/// the right.
+///
+/// What must outlast a layout change stays at the same place in the tree:
+/// - the first explore screen is the one column and, in two panes, the calendar pane (only its
+///   role changes), so its scroll positions, search field, sheets and dialogs stay;
+/// - the editor is a layer here, not a full-screen cover, so only its frame moves.
+///
+/// Folds are read from iOS 27.1 on; below that a window has none.
 struct PaneContainer: View {
     @Environment(RecordStore.self) private var store
     @Environment(AppModel.self) private var app
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let editorAllowsKeyboard: Bool
     @State private var window: CGSize = .zero
-    /// The window's own safe area (status bar, home indicator, rounded corners).
+    /// The window's own safe area (status bar, home indicator, rounded corners), without the keyboard.
     @State private var insets = EdgeInsets()
+    /// The same with the keyboard: its bottom is how far the keyboard reaches up from the window's bottom.
+    @State private var keyboardInsets = EdgeInsets()
 
     var body: some View {
-        // The window is read from a GeometryReader, which never grows with its content: the panes'
-        // fixed frames must not feed back into the size they are computed from (rotation).
+        // The size comes from a GeometryReader that ignores every safe area, the keyboard included:
+        // the decision and the panes' frames never follow the keyboard (§1), and a GeometryReader never
+        // grows with its content (rotation). Each pane then takes the safe area and keyboard that
+        // overlap its own frame.
         GeometryReader { proxy in
             panesView(window: proxy.size)
                 .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
                 .onChange(of: proxy.size, initial: true) { _, size in window = size }
         }
-        // Panes are placed in window coordinates; each gets the part of the window's safe area that
-        // falls in its frame. The keyboard still insets the editor.
-        .ignoresSafeArea(.container)
-        .background { Color.clear.onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { insets = $0 } }
+        .ignoresSafeArea()
+        .background {
+            Color.clear.ignoresSafeArea(.keyboard)
+                .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { insets = $0 }
+        }
+        .background {
+            Color.clear.onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { keyboardInsets = $0 }
+        }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: app.editorDay)
     }
 
@@ -34,78 +47,64 @@ struct PaneContainer: View {
     private func panesView(window: CGSize) -> some View {
         let layout = Adaptive.layout(width: window.width, height: window.height, fold: nil, journalEmpty: store.isEmpty)
         let panes = window != .zero && layout.isTwoPane
+        let whole = CGRect(origin: .zero, size: window)
+        let (calendar, day): (CGRect, CGRect) = switch layout {
+        case .sideBySide(let c, let d), .stacked(let d, let c): panes ? (c, d) : (whole, whole)
+        case .single: (whole, whole)
+        }
+        let editing = app.editorDay != nil
         ZStack(alignment: .topLeading) {
             BrandBackground()
-            switch layout {
-            case .sideBySide(let calendar, let day) where panes:
-                calendarPane(calendar)
-                dayPane(day)
-                Rectangle().fill(Palette.line)
-                    .frame(width: 1, height: window.height)
-                    .offset(x: (calendar.maxX + day.minX) / 2)
-                    .accessibilityHidden(true)
-            case .stacked(let day, let calendar) where panes:
-                // Reading order follows the screen: the day above, then the calendar.
-                dayPane(day)
-                calendarPane(calendar)
-                Rectangle().fill(Palette.line)
-                    .frame(width: day.width, height: 1)
-                    .offset(x: day.minX, y: (day.maxY + calendar.minY) / 2)
-                    .accessibilityHidden(true)
-            default:
-                ExploreView()
-                    .safeAreaPadding(insets)
-                    .frame(width: window.width, height: window.height)
-                    .accessibilityHidden(app.editorDay != nil)
+            // One column, or the calendar pane: the same instance either way.
+            ExploreView(role: panes ? .calendar : .single)
+                .safeAreaPadding(paneInsets(calendar))
+                .frame(width: calendar.width, height: calendar.height)
+                // Two panes, editing: the calendar is dimmed and out of reach of touch and VoiceOver.
+                .overlay { if panes && editing { Color.black.opacity(0.45).accessibilityHidden(true) } }
+                .allowsHitTesting(!editing)
+                .accessibilityHidden(editing)
+                .accessibilityElement(children: .contain)
+                .offset(x: calendar.minX, y: calendar.minY)
+            if panes {
+                ExploreView(role: .day)
+                    .safeAreaPadding(paneInsets(day))
+                    .frame(width: day.width, height: day.height)
+                    .accessibilityHidden(editing)
+                    .accessibilityElement(children: .contain)
+                    .offset(x: day.minX, y: day.minY)
+                if case .stacked = layout {
+                    Rectangle().fill(Palette.line)
+                        .frame(width: day.width, height: 1)
+                        .offset(x: day.minX, y: (day.maxY + calendar.minY) / 2)
+                        .accessibilityHidden(true)
+                } else {
+                    Rectangle().fill(Palette.line)
+                        .frame(width: 1, height: window.height)
+                        .offset(x: (calendar.maxX + day.minX) / 2)
+                        .accessibilityHidden(true)
+                }
             }
             // Same place in the tree in every layout, so the editor is never rebuilt.
-            if let day = app.editorDay {
-                let frame = editorFrame(layout, panes: panes)
-                EditorView(day: day, focusItem: app.editorFocusItem, startsWithKeyboard: app.editorStartsWithKeyboard,
+            if let editorDay = app.editorDay {
+                EditorView(day: editorDay, focusItem: app.editorFocusItem, startsWithKeyboard: app.editorStartsWithKeyboard,
                            allowsKeyboard: editorAllowsKeyboard)
-                    .id(day)
-                    .safeAreaPadding(paneInsets(frame))
-                    .frame(width: frame.width, height: frame.height)
-                    .offset(x: frame.minX, y: frame.minY)
+                    .id(editorDay)
+                    .safeAreaPadding(paneInsets(day))
+                    .frame(width: day.width, height: day.height)
+                    .offset(x: day.minX, y: day.minY)
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom))
             }
         }
         .onChange(of: panes, initial: true) { _, two in app.twoPane = two }
     }
 
-    private func editorFrame(_ layout: Adaptive.Layout, panes: Bool) -> CGRect {
-        guard panes else { return CGRect(origin: .zero, size: window) }
-        switch layout {
-        case .sideBySide(_, let day), .stacked(let day, _): return day
-        case .single: return CGRect(origin: .zero, size: window)
-        }
-    }
-
-    /// The window's safe area that overlaps a pane: a lower pane starts at its header.
+    /// The window's safe area and keyboard that overlap a pane: a lower pane starts at its header; a
+    /// pane the keyboard does not reach keeps its bottom.
     private func paneInsets(_ frame: CGRect) -> EdgeInsets {
-        EdgeInsets(top: max(insets.top - frame.minY, 0),
-                   leading: max(insets.leading - frame.minX, 0),
-                   bottom: max(frame.maxY - (window.height - insets.bottom), 0),
-                   trailing: max(frame.maxX - (window.width - insets.trailing), 0))
-    }
-
-    private func calendarPane(_ frame: CGRect) -> some View {
-        let editing = app.editorDay != nil
-        return ExploreView(role: .calendar)
-            .safeAreaPadding(paneInsets(frame))
-            .frame(width: frame.width, height: frame.height)
-            // While editing, the calendar is dimmed and out of reach of touch and VoiceOver.
-            .overlay { if editing { Color.black.opacity(0.45).allowsHitTesting(true).accessibilityHidden(true) } }
-            .allowsHitTesting(!editing)
-            .accessibilityHidden(editing)
-            .offset(x: frame.minX, y: frame.minY)
-    }
-
-    private func dayPane(_ frame: CGRect) -> some View {
-        ExploreView(role: .day)
-            .safeAreaPadding(paneInsets(frame))
-            .frame(width: frame.width, height: frame.height)
-            .accessibilityHidden(app.editorDay != nil)
-            .offset(x: frame.minX, y: frame.minY)
+        let bottomEdge = window.height - max(insets.bottom, keyboardInsets.bottom)
+        return EdgeInsets(top: max(insets.top - frame.minY, 0),
+                          leading: max(insets.leading - frame.minX, 0),
+                          bottom: max(frame.maxY - bottomEdge, 0),
+                          trailing: max(frame.maxX - (window.width - insets.trailing), 0))
     }
 }

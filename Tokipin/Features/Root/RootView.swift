@@ -77,6 +77,13 @@ struct RootView: View {
         #if DEBUG
         // UI tests (TokipinUITests): start from the shared calendar-range fixture, past the first
         // run and the usage invitation, so screens can be driven without setup taps.
+        if ProcessInfo.processInfo.arguments.contains("-uiTestOneRecordToday") {
+            // A journal with a single record, today: deleting it empties the journal.
+            try? store.replaceAll(with: RecordArchive(days: []))
+            try? store.save(day: .today, items: [RecordItem(kind: .word, value: "하나")])
+            store.markEditorOpened()
+            return
+        }
         if ProcessInfo.processInfo.arguments.contains("-uiTestRangeFixture"),
            let url = Bundle.main.url(forResource: "calendar-range-records", withExtension: "json"),
            let archive = try? JSONDecoder.tokipin.decode(RecordArchive.self, from: Data(contentsOf: url)) {

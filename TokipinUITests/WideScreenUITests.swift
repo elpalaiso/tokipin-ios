@@ -138,4 +138,25 @@ final class WideScreenUITests: XCTestCase {
         XCTAssertGreaterThan(confirm.frame.midY, window.height * 0.6, "the panel sits at the bottom")
         XCTAssertEqual(confirm.frame.midX, window.midX, accuracy: 2, "centred in the column")
     }
+
+    /// v0.4 review: deleting the last record in two panes empties the journal and the window goes
+    /// back to one column; the undo notice must still be there and bring the record back.
+    func testUndoAfterDeletingTheLastRecordInTwoPanes() {
+        launch(["-uiTestOneRecordToday"])
+        let more = app.buttons["이날 더보기"].firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 10))
+        XCTAssertGreaterThan(more.frame.midX, window.midX, "the day pane's 더보기")
+        more.tap()
+        let delete = app.buttons["이날 기록 삭제"].firstMatch
+        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        delete.tap()
+        let confirm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "이날 기록 1개 삭제")).firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+        let undo = app.buttons["실행 취소"].firstMatch
+        XCTAssertTrue(undo.waitForExistence(timeout: 5), "the undo notice survived the change to one column")
+        shot("undo after the last record")
+        undo.tap()
+        XCTAssertTrue(app.buttons["이날 더보기"].firstMatch.waitForExistence(timeout: 5), "the record is back")
+    }
 }

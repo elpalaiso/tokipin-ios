@@ -22,7 +22,9 @@ struct ExploreView: View {
     }
     @Environment(RecordStore.self) private var store
     @Environment(AppModel.self) private var app
-    @State private var pendingUndo: PendingUndo?
+    /// The undo notice lives in AppModel so it outlasts a layout change (the last record deleted in
+    /// two panes empties the journal and the window goes back to one column) and shows once.
+    private var pendingUndo: PendingUndo? { app.pendingUndo }
     @State private var dayToDelete: DayKey?
     @State private var errorMessage: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -341,10 +343,11 @@ struct ExploreView: View {
 
     private var bottomBar: some View {
         VStack(spacing: 12) {
-            if let pendingUndo {
+            // Two panes: under the day pane only (v0.4 §3).
+            if role != .calendar, let pendingUndo {
                 UndoToast(message: pendingUndo.message) {
                     pendingUndo.undo()
-                    self.pendingUndo = nil
+                    app.pendingUndo = nil
                 }
             }
             if !(store.isEmpty && shown == .records) {
@@ -463,11 +466,12 @@ struct ExploreView: View {
     }
 
     private func showUndo(_ undo: PendingUndo) {
-        pendingUndo = undo
+        app.pendingUndo = undo
         let id = undo.id
+        let app = app
         Task {
             try? await Task.sleep(for: .seconds(8))
-            if pendingUndo?.id == id { pendingUndo = nil }
+            if app.pendingUndo?.id == id { app.pendingUndo = nil }
         }
     }
 

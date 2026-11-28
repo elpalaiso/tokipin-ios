@@ -247,4 +247,35 @@ final class WindowChangeTests: XCTestCase {
         XCTAssertEqual(now.text, "귤잼")
         XCTAssertTrue(now.isFirstResponder)
     }
+
+    /// v0.4 review: crossing the 600pt boundary keeps the first explore screen (one column ↔
+    /// calendar pane): the search field and the month list are the same instances afterwards.
+    func testSearchAndMonthListSurviveCrossingTheTwoPaneBoundary() async throws {
+        let (store, app, usage) = try await makeEnvironment()
+        for month in 1...12 { try store.save(day: DayKey(year: 2025, month: month, day: 10), items: [RecordItem(kind: .word, value: "달\(month)")]) }
+        host(RootView().environment(store).environment(app).environment(usage))
+        await wait(1.5)
+        XCTAssertTrue(app.twoPane)
+        app.setLevel(.month, haptic: false)
+        await wait()
+        let scroll = try XCTUnwrap(views(UIScrollView.self, in: window).filter { $0.frame.width > 300 }.max { $0.contentSize.height < $1.contentSize.height })
+        scroll.setContentOffset(CGPoint(x: 0, y: max(scroll.contentOffset.y - 1200, 0)), animated: false)
+        await wait()
+        app.isSearching = true
+        await wait()
+        let field = try XCTUnwrap(views(UITextField.self, in: window).first)
+        if !field.isFirstResponder { field.becomeFirstResponder() }
+        field.insertText("달")
+        await wait()
+        let full = window.bounds.size
+        for size in [CGSize(width: 500, height: full.height), full] {
+            await resize(width: size.width, height: size.height)
+            XCTAssertEqual(app.twoPane, size.width >= Adaptive.twoPaneMinWidth)
+            let now = try XCTUnwrap(views(UITextField.self, in: window).first)
+            XCTAssertTrue(now === field, "the search field was rebuilt at \(size)")
+            XCTAssertEqual(now.text, "달")
+            XCTAssertTrue(now.isFirstResponder)
+            XCTAssertTrue(views(UIScrollView.self, in: window).contains { $0 === scroll }, "the month list was rebuilt at \(size)")
+        }
+    }
 }
