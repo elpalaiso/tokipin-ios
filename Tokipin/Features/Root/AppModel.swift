@@ -49,7 +49,12 @@ struct RevealRequest: Equatable {
 @Observable
 final class AppModel {
     private(set) var level: ExploreLevel = .records
-    private(set) var selectedDay: DayKey = .today
+    private(set) var selectedDay: DayKey = .today {
+        didSet { if dayScroll?.day != selectedDay { dayScroll = nil } }
+    }
+    /// How far the selected day's page is scrolled, so the day view picks it up again when it moves
+    /// between one column and the day pane (UX v0.4 §5). Another day starts at the top.
+    @ObservationIgnored var dayScroll: (day: DayKey, y: CGFloat)?
     /// Month/year currently in view. Scrolling changes only this, never the selection.
     var focusedMonth: MonthKey = DayKey.today.monthKey
     var editorDay: DayKey?
