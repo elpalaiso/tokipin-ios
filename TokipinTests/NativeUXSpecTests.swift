@@ -2,25 +2,25 @@ import CryptoKit
 import XCTest
 @testable import Tokipin
 
-/// Runs the shared cases of "Tokipin Native UX v0.5" against the iOS rules: the 109 kept from v0.3
-/// and the 11 chrome cases of v0.5 here, the 85 wide-screen cases in `AdaptiveSpecTests`.
+/// Runs the shared cases of "Tokipin Native UX v0.6" against the iOS rules: the 109 kept from v0.3
+/// and the 11 chrome cases of v0.6 here, the 85 wide-screen cases in `AdaptiveSpecTests`.
 ///
-/// The spec has a single copy, shared with Android, at `../tokipin/native-spec/v0.5/`
+/// The spec has a single copy, shared with Android, at `../tokipin/native-spec/v0.6/`
 /// next to this repository (or `TOKIPIN_SPEC_DIR`, e.g. `TEST_RUNNER_TOKIPIN_SPEC_DIR=… xcodebuild test`).
 /// It is pinned by SHA-256 so both apps test the same version.
 @MainActor
 final class NativeUXSpecTests: XCTestCase {
-    static let pinnedSHA256 = "742faf23c46d3336daafc03020be237e37c23d0723fac389bdb9d4a81485d715"
+    static let pinnedSHA256 = "6021e6b2fe44b663c745cdfa66ab855e34c2f91ad7d84932dce3843fac754fc8"
 
     static var specURL: URL {
         if let dir = ProcessInfo.processInfo.environment["TOKIPIN_SPEC_DIR"], !dir.isEmpty {
-            return URL(fileURLWithPath: dir).appendingPathComponent("Tokipin-Native-UX-v0.5.json")
+            return URL(fileURLWithPath: dir).appendingPathComponent("Tokipin-Native-UX-v0.6.json")
         }
         return URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()      // TokipinTests
             .deletingLastPathComponent()      // tokipin-ios
             .deletingLastPathComponent()      // parent folder
-            .appendingPathComponent("tokipin/native-spec/v0.5/Tokipin-Native-UX-v0.5.json")
+            .appendingPathComponent("tokipin/native-spec/v0.6/Tokipin-Native-UX-v0.6.json")
     }
 
     private static var cachedCases: [[String: Any]]?
@@ -28,7 +28,8 @@ final class NativeUXSpecTests: XCTestCase {
     static let handledGroups: Set<String> = Set<String>([
         "swipe", "pinch", "pinchAnchor", "calendar", "emojiCommit", "emojiComposition", "emojiSelection",
         "emojiEdit", "migration", "capability", "timeDisplay", "timeEdit", "haptic", "recordedMonths",
-        "visibleMonthIndex", "monthYearHints", "dateHeaders", "editorHeader", "sheetChrome", "deleteDaySheet"
+        "visibleMonthIndex", "monthYearHints", "dateHeaders", "editorHeader", "sheetChrome", "deleteDaySheet",
+        "fitRow", "dateHeaderRow", "selectionHeader", "barTextScale"
     ]).union(AdaptiveSpecTests.groups)
 
     private func cases(_ group: String) throws -> [[String: Any]] {
@@ -62,12 +63,12 @@ final class NativeUXSpecTests: XCTestCase {
 
     // MARK: Coverage
 
-    /// Every case in the pinned file belongs to a group with a runner (205 cases: 120 here, 119 on
+    /// Every case in the pinned file belongs to a group with a runner (244 cases: 159 here, 147 on
     /// iOS, and 85 in AdaptiveSpecTests).
     func testEveryCaseHasARunner() throws {
         _ = try cases("swipe")
         let all = Self.cachedCases!
-        XCTAssertEqual(all.count, 205)
+        XCTAssertEqual(all.count, 244)
         XCTAssertEqual(all.filter { AdaptiveSpecTests.groups.contains($0["group"] as? String ?? "") }.count, 85)
         let groups = Set(all.compactMap { $0["group"] as? String })
         XCTAssertEqual(groups.subtracting(Self.handledGroups), [], "Unhandled groups")
@@ -77,7 +78,11 @@ final class NativeUXSpecTests: XCTestCase {
         XCTAssertEqual(all.filter { $0["group"] as? String == "visibleMonthIndex" }.count, 15)
         XCTAssertEqual(all.filter { $0["group"] as? String == "monthYearHints" }.count, 7)
         XCTAssertEqual(all.filter { $0["group"] as? String == "dateHeaders" }.count, 6)
-        XCTAssertEqual(all.filter { $0["group"] as? String == "editorHeader" }.count, 5)
+        XCTAssertEqual(all.filter { $0["group"] as? String == "editorHeader" }.count, 16)
+        XCTAssertEqual(all.filter { $0["group"] as? String == "fitRow" }.count, 10)
+        XCTAssertEqual(all.filter { $0["group"] as? String == "dateHeaderRow" }.count, 8)
+        XCTAssertEqual(all.filter { $0["group"] as? String == "selectionHeader" }.count, 3)
+        XCTAssertEqual(all.filter { $0["group"] as? String == "barTextScale" }.count, 7)
         XCTAssertEqual(all.filter { $0["group"] as? String == "sheetChrome" }.count, 3)
         XCTAssertEqual(all.filter { $0["group"] as? String == "deleteDaySheet" }.count, 2)
     }
@@ -635,12 +640,17 @@ final class NativeUXSpecTests: XCTestCase {
     }
 
     private func checkEditorHeader(_ g: [String: Any], _ e: [String: Any], _ name: String) throws {
-        let layout = ScreenChrome.editorHeader(width: number(g["width"]), hasSelectableItems: g["hasSelectableItems"] as? Bool ?? false)
+        let layout = ScreenChrome.editorHeader(
+            width: number(g["width"]), hasSelectableItems: g["hasSelectableItems"] as? Bool ?? false,
+            capsuleWidth: g["capsuleWidth"].map { number($0) } ?? ScreenChrome.dateCapsuleWidth,
+            capsuleMinWidth: g["capsuleMinWidth"].map { number($0) })
         let capsule = try XCTUnwrap(e["dateCapsule"] as? [String: Any], name)
         XCTAssertEqual(layout.dateCapsuleX, number(capsule["x"]), accuracy: 0.001, name)
-        XCTAssertEqual(layout.dateCapsuleWidth, number(capsule["width"]), name)
+        XCTAssertEqual(layout.dateCapsuleWidth, number(capsule["width"]), accuracy: 0.001, name)
         XCTAssertEqual(layout.dateCapsuleCenterX, number(capsule["centerX"]), accuracy: 0.001, name)
+        XCTAssertEqual(layout.dateCapsuleRow, capsule["row"] as? Int, name)
         XCTAssertEqual(layout.shifted, capsule["shifted"] as? Bool, name)
+        XCTAssertEqual(layout.narrowed, capsule["narrowed"] as? Bool, name)
         if e["more"] is NSNull { XCTAssertNil(layout.more, name) } else { XCTAssertEqual(layout.more ?? -1, number(e["more"]), accuracy: 0.001, name) }
         XCTAssertEqual(layout.check, number(e["check"]), accuracy: 0.001, name)
     }
@@ -651,6 +661,91 @@ final class NativeUXSpecTests: XCTestCase {
             XCTAssertEqual(DateHeader.editor(day(g["draftDay"])), e["title"] as? String, name)
             try checkEditorHeader(g, e, name)
         }
+    }
+
+    private func numbers(_ value: Any?) -> [CGFloat] { (value as? [Any] ?? []).map { number($0) } }
+
+    func testFitRowCases() throws {
+        var ran = 0
+        for test in try cases("fitRow") {
+            let g = given(test), e = expected(test), name = id(test)
+            let centre = (g["centre"] as? [String: Any]).map { (ideal: number($0["ideal"]), min: number($0["min"])) }
+            let row = ScreenChrome.fitRow(width: number(g["width"]), leading: numbers(g["leading"]),
+                                          trailing: numbers(g["trailing"]), centre: centre)
+            XCTAssertEqual(row.rows, e["rows"] as? Int, name)
+            XCTAssertEqual(row.leading, numbers(e["leading"]), name)
+            XCTAssertEqual(row.trailing, numbers(e["trailing"]), name)
+            XCTAssertEqual(row.trailingRow, e["trailingRow"] as? Int, name)
+            if let c = e["centre"] as? [String: Any] {
+                let placed = try XCTUnwrap(row.centre, name)
+                XCTAssertEqual(placed.x, number(c["x"]), accuracy: 0.001, name)
+                XCTAssertEqual(placed.width, number(c["width"]), accuracy: 0.001, name)
+                XCTAssertEqual(placed.row, c["row"] as? Int, name)
+                XCTAssertEqual(placed.step, c["step"] as? Int, name)
+            } else {
+                XCTAssertTrue(e["centre"] is NSNull, name)
+                XCTAssertNil(row.centre, name)
+            }
+            ran += 1
+        }
+        XCTAssertEqual(ran, 10)
+    }
+
+    /// The number is the shared rule; the app's own choice (fixed or growing to xxxLarge, which
+    /// stands for the 1.3 limit) must agree with it at the largest text scale.
+    func testBarTextScaleCases() throws {
+        var ran = 0
+        for test in try cases("barTextScale") {
+            let g = given(test), e = expected(test), name = id(test)
+            let width = number(g["paneWidth"])
+            XCTAssertEqual(ScreenChrome.barTextScale(paneWidth: width, textScale: number(g["textScale"])), number(e["scale"]), accuracy: 0.001, name)
+            let grows = ScreenChrome.barTextScale(paneWidth: width, textScale: 2) > 1
+            XCTAssertEqual(BrandFont.barScaling(paneWidth: width), grows ? .barGrowing : .fixed, name)
+            ran += 1
+        }
+        XCTAssertEqual(ran, 7)
+        XCTAssertEqual(ScreenChrome.barTextMinPaneWidth, 480)
+        XCTAssertEqual(ScreenChrome.textScaleLimit, 1.3)
+    }
+
+    func testDateHeaderRowCases() throws {
+        var ran = 0
+        for test in try cases("dateHeaderRow") {
+            let g = given(test), e = expected(test), name = id(test)
+            let row = ScreenChrome.dateHeaderRow(width: number(g["width"]), backWidth: number(g["backWidth"]), toolsWidth: number(g["toolsWidth"]),
+                                                 toolsMinWidth: g["toolsMinWidth"].map { number($0) })
+            XCTAssertEqual(row.rows, e["rows"] as? Int, name)
+            if let back = e["back"] as? [String: Any] {
+                XCTAssertEqual(try XCTUnwrap(row.backX, name), number(back["x"]), accuracy: 0.001, name)
+                XCTAssertEqual(back["row"] as? Int, 1, name)
+            } else {
+                XCTAssertNil(row.backX, name)
+            }
+            let tools = try XCTUnwrap(e["tools"] as? [String: Any], name)
+            XCTAssertEqual(row.toolsX, number(tools["x"]), accuracy: 0.001, name)
+            XCTAssertEqual(row.toolsWidth, number(tools["width"]), accuracy: 0.001, name)
+            XCTAssertEqual(row.toolsRow, tools["row"] as? Int, name)
+            ran += 1
+        }
+        XCTAssertEqual(ran, 8)
+    }
+
+    func testSelectionHeaderCases() throws {
+        var ran = 0
+        for test in try cases("selectionHeader") {
+            let g = given(test), e = expected(test), name = id(test)
+            let row = ScreenChrome.selectionHeader(width: number(g["width"]), cancelWidth: number(g["cancelWidth"]),
+                                                   countWidth: number(g["countWidth"]), deleteWidth: number(g["deleteWidth"]))
+            XCTAssertEqual(row.rows, e["rows"] as? Int, name)
+            XCTAssertEqual(row.cancelX, number(e["cancel"]), accuracy: 0.001, name)
+            XCTAssertEqual(row.deleteX, number(e["delete"]), accuracy: 0.001, name)
+            let count = try XCTUnwrap(e["count"] as? [String: Any], name)
+            XCTAssertEqual(row.countX, number(count["x"]), accuracy: 0.001, name)
+            XCTAssertEqual(row.countWidth, number(count["width"]), accuracy: 0.001, name)
+            XCTAssertEqual(row.countRow, count["row"] as? Int, name)
+            ran += 1
+        }
+        XCTAssertEqual(ran, 3)
     }
 
     func testSheetChromeCases() throws {

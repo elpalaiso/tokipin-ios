@@ -157,6 +157,7 @@ struct SampleTourHost: View {
                 ExploreView()
             }
         }
+        .barPane()
         .accessibilityHidden(tour.panel != nil)
         .environment(tour.store).environment(tour.app).environment(tour)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { windowWidth = $0 }

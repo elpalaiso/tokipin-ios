@@ -46,6 +46,7 @@ struct ExploreView: View {
     }
     @Environment(RecordStore.self) private var store
     @Environment(AppModel.self) private var app
+    @Environment(\.barTextScaling) private var barScaling
     /// The undo notice lives in AppModel so it outlasts a layout change (the last record deleted in
     /// two panes empties the journal and the window goes back to one column) and shows once.
     private var pendingUndo: PendingUndo? { app.pendingUndo }
@@ -62,7 +63,6 @@ struct ExploreView: View {
     @State private var layerScale: [ExploreLevel: CGFloat] = [:]
     @State private var contentFrame: CGRect = .zero
     @State private var pinchActive = false
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.drawsOwnBackground) private var drawsOwnBackground
     @Environment(\.windowCornerShift) private var windowCornerShift
 
@@ -207,22 +207,13 @@ struct ExploreView: View {
     /// capsule with 보기 · 검색 · 설정, plus … on a day with records. Two panes show the tools once,
     /// at the window's trailing edge (the day pane); the calendar pane keeps its back capsule.
     private var header: some View {
-        Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                // Large text: the tools take their own line instead of squeezing the back capsule.
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack { Spacer(minLength: 0); toolsCapsule }
-                    leadingTitle
-                }
-            } else {
-                HStack(spacing: 8) {
-                    leadingTitle
-                    Spacer(minLength: 0)
-                    toolsCapsule
-                }
-            }
+        // v0.6 §4: the two capsules at their measured widths. When they would come within 8 of
+        // each other the tools stand closer (44 → 36 each); the tools capsule moves to a second
+        // row, still against the trailing edge, only when that does not fit either.
+        HeaderRow(trailingNarrows: true) {
+            leadingTitle.headerRow(.leading)
+            toolsCapsule.headerRow(.trailing)
         }
-        .padding(.horizontal, 16)
         .padding(.top, 4)
         .padding(.bottom, 8)
         .frame(minHeight: 56)
@@ -237,9 +228,8 @@ struct ExploreView: View {
                     Image(systemName: "chevron.left").font(.system(size: 15, weight: .medium))
                     if let title = headerTitle {
                         Text(verbatim: title)
-                            .font(.brand(17, .medium, relativeTo: .headline))
+                            .font(.brand(17, .medium, relativeTo: .headline, scaling: barScaling))
                             .lineLimit(1)
-                            .minimumScaleFactor(0.7)
                     }
                 }
                 .foregroundStyle(Palette.primary)
@@ -250,14 +240,17 @@ struct ExploreView: View {
                 .glassSurface(in: Capsule())
             }
             .buttonStyle(.plain)
+            .accessibilityShowsLargeContentViewer {
+                Label { Text(verbatim: headerTitle ?? backLabel(parent)) } icon: { Image(systemName: "chevron.left") }
+            }
             .accessibilityLabel(Text(backLabel(parent)))
             .accessibilityValue(Text(verbatim: headerSpokenTitle ?? ""))
         } else if let title = headerTitle {
             Text(verbatim: title)
-                .font(.brand(19, .medium, relativeTo: .title3))
+                .font(.brand(19, .medium, relativeTo: .title3, scaling: barScaling))
                 .foregroundStyle(Palette.primary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .accessibilityShowsLargeContentViewer()
                 .accessibilityLabel(Text(verbatim: headerSpokenTitle ?? title))
                 .accessibilityAddTraits(.isHeader)
         }

@@ -116,13 +116,21 @@ struct GlassCapsuleButton: View {
     var foreground: Color?
     /// 44 by default; sheet actions such as 메일로 보내기 / 주소 복사 are 52.
     var minHeight: CGFloat = 44
+    /// A button of a top or bottom bar: its label keeps the design size (UX v0.6 §1) and it shows
+    /// the Large Content Viewer.
+    var bar = false
     let action: () -> Void
+    @Environment(\.barTextScaling) private var barScaling
 
     var body: some View {
+        if bar { button.accessibilityShowsLargeContentViewer() } else { button }
+    }
+
+    private var button: some View {
         Button(action: action) {
             HStack(spacing: 6) {
                 if let systemImage { Image(systemName: systemImage).font(.system(size: 15, weight: .regular)).accessibilityHidden(true) }
-                Text(title).font(font).multilineTextAlignment(.center)
+                Text(title).font(bar ? .brand(15, .medium, scaling: barScaling) : font).multilineTextAlignment(.center)
             }
             .foregroundStyle(foreground ?? tone.foreground)
             .padding(.horizontal, 18)
@@ -157,6 +165,10 @@ struct GlassCircleButton<Label: View>: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(accessibilityLabel)
+        // Icon-only bar buttons do not grow with the text size; a long press shows them large.
+        .accessibilityShowsLargeContentViewer {
+            VStack { label(); Text(accessibilityLabel) }
+        }
     }
 }
 

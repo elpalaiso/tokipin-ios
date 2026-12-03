@@ -52,6 +52,25 @@ enum BrandFont {
         case limited
         /// The text of the records themselves and scrolling prose: follows every system size.
         case full
+        /// The bars at the top and bottom of a screen (headers, the bottom buttons, the editor's
+        /// tool bar, the time panel's buttons): the design size at every system text size, so the
+        /// bars keep their frame and what grows is the content between them (UX v0.6 §1). Their
+        /// buttons show the Large Content Viewer instead.
+        case fixed
+        /// A bar in a pane with room (UX v0.6 §1, `ScreenChrome.barTextScale`): grows like
+        /// `.limited` but is never smaller than the design size.
+        case barGrowing
+    }
+
+    /// The scaling of a bar's text in a pane of this width: fixed in a narrow pane, growing up to
+    /// the limit where the pane has room.
+    static func barScaling(paneWidth: CGFloat) -> Scaling {
+        ScreenChrome.barTextGrows(paneWidth: paneWidth) ? .barGrowing : .fixed
+    }
+
+    /// A length tied to a bar's text (the editor date capsule's width) under that scaling.
+    static func barValue(_ value: CGFloat, scaling: Scaling, for typeSize: DynamicTypeSize, relativeTo style: UIFont.TextStyle = .body) -> CGFloat {
+        scaling == .barGrowing ? max(value, limitedValue(value, for: typeSize, relativeTo: style)) : value
     }
 
     /// The largest size `.limited` text grows to: the last step before the accessibility sizes.
@@ -67,7 +86,7 @@ enum BrandFont {
     }
 
     static func uiFont(_ size: CGFloat, _ weight: Font.Weight = .regular, relativeTo style: UIFont.TextStyle = .body,
-                       scaling: Scaling = .limited) -> UIFont {
+                       scaling: Scaling = .limited, compatibleWith traits: UITraitCollection? = nil) -> UIFont {
         let w = numericWeight(weight)
         let noto = UIFontDescriptor(fontAttributes: [
             .name: "NotoSansKR-Thin",
@@ -83,10 +102,15 @@ enum BrandFont {
         let base = font.familyName == "DM Sans" ? font : UIFont.systemFont(ofSize: size, weight: uiWeight(weight))
         let metrics = UIFontMetrics(forTextStyle: style)
         switch scaling {
+        case .fixed:
+            return base
         case .full:
-            return metrics.scaledFont(for: base)
+            return metrics.scaledFont(for: base, compatibleWith: traits)
         case .limited:
-            return metrics.scaledFont(for: base, maximumPointSize: metrics.scaledValue(for: size, compatibleWith: limitTraits))
+            return metrics.scaledFont(for: base, maximumPointSize: metrics.scaledValue(for: size, compatibleWith: limitTraits), compatibleWith: traits)
+        case .barGrowing:
+            let scaled = metrics.scaledFont(for: base, maximumPointSize: metrics.scaledValue(for: size, compatibleWith: limitTraits), compatibleWith: traits)
+            return scaled.pointSize < size ? base : scaled
         }
     }
 
@@ -116,6 +140,26 @@ extension Font {
                       scaling: BrandFont.Scaling = .limited) -> Font {
         Font(BrandFont.uiFont(size, weight, relativeTo: style, scaling: scaling))
     }
+}
+
+extension EnvironmentValues {
+    /// How the text of the bars in this pane scales; set once per pane by `barPane()`.
+    @Entry var barTextScaling: BrandFont.Scaling = .fixed
+}
+
+/// Measures the pane it is applied to and tells its bars whether their text may grow (UX v0.6 §1:
+/// a pane of 480 or more). The pane is the whole window in one pane, one side in two panes.
+private struct BarPane: ViewModifier {
+    @State private var width: CGFloat = 0
+    func body(content: Content) -> some View {
+        content
+            .environment(\.barTextScaling, BrandFont.barScaling(paneWidth: width))
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+    }
+}
+
+extension View {
+    func barPane() -> some View { modifier(BarPane()) }
 }
 
 /// Widest a single column may be; wider windows centre it and the backdrop fills the rest

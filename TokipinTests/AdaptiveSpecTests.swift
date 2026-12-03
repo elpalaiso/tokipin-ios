@@ -1,8 +1,8 @@
 import XCTest
 @testable import Tokipin
 
-/// UX v0.5 groups (paneLayout, paneRender, paneNavigation, paneTransition, paneChrome, yearColumns)
-/// run against `Adaptive`, the port of ../tokipin/native-spec/v0.5/adaptive-layout.cjs. Each result
+/// UX v0.6 groups (paneLayout, paneRender, paneNavigation, paneTransition, paneChrome, yearColumns)
+/// run against `Adaptive`, the port of ../tokipin/native-spec/v0.6/adaptive-layout.cjs. Each result
 /// is turned into the JSON shape the reference returns and compared with the case as a whole, the
 /// way tests/adaptive-layout.test.cjs does.
 @MainActor

@@ -83,6 +83,8 @@ struct PaneContainer: View {
             BrandBackground()
             // One column, or the calendar pane: the same instance either way.
             ExploreView(role: panes ? .calendar : .single)
+                // Bars keep their frame in a narrow pane and grow where it has room (v0.6 §1).
+                .environment(\.barTextScaling, BrandFont.barScaling(paneWidth: calendarFrame.width))
                 .environment(\.drawsOwnBackground, !panes && !foldSide)
                 // The empty home's rabbit keeps the window's bottom-trailing corner, past the hinge if need be.
                 .environment(\.windowCornerShift, foldSide ? CGSize(width: window.width - calendar.maxX, height: window.height - calendar.maxY) : .zero)
@@ -103,6 +105,7 @@ struct PaneContainer: View {
                 .offset(x: calendarFrame.minX, y: calendarFrame.minY)
             if panes {
                 ExploreView(role: .day)
+                    .environment(\.barTextScaling, BrandFont.barScaling(paneWidth: day.width))
                     .safeAreaPadding(paneInsets(day))
                     .frame(width: day.width, height: day.height)
                     // The editor (or the search list moved up) takes this place without its own
@@ -129,6 +132,7 @@ struct PaneContainer: View {
                 EditorView(day: editorDay, focusItem: app.editorFocusItem, startsWithKeyboard: app.editorStartsWithKeyboard,
                            allowsKeyboard: editorAllowsKeyboard)
                     .id(editorDay)
+                    .environment(\.barTextScaling, BrandFont.barScaling(paneWidth: day.width))
                     .environment(\.drawsOwnBackground, !panes && !foldSide)
                     .safeAreaPadding(paneInsets(day))
                     .frame(width: day.width, height: day.height)
