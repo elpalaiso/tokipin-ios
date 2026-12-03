@@ -27,6 +27,8 @@ extension EnvironmentValues {
     @Entry var drawsOwnBackground: Bool = true
     /// Which pane a view is in, so a pinch only cancels the swipes of its own pane.
     @Entry var paneRole: PaneRole = .single
+    /// For one column on one side of a fold: how far the window's bottom-trailing corner lies past the column's.
+    @Entry var windowCornerShift: CGSize = .zero
 }
 
 /// Home: the four explore levels with a shared header, "오늘" and "+".
@@ -60,6 +62,14 @@ struct ExploreView: View {
     @State private var pinchActive = false
     @State private var headerWidth: CGFloat = 390
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.drawsOwnBackground) private var drawsOwnBackground
+    @Environment(\.windowCornerShift) private var windowCornerShift
+
+    /// One column draws its own backdrop, except beside a fold, where the window's shows through
+    /// like in the panes.
+    private var ownBackdrop: Bool { role == .single && drawsOwnBackground }
+    /// The search list covers this screen without a backdrop of its own: hide what it covers.
+    private var hiddenUnderSearch: Bool { role != .day && !ownBackdrop && showsSearch }
 
     /// The level this instance shows.
     private var shown: ExploreLevel {
@@ -83,8 +93,8 @@ struct ExploreView: View {
     var body: some View {
         @Bindable var app = app
         ZStack {
-            // Two panes: the window draws the backdrop once.
-            if role == .single { BrandBackground() }
+            // Two panes, or one column beside a fold: the window draws the backdrop once.
+            if ownBackdrop { BrandBackground() }
             VStack(spacing: 0) {
                 if let tour {
                     TourRail(tour: tour, editor: false, replay: tour.replay, next: tour.nextInArchive)
@@ -102,8 +112,7 @@ struct ExploreView: View {
                     }
             }
             .contentColumn()
-            // The search list covers the calendar pane without its own backdrop: hide what it covers.
-            .opacity(role == .calendar && showsSearch ? 0 : 1)
+            .opacity(hiddenUnderSearch ? 0 : 1)
             .background(
                 PinchCatcher(
                     // The day pane takes no pinch (v0.4 §4).
@@ -115,16 +124,16 @@ struct ExploreView: View {
                 )
             )
 
-            if role == .single && store.isEmpty && app.level == .records {
-                EmptyHomeRabbit()
+            if role == .single && store.isEmpty && app.level == .records && !hiddenUnderSearch {
+                EmptyHomeRabbit(shift: windowCornerShift)
             }
         }
         .background { keyboardShortcuts }
         .safeAreaInset(edge: .bottom) {
             bottomBar.contentColumn()
                 // Under the search list in the calendar pane (no backdrop there), hide it with the rest.
-                .opacity(role == .calendar && showsSearch ? 0 : 1)
-                .allowsHitTesting(!(role == .calendar && showsSearch))
+                .opacity(hiddenUnderSearch ? 0 : 1)
+                .allowsHitTesting(!hiddenUnderSearch)
         }
         .onChange(of: Navigation(level: app.level, day: app.selectedDay, month: app.recordsMonth)) { old, new in
             guard let tour else { return }
@@ -157,7 +166,7 @@ struct ExploreView: View {
                     SearchView()
                 }
                 .contentColumn()
-                .background { if role == .single { BrandBackground() } else { Color.clear } }.transition(.opacity)
+                .background { if ownBackdrop { BrandBackground() } else { Color.clear } }.transition(.opacity)
             }
         }
         .sheet(isPresented: role == .day ? .constant(false) : $app.isShowingSettings) {
@@ -653,7 +662,12 @@ struct EmptyHome: View {
 /// The mascot peeking from the bottom-right corner.
 struct EmptyHomeRabbit: View {
     /// The artwork is drawn to peek up from the bottom edge of its square, so it sits flush
-    /// with the screen bottom. Size follows the screen so every device shows ears, head and eyes.
+    /// with the screen bottom. Size follows the column so every device shows ears, head and eyes.
+    /// It runs off the screen's trailing edge. A column on one side of a fold ends at the hinge,
+    /// not at the screen: `shift` is how far the screen's bottom-trailing corner lies past the
+    /// column's, so the rabbit stays in that corner.
+    var shift: CGSize = .zero
+
     var body: some View {
         GeometryReader { geometry in
             let size = min(max(geometry.size.width * 0.52, 170), 300)
@@ -663,7 +677,7 @@ struct EmptyHomeRabbit: View {
                 .scaledToFit()
                 .foregroundStyle(Palette.rabbit)
                 .frame(width: size, height: size)
-                .offset(x: size * 0.06)
+                .offset(x: size * 0.06 + shift.width, y: shift.height)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
         }
         .ignoresSafeArea()

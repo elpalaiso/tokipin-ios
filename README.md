@@ -6,7 +6,7 @@ Design source: Figma "Tokipin — Brand · Native App" (pages 02 기록 입력, 
 
 ## Run
 
-Open `Tokipin.xcodeproj` in Xcode 26 and run the `Tokipin` scheme, or:
+Open `Tokipin.xcodeproj` in Xcode 27.1 or later (iOS 27.1 SDK, needed for the iPhone Duo hinge) and run the `Tokipin` scheme, or:
 
 ```sh
 xcodebuild -project Tokipin.xcodeproj -scheme Tokipin -destination 'platform=iOS Simulator,name=iPhone 17' test

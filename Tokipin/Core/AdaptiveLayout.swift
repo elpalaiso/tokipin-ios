@@ -18,6 +18,25 @@ enum Adaptive {
         var start: CGFloat
         var end: CGFloat
         var separating: Bool
+
+        /// A fold from an active division region (iOS 27.1 `reservedRegions(kind: .division)`), in the
+        /// window's coordinates. The frame includes the region's margins, so interactive content stays
+        /// clear of the hinge. A region taller than wide divides left from right; otherwise top from
+        /// bottom. Only active regions reach here: a flat fold leaves no division, so no fold.
+        init(divisionFrame frame: CGRect) {
+            if frame.height >= frame.width {
+                self.init(orientation: .vertical, start: frame.minX, end: frame.maxX, separating: true)
+            } else {
+                self.init(orientation: .horizontal, start: frame.minY, end: frame.maxY, separating: true)
+            }
+        }
+
+        init(orientation: Orientation, start: CGFloat, end: CGFloat, separating: Bool) {
+            self.orientation = orientation
+            self.start = start
+            self.end = end
+            self.separating = separating
+        }
     }
 
     enum Layout: Equatable {
