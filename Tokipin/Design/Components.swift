@@ -3,12 +3,13 @@ import SwiftUI
 /// Round 44pt glass control (back, check, more): Figma 07 공용 글래스 버튼.
 struct CircleIconButton<Label: View>: View {
     let accessibilityLabel: LocalizedStringKey
+    var size: CGFloat = 44
     var highlighted = false
     let action: () -> Void
     @ViewBuilder let label: () -> Label
 
     var body: some View {
-        GlassCircleButton(accessibilityLabel: accessibilityLabel, highlighted: highlighted, action: action, label: label)
+        GlassCircleButton(accessibilityLabel: accessibilityLabel, size: size, highlighted: highlighted, action: action, label: label)
     }
 }
 

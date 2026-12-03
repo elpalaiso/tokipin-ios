@@ -46,6 +46,7 @@ struct MonthView: View {
                     .scrollTargetLayout()
                     .padding(.horizontal, 16)
                     .padding(.bottom, 24)
+                    .hiddenWithLayer()
                 }
                 .onScrollPhaseChange { _, phase, context in
                     // Two panes: while a finger moves the calendar (or it coasts), the day pane does

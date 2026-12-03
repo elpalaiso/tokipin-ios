@@ -39,6 +39,7 @@ struct YearView: View {
                 .scrollTargetLayout()
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
+                .hiddenWithLayer()
             }
             .scrollIndicators(.hidden)
             .scrollPosition(id: $visibleYear, anchor: .top)

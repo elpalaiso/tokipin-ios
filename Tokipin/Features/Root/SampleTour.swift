@@ -5,6 +5,8 @@ import SwiftUI
 @MainActor @Observable
 final class SampleTour: Identifiable {
     enum Panel { case leaveGuide, invitation }
+    /// How the open panel may be closed (v0.5 sheetChrome).
+    var panelRules: ScreenChrome.SheetRules { ScreenChrome.sheet(panel == .invitation ? .startOwnRecords : .tourGuideClose) }
     enum Cue: String {
         case daySwipe, dayZoom, recordsSwipe, recordsZoom, monthScroll, monthZoom, yearOpen, pickDay
 
@@ -164,7 +166,8 @@ struct SampleTourHost: View {
             ZStack(alignment: .bottom) {
                 if showsPanel {
                     Color.black.opacity(0.4).ignoresSafeArea()
-                        .onTapGesture { tour.panel = nil }
+                        // v0.5 §4: a scrim tap closes '안내 닫기' but not '내 기록 시작'.
+                        .onTapGesture { if tour.panelRules.dismiss.contains(.scrimTap) { tour.panel = nil } }
                         .accessibilityHidden(true)
                         .transition(.opacity)
                 }
@@ -292,7 +295,9 @@ private struct SampleTourDecision: View {
         .presentationDetents(typeSize.isAccessibilitySize ? [.medium, .large] : [.height(240)])
         .accessibilityAddTraits(.isModal)
         .presentationBackgroundInteraction(.disabled)
-        .presentationDragIndicator(.visible)
+        // v0.5 §4: '내 기록 시작' has no handle and stays until 시작.
+        .presentationDragIndicator(tour.panelRules.handle ? .visible : .hidden)
+        .interactiveDismissDisabled(!tour.panelRules.canDismiss)
         .presentationBackground(Palette.surface)
     }
 }

@@ -22,6 +22,8 @@ extension EnvironmentValues {
     /// in two panes (where `app.level` is often 일간 while the calendar shows a month). Views decide
     /// whether they are the one on screen with this, not with `app.level`.
     @Entry var shownLevel: ExploreLevel? = nil
+    /// True inside a layer that is kept alive but not shown (opacity 0).
+    @Entry var layerHidden: Bool = false
     /// False inside a pane: the window draws the backdrop once (v0.4 §2), so a screen covering a
     /// pane hides what it covers instead of painting its own gradient over it.
     @Entry var drawsOwnBackground: Bool = true
@@ -297,8 +299,14 @@ struct ExploreView: View {
 
     /// The day … applies to: the selected day when 일간 shows it and it has records.
     private var dayMenuDay: DayKey? {
-        let showsDay = role == .day || (role == .single && shown == .day)
-        return showsDay && !store.items(on: app.selectedDay).isEmpty ? app.selectedDay : nil
+        let hasRecords = !store.items(on: app.selectedDay).isEmpty
+        let tools: [ScreenChrome.Tool] = switch role {
+        case .day: Adaptive.dayChrome(selectedDay: app.selectedDay, dayHasRecords: hasRecords).tools
+        case .single: ScreenChrome.header(level: shown, selectedDay: app.selectedDay, committedMonth: app.recordsMonth,
+                                          visibleMonth: app.focusedMonth, dayHasRecords: hasRecords).tools
+        case .calendar: []
+        }
+        return tools.contains(.more) ? app.selectedDay : nil
     }
 
     private func backLabel(_ parent: ExploreLevel) -> String {
@@ -345,11 +353,16 @@ struct ExploreView: View {
     /// 일간 "2017.05", 기록한 날 the committed month's year, 월간 the visible month's year,
     /// 연간 none (each year block carries its own).
     private var headerTitle: String? {
-        switch shown {
-        case .day: DateHeader.day(app.selectedDay)
-        case .records: DateHeader.year(app.recordsMonth)
-        case .month: DateHeader.year(app.focusedMonth)
-        case .year: nil
+        // The shared v0.5 rules (ScreenChrome / Adaptive, run against the spec cases).
+        switch role {
+        case .day:
+            Adaptive.dayChrome(selectedDay: app.selectedDay, dayHasRecords: false).title
+        case .calendar:
+            Adaptive.calendarChrome(level: app.level, dayReturnLevel: app.dayReturnLevel,
+                                    visibleMonth: app.focusedMonth, recordedMonth: app.recordsMonth).backLabel
+        case .single:
+            ScreenChrome.header(level: shown, selectedDay: app.selectedDay, committedMonth: app.recordsMonth,
+                                visibleMonth: app.focusedMonth, dayHasRecords: false).backLabel
         }
     }
 
@@ -393,6 +406,7 @@ struct ExploreView: View {
         let liveScale = active && pinchActive && !reduceMotion ? min(max(pinchScale, 0.5), 2.0) : 1
         return content()
             .environment(\.shownLevel, shown)
+            .environment(\.layerHidden, !active)
             .environment(\.paneRole, role)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .scaleEffect(liveScale * (layerScale[level] ?? 1), anchor: zoomAnchor)
@@ -661,6 +675,18 @@ struct ExploreView: View {
     }
 }
 
+/// `accessibilityHidden` on a hidden layer does not reach through a ScrollView: the year, month
+/// and 기록한 날 grids stayed in the accessibility tree under the day view, so VoiceOver could land on
+/// cells nobody can see. Each layer's scroll content hides itself again from the inside.
+private struct LayerAccessibility: ViewModifier {
+    @Environment(\.layerHidden) private var hidden
+    func body(content: Content) -> some View { content.accessibilityHidden(hidden) }
+}
+
+extension View {
+    func hiddenWithLayer() -> some View { modifier(LayerAccessibility()) }
+}
+
 private struct DayToDelete: Identifiable {
     let day: DayKey
     var id: DayKey { day }
@@ -683,8 +709,11 @@ struct DeleteDaySheet: View {
                 .foregroundStyle(Palette.primary)
                 .accessibilityLabel(Text(verbatim: day.spokenLabel))
                 .accessibilityAddTraits(.isHeader)
-            GlassCapsuleButton(title: "이날 기록 \(count)개 삭제", systemImage: "trash", tone: .destructive, fullWidth: true, action: delete)
-            GlassCapsuleButton(title: "취소", fullWidth: true, foreground: Palette.quietText, action: cancel)
+            // v0.5 §5: 삭제 52 high with the trash and the count, 취소 48 below it.
+            GlassCapsuleButton(title: "이날 기록 \(count)개 삭제", systemImage: "trash", tone: .destructive, fullWidth: true,
+                               minHeight: ScreenChrome.deleteButtonHeight, action: delete)
+            GlassCapsuleButton(title: "취소", fullWidth: true, foreground: Palette.quietText,
+                               minHeight: ScreenChrome.cancelButtonHeight, action: cancel)
                 .accessibilityFocused($cancelFocused)
         }
         .padding(.horizontal, 20)

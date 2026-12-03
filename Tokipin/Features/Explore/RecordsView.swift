@@ -73,6 +73,7 @@ struct RecordsMonthPage: View {
                     // Part of this month's page, so it travels with the body swipe and comes back on cancel.
                     EmptyRecordArt(label: EmptyStateText.month(month))
                         .containerRelativeFrame([.horizontal, .vertical])
+                        .hiddenWithLayer()
                 } else {
                 BentoGrid {
                     ForEach(days, id: \.self) { day in
@@ -83,6 +84,7 @@ struct RecordsMonthPage: View {
                 .padding(.horizontal, 14)
                 .padding(.top, 8)
                 .padding(.bottom, 24)
+                .hiddenWithLayer()
                 }
             }
             .scrollIndicators(.hidden)
@@ -334,6 +336,7 @@ struct MonthRail: View {
                 }
                 .scrollTargetLayout()
                 .offset(x: userScrolling ? 0 : -progress * slot)
+                .hiddenWithLayer()
             }
             .contentMargins(.horizontal, max((geometry.size.width - slot) / 2, 0), for: .scrollContent)
             .scrollTargetBehavior(.viewAligned)

@@ -5,6 +5,8 @@ struct EditorView: View {
     @Environment(\.drawsOwnBackground) private var drawsOwnBackground
     @Environment(SampleTour.self) private var tour: SampleTour?
     @State private var choseTool = false
+    /// Width of the pane the editor fills, for the date capsule's place (v0.5 §2).
+    @State private var headerWidth: CGFloat = 390
     @State private var committedTrialItem = false
     @State private var hasSoftwareKeyboard = false
     @State private var trialField: ComposerField.InputField?
@@ -138,46 +140,58 @@ struct EditorView: View {
             .padding(.horizontal, 16)
             .frame(height: 62)
         } else {
-            ZStack {
+            // v0.5 §2 (Figma 540:4665): round back (48), the date capsule (150×48) centred on the
+            // pane unless it would meet ⋯ / ✓, then ⋯ and ✓ (48 each) 8 apart.
+            let layout = ScreenChrome.editorHeader(width: headerWidth, hasSelectableItems: !model.items.isEmpty)
+            // Read in place order: back, date, ⋯, ✓.
+            ZStack(alignment: .leading) {
+                CircleIconButton(accessibilityLabel: "홈으로, 초안 보관", size: ScreenChrome.buttonSize, action: close) {
+                    Image("IconBack").renderingMode(.template).resizable().scaledToFit()
+                }
+                // Esc closes the editor and keeps the draft (UX v0.4 §6.3).
+                .keyboardShortcut(.escape, modifiers: [])
+                .padding(.leading, ScreenChrome.edgeInset)
+                .accessibilitySortPriority(3)
+                HStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    HStack(spacing: ScreenChrome.editorActionGap) {
+                        if !model.items.isEmpty {
+                            CircleIconButton(accessibilityLabel: "항목 선택", size: ScreenChrome.buttonSize, action: { model.beginSelection(); keyboardWanted = false }) {
+                                Image(systemName: "ellipsis").resizable().scaledToFit().padding(.horizontal, 1)
+                            }
+                        }
+                        CircleIconButton(accessibilityLabel: "기록 저장", size: ScreenChrome.buttonSize, action: finish) {
+                            Image("IconCheck").renderingMode(.template).resizable().scaledToFit()
+                        }
+                        // ⌘Return saves, like ✓ (UX v0.4 §6.3).
+                        .keyboardShortcut(.return, modifiers: .command)
+                        .trialHighlight(tour?.guided == true && trialStep == .save, radius: 24)
+                    }
+                }
+                .padding(.trailing, ScreenChrome.edgeInset)
+                .accessibilitySortPriority(1)
                 Button(action: openPicker) {
                     HStack(spacing: 4) {
                         Text(verbatim: DateHeader.editor(model.day))
                             .font(.brand(15))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                         Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold))
                     }
                     .foregroundStyle(Palette.primary)
-                    .padding(.horizontal, 18)
-                    .frame(minHeight: 44)
+                    .padding(.horizontal, 12)
+                    .frame(width: ScreenChrome.dateCapsuleWidth, height: ScreenChrome.dateCapsuleHeight)
                     .contentShape(Capsule())
                     .glassSurface(in: Capsule())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(verbatim: model.day.spokenLabel))
                 .accessibilityHint(Text("두 번 탭해 날짜를 바꿔요."))
-                HStack(spacing: 6) {
-                    CircleIconButton(accessibilityLabel: "홈으로, 초안 보관", action: close) {
-                        Image("IconBack").renderingMode(.template).resizable().scaledToFit()
-                    }
-                    // Esc closes the editor and keeps the draft (UX v0.4 §6.3).
-                    .keyboardShortcut(.escape, modifiers: [])
-                    Spacer()
-                    // Figma 540:4665: 8pt between ··· and ✓.
-                    HStack(spacing: 8) {
-                        if !model.items.isEmpty {
-                            CircleIconButton(accessibilityLabel: "항목 선택", action: { model.beginSelection(); keyboardWanted = false }) {
-                                Image(systemName: "ellipsis").resizable().scaledToFit().padding(.horizontal, 1)
-                            }
-                        }
-                        CircleIconButton(accessibilityLabel: "기록 저장", action: finish) {
-                            Image("IconCheck").renderingMode(.template).resizable().scaledToFit()
-                        }
-                        // ⌘Return saves, like ✓ (UX v0.4 §6.3).
-                        .keyboardShortcut(.return, modifiers: .command)
-                        .trialHighlight(tour?.guided == true && trialStep == .save, radius: 22)
-                    }
-                }
+                .offset(x: layout.dateCapsuleX)
+                .accessibilitySortPriority(2)
             }
-            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { headerWidth = $0 }
             .frame(height: 62)
         }
     }

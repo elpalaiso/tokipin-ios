@@ -166,22 +166,35 @@ enum Adaptive {
     /// The calendar pane's view menu: no 일간 entry.
     static let calendarMenu: [ExploreLevel] = [.records, .month, .year]
 
-    struct CalendarChrome: Equatable { var back: ExploreLevel?; var title: String?; var titleCenterX: CGFloat? }
-    struct DayChrome: Equatable { var title: String; var titleCenterX: CGFloat; var more: Bool; var editsExisting: Bool; var opens: DayKey; var keyboard: Bool }
+    /// v0.5 (Figma 2026-12-03): the calendar pane has only the glass back capsule with the year in
+    /// it ("‹ 2026", none in 연간) and 오늘 at the bottom; the day pane has its yyyy.MM title at the
+    /// pane's leading edge and the window's one tools capsule (views, search, settings, plus ⋯ on a
+    /// day with records). The view menu and search there act on the calendar pane.
+    struct CalendarChrome: Equatable { var backLabel: String?; var backOpens: ExploreLevel? }
+    struct DayChrome: Equatable {
+        var title: String
+        var tools: [ScreenChrome.Tool]
+        var editsExisting: Bool
+        var opens: DayKey
+        var keyboard: Bool
+        var more: Bool { tools.contains(.more) }
+    }
 
-    static func calendarChrome(pane: CGRect, level: ExploreLevel, dayReturnLevel: ExploreLevel, visibleMonth: MonthKey, recordedMonth: MonthKey) -> CalendarChrome {
+    static func calendarChrome(level: ExploreLevel, dayReturnLevel: ExploreLevel, visibleMonth: MonthKey, recordedMonth: MonthKey) -> CalendarChrome {
         let shown = calendarLevel(level, dayReturnLevel: dayReturnLevel)
         let year: String? = switch shown {
         case .month: String(visibleMonth.year)
         case .records: String(recordedMonth.year)
         default: nil
         }
-        return CalendarChrome(back: shown == .year ? nil : .year, title: year, titleCenterX: year == nil ? nil : pane.midX)
+        return CalendarChrome(backLabel: year, backOpens: year == nil ? nil : .year)
     }
 
-    static func dayChrome(pane: CGRect, selectedDay: DayKey, dayHasRecords: Bool) -> DayChrome {
-        DayChrome(title: String(format: "%04d.%02d", selectedDay.year, selectedDay.month), titleCenterX: pane.midX,
-                  more: dayHasRecords, editsExisting: dayHasRecords, opens: selectedDay, keyboard: !dayHasRecords)
+    static func dayChrome(selectedDay: DayKey, dayHasRecords: Bool) -> DayChrome {
+        let tools: [ScreenChrome.Tool] = [.views, .search, .settings]
+        return DayChrome(title: String(format: "%04d.%02d", selectedDay.year, selectedDay.month),
+                         tools: dayHasRecords ? tools + [.more] : tools,
+                         editsExisting: dayHasRecords, opens: selectedDay, keyboard: !dayHasRecords)
     }
 
     static func yearColumns(paneWidth: CGFloat) -> Int { paneWidth >= yearFourColumnsFrom ? 4 : 3 }

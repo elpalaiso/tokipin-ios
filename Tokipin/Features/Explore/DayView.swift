@@ -208,11 +208,13 @@ struct DayPage: View {
             if store.items(on: day).isEmpty {
                 EmptyRecordArt(label: EmptyStateText.day)
                     .containerRelativeFrame([.horizontal, .vertical])
+                    .hiddenWithLayer()
             } else {
                 DayBody(day: day, onUndo: onUndo, onError: onError)
                     .padding(.horizontal, 20)
                     .padding(.top, 6)
                     .padding(.bottom, 24)
+                    .hiddenWithLayer()
             }
         }
         .scrollIndicators(.hidden)

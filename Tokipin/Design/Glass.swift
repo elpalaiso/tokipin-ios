@@ -30,9 +30,9 @@ enum GlassTone {
 
 extension Palette {
     /// Warning text on dark glass (삭제, Figma 570:7605); 4.5:1 or more on the glass.
-    static let dangerText = Color(hex: 0xFFD0C5)
+    static let dangerText = Color(hex: ScreenChrome.destructiveTone)
     /// The quiet answer beside a warning (취소 in the delete sheet, Figma 570:7605).
-    static let quietText = Color(hex: 0xDCE2E7)
+    static let quietText = Color(hex: ScreenChrome.cancelTone)
 }
 
 private struct GlassSurface<S: InsettableShape>: ViewModifier {
