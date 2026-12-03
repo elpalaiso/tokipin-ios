@@ -26,7 +26,7 @@ enum EntryDateChange {
         let savedIDs = Set(saved.map(\.id))
         let newItems = current.items.filter { !savedIDs.contains($0.id) }
         let kept = current.items.filter { savedIDs.contains($0.id) }
-        let source = kept != saved
+        var source = kept != saved
             ? Draft(day: current.day, items: kept, kind: current.kind, raw: "", editingID: nil, changed: true)
             : nil
 
@@ -36,9 +36,33 @@ enum EntryDateChange {
         // The new day's own state is never overwritten: its draft (or saved items) comes first.
         let base = targetDraft?.items ?? targetSaved
         let present = Set(base.map(\.id))
-        let items = base + newItems.filter { !present.contains($0.id) }
-        let target = Draft(day: target, items: items, kind: current.kind, raw: current.raw,
-                           editingID: nil, changed: items != targetSaved || targetDraft?.changed == true)
+        var items = base + newItems.filter { !present.contains($0.id) }
+        // Text (or an item being edited) kept on the new day is never replaced: with nothing
+        // typed, it stays as it was. When both have text, the typed one becomes a piece if it is
+        // valid; if it is not, it stays behind as the draft of the day being left (a field holds
+        // one text, and neither is thrown away). With nothing pending there, the selected tool
+        // travels with the editor.
+        var kind = current.kind, raw = current.raw
+        var editingID: UUID?
+        if let pending = targetDraft, !pending.raw.isEmpty || pending.editingID != nil {
+            if raw.isEmpty {
+                kind = pending.kind
+                raw = pending.raw
+                editingID = pending.editingID
+            } else if case .value(let value) = ItemValidator.normalize(current.kind, current.raw) {
+                items.append(RecordItem(kind: current.kind, value: value))
+                kind = pending.kind
+                raw = pending.raw
+                editingID = pending.editingID
+            } else {
+                source = Draft(day: current.day, items: kept, kind: current.kind, raw: current.raw, editingID: nil, changed: true)
+                kind = pending.kind
+                raw = pending.raw
+                editingID = pending.editingID
+            }
+        }
+        let target = Draft(day: target, items: items, kind: kind, raw: raw,
+                           editingID: editingID, changed: items != targetSaved || targetDraft?.changed == true)
         return Outcome(sourceDraft: source, targetDraft: target)
     }
 

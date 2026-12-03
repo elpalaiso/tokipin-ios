@@ -26,21 +26,19 @@ struct SettingsImportRow: View {
             choosingFile = true
         } label: {
             HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("기록 가져오기").font(.brand(16, .medium))
-                    Text("토키핀에서 내보낸 JSON 파일을 선택해요.")
-                        .font(.brand(13)).foregroundStyle(Palette.secondary)
-                }
+                Text("가져오기").font(.brand(16))
                 Spacer()
                 if loading {
                     ProgressView().accessibilityLabel("기록을 불러오는 중이에요.")
                 } else {
-                    Image(systemName: "square.and.arrow.down.on.square").font(.system(size: 18))
+                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.secondary)
                 }
             }
-            .frame(minHeight: 66)
+            .padding(.leading, 8).padding(.trailing, 3)
+            .frame(minHeight: 52)
             .contentShape(Rectangle())
         }
+        .accessibilityHint(Text("토키핀에서 내보낸 JSON 파일을 선택해요."))
         .accessibilityIdentifier("settings.import")
         .buttonStyle(.plain)
         .disabled(loading || store.state != .loaded)

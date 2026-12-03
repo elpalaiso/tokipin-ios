@@ -116,7 +116,8 @@ final class WideScreenUITests: XCTestCase {
         launch()
         let search = onScreen("기록 검색")
         XCTAssertTrue(search.waitForExistence(timeout: 10))
-        XCTAssertLessThan(search.frame.midX, window.midX, "search lives in the calendar pane")
+        // Figma 545:5714 (2026-12-03): the tools capsule with 검색 sits in the day pane header.
+        XCTAssertGreaterThan(search.frame.midX, window.midX, "search button lives in the day pane tools")
         search.tap()
         let box = app.textFields.firstMatch
         XCTAssertTrue(box.waitForExistence(timeout: 5))

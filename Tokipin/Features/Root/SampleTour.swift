@@ -5,6 +5,8 @@ import SwiftUI
 @MainActor @Observable
 final class SampleTour: Identifiable {
     enum Panel { case leaveGuide, invitation }
+    /// How the open panel may be closed (v0.5 sheetChrome).
+    var panelRules: ScreenChrome.SheetRules { ScreenChrome.sheet(panel == .invitation ? .startOwnRecords : .tourGuideClose) }
     enum Cue: String {
         case daySwipe, dayZoom, recordsSwipe, recordsZoom, monthScroll, monthZoom, yearOpen, pickDay
 
@@ -164,7 +166,8 @@ struct SampleTourHost: View {
             ZStack(alignment: .bottom) {
                 if showsPanel {
                     Color.black.opacity(0.4).ignoresSafeArea()
-                        .onTapGesture { tour.panel = nil }
+                        // v0.5 §4: a scrim tap closes '안내 닫기' but not '내 기록 시작'.
+                        .onTapGesture { if tour.panelRules.dismiss.contains(.scrimTap) { tour.panel = nil } }
                         .accessibilityHidden(true)
                         .transition(.opacity)
                 }
@@ -218,10 +221,9 @@ struct TourRail: View {
                     .accessibilityIdentifier("trial.next")
                     .accessibilityHint("안내 동작 실행")
             } else {
-                Button(action: replay) {
-                    Image(systemName: "arrow.counterclockwise").frame(width: 44, height: 44)
+                GlassCircleButton(accessibilityLabel: editor ? "입력 안내 다시 보기" : "탐색 안내 다시 보기", action: replay) {
+                    Image(systemName: "arrow.counterclockwise").resizable().scaledToFit().padding(2)
                 }
-                .accessibilityLabel(editor ? Text("입력 안내 다시 보기") : Text("탐색 안내 다시 보기"))
                 Button("시작") { tour.panel = .invitation }.accessibilityIdentifier("trial.start")
             }
         }
@@ -229,12 +231,14 @@ struct TourRail: View {
     }
 }
 
+/// 다음 · 시작 · 계속 둘러보기: the shared glass capsule (Figma 07 온보딩).
 private struct TrialAction: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(.brand(15, .semibold)).foregroundStyle(tourInk)
-            .padding(.horizontal, 14).padding(.vertical, 3).frame(minHeight: 44)
-            .background(tourPaper, in: RoundedRectangle(cornerRadius: 14))
-            .opacity(configuration.isPressed ? 0.82 : 1)
+        configuration.label.font(.brand(15, .medium)).foregroundStyle(Palette.primary)
+            .padding(.horizontal, 18).padding(.vertical, 6).frame(minHeight: 44)
+            .contentShape(Capsule())
+            .glassSurface(in: Capsule())
+            .glassPressed(configuration.isPressed)
     }
 }
 
@@ -267,23 +271,24 @@ private struct SampleTourDecision: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    Spacer()
-                    Button { tour.panel = nil } label: {
-                        Image(systemName: "xmark").frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel("닫기")
-                }
+                // No × on either panel (design review 2026-12-03): '내 기록 시작' only asks to 시작,
+                // and '안내 닫기' (Figma 594:16195, titled like Android) offers 계속 둘러보기 / 시작.
+                // A scrim tap or a swipe down still closes both.
                 if tour.panel == .invitation {
                     Text("이제 나만의 기록을 쌓아가 볼까요?").font(.brand(23, .medium)).accessibilityAddTraits(.isHeader)
+                        .padding(.top, 14)
                     Button(action: start) { Text("시작").frame(maxWidth: .infinity) }.buttonStyle(TrialAction())
                         .accessibilityIdentifier("trial.confirm")
                 } else {
+                    (tour.app.editorDay != nil ? Text("입력 안내 닫기") : Text("탐색 안내 닫기"))
+                        .font(.brand(19, .medium)).accessibilityAddTraits(.isHeader)
+                        .padding(.top, 14).padding(.bottom, 14)
                     Button { tour.guided = false; tour.panel = nil } label: {
                         Text("계속 둘러보기").frame(maxWidth: .infinity)
                     }.buttonStyle(TrialAction())
-                    Button("시작") { tour.guided = false; tour.panel = .invitation }
-                        .font(.brand(16, .semibold)).frame(maxWidth: .infinity, minHeight: 44)
+                    Button { tour.guided = false; tour.panel = .invitation } label: {
+                        Text("시작").frame(maxWidth: .infinity)
+                    }.buttonStyle(TrialAction())
                 }
             }.padding(.horizontal, 24).padding(.bottom, 20)
         }
@@ -291,7 +296,9 @@ private struct SampleTourDecision: View {
         .presentationDetents(typeSize.isAccessibilitySize ? [.medium, .large] : [.height(240)])
         .accessibilityAddTraits(.isModal)
         .presentationBackgroundInteraction(.disabled)
-        .presentationDragIndicator(.visible)
+        // v0.5 §4: '내 기록 시작' has no handle and stays until 시작.
+        .presentationDragIndicator(tour.panelRules.handle ? .visible : .hidden)
+        .interactiveDismissDisabled(!tour.panelRules.canDismiss)
         .presentationBackground(Palette.surface)
     }
 }

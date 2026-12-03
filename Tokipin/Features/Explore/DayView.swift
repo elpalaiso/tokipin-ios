@@ -208,11 +208,13 @@ struct DayPage: View {
             if store.items(on: day).isEmpty {
                 EmptyRecordArt(label: EmptyStateText.day)
                     .containerRelativeFrame([.horizontal, .vertical])
+                    .hiddenWithLayer()
             } else {
                 DayBody(day: day, onUndo: onUndo, onError: onError)
                     .padding(.horizontal, 20)
                     .padding(.top, 6)
                     .padding(.bottom, 24)
+                    .hiddenWithLayer()
             }
         }
         .scrollIndicators(.hidden)
@@ -271,6 +273,8 @@ struct DayBody: View {
                 Spacer()
             }
             .padding(.leading, 6)
+            // A value that wraps keeps clear of the lines above and below; one line is still 66.
+            .padding(.vertical, 10)
             .frame(minHeight: 66)
             .background(app.searchHighlight == item.id ? Color.white.opacity(0.08) : .clear)
             .overlay(alignment: .leading) {

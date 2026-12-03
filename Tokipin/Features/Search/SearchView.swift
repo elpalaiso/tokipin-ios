@@ -40,8 +40,7 @@ struct SearchView: View {
                     .padding(.leading, 14)
                     .padding(.trailing, 6)
                     .frame(height: 48)
-                    .background(Color.white.opacity(0.05), in: Capsule())
-                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.22), lineWidth: 1))
+                    .glassSurface(in: Capsule(), interactive: false)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)

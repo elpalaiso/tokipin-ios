@@ -1,8 +1,8 @@
 import XCTest
 @testable import Tokipin
 
-/// UX v0.4 groups (paneLayout, paneRender, paneNavigation, paneTransition, paneChrome, yearColumns)
-/// run against `Adaptive`, the port of ../tokipin/native-spec/v0.4/adaptive-layout.cjs. Each result
+/// UX v0.5 groups (paneLayout, paneRender, paneNavigation, paneTransition, paneChrome, yearColumns)
+/// run against `Adaptive`, the port of ../tokipin/native-spec/v0.5/adaptive-layout.cjs. Each result
 /// is turned into the JSON shape the reference returns and compared with the case as a whole, the
 /// way tests/adaptive-layout.test.cjs does.
 @MainActor
@@ -149,20 +149,19 @@ final class AdaptiveSpecTests: XCTestCase {
     }
 
     private func chrome(_ g: [String: Any]) throws -> [String: Any] {
-        let (calendarPane, dayPane): (CGRect, CGRect) = switch layout(g) {
-        case .sideBySide(let c, let d), .stacked(let d, let c): (c, d)
-        case .single: throw XCTSkip("chrome cases are two-pane")
+        guard case .single = layout(g) else {
+            let c = Adaptive.calendarChrome(level: level(g["level"]), dayReturnLevel: level(g["dayReturnLevel"]),
+                                            visibleMonth: month(g["visibleMonth"])!, recordedMonth: month(g["recordedMonth"])!)
+            let d = Adaptive.dayChrome(selectedDay: day(g["selectedDay"])!, dayHasRecords: bool(g["dayHasRecords"]))
+            let back: Any = c.backLabel.map { ["label": $0, "opens": name(c.backOpens ?? .year)] as [String: Any] } ?? NSNull()
+            return [
+                "calendar": ["back": back, "tools": [String](), "today": true] as [String: Any],
+                "day": ["back": NSNull(), "title": d.title, "titleAnchor": "paneLeading", "tools": d.tools.map(\.rawValue),
+                        "viewMenu": Adaptive.calendarMenu.map(name), "searchOpensIn": "calendar",
+                        "action": d.editsExisting ? "edit" : "add",
+                        "actionOpens": ["editorDay": d.opens.string, "keyboard": d.keyboard]] as [String: Any],
+            ]
         }
-        let c = Adaptive.calendarChrome(pane: calendarPane, level: level(g["level"]), dayReturnLevel: level(g["dayReturnLevel"]),
-                                        visibleMonth: month(g["visibleMonth"])!, recordedMonth: month(g["recordedMonth"])!)
-        let selected = day(g["selectedDay"])!
-        let d = Adaptive.dayChrome(pane: dayPane, selectedDay: selected, dayHasRecords: bool(g["dayHasRecords"]))
-        return [
-            "calendar": ["back": c.back.map(name) ?? NSNull(), "title": c.title ?? NSNull(), "titleCenterX": c.titleCenterX ?? NSNull(),
-                         "search": true, "viewMenu": Adaptive.calendarMenu.map(name), "today": true] as [String: Any],
-            "day": ["back": NSNull(), "title": d.title, "titleCenterX": d.titleCenterX, "more": d.more,
-                    "action": d.editsExisting ? "edit" : "add",
-                    "actionOpens": ["editorDay": d.opens.string, "keyboard": d.keyboard]] as [String: Any],
-        ]
+        throw XCTSkip("chrome cases are two-pane")
     }
 }

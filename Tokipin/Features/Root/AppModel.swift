@@ -282,6 +282,10 @@ struct SecondaryClick: UIGestureRecognizerRepresentable {
     func makeUIGestureRecognizer(context: Context) -> UITapGestureRecognizer {
         let recognizer = UITapGestureRecognizer()
         recognizer.buttonMaskRequired = .secondary
+        // Pointer only. Without this a finger's touch and hold also counts as a secondary click,
+        // so a long press on a 기록한 날 card opened this menu instead of the delete sheet
+        // (two steps where Android has one).
+        recognizer.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.indirectPointer.rawValue)]
         return recognizer
     }
 

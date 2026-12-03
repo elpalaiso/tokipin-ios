@@ -25,53 +25,32 @@ struct FeedbackView: View {
     private let address = SupportContact.address
 
     var body: some View {
+        // Figma 539:3255: "‹ 설정" glass capsule, title, body, then two full-width glass buttons.
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 6) {
-                Button { dismiss() } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 19, weight: .regular))
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+            GlassCapsuleButton(title: "설정", systemImage: "chevron.left") { dismiss() }
                 .accessibilityLabel("설정으로")
-                Text("Tokipin에 한마디")
-                    .font(.brand(20, .medium))
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-            }
-            .padding(.horizontal, 8)
-            .frame(height: 62)
+                .padding(.top, 14)
 
             VStack(alignment: .leading, spacing: 0) {
+                Text("Tokipin에 한마디")
+                    .font(.brand(22, .semibold))
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, 24)
+
                 Text("쓰면서 떠오른 생각이 있나요?\n어떤 이야기든 반가워요.")
-                    .font(.brand(19, .medium))
+                    .font(.brand(17))
                     .lineSpacing(6)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 28)
+                    .padding(.top, 18)
 
-                Button(action: sendMail) {
-                    Label("메일로 보내기", systemImage: "envelope")
-                        .font(.brand(16, .medium))
-                        .foregroundStyle(Color(hex: 0x263028))
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                        .background(Color(hex: 0xD5E0CC), in: Capsule())
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 40)
+                GlassCapsuleButton(title: "메일로 보내기", systemImage: "envelope", fullWidth: true, minHeight: 52, action: sendMail)
+                    .padding(.top, 24)
 
-                Button(action: copyAddress) {
-                    Label(copied ? "주소를 복사했어요" : "주소 복사", systemImage: copied ? "checkmark" : "doc.on.doc")
-                        .font(.brand(15))
-                        .foregroundStyle(Palette.primary)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .contentShape(Rectangle())
-                        .contentTransition(.opacity)
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 16)
-                .accessibilityLabel(copied ? Text("주소를 복사했어요") : Text("주소 복사"))
+                GlassCapsuleButton(title: copied ? "주소를 복사했어요" : "주소 복사",
+                                   systemImage: copied ? "checkmark" : "doc.on.doc",
+                                   fullWidth: true, minHeight: 52, action: copyAddress)
+                    .contentTransition(.opacity)
+                    .padding(.top, 14)
 
                 if showAddress {
                     VStack(spacing: 12) {
@@ -89,8 +68,8 @@ struct FeedbackView: View {
                 }
                 Spacer()
             }
-            .padding(.horizontal, 22)
         }
+        .padding(.horizontal, 20)
         .foregroundStyle(Palette.primary)
         .background(Color(hex: 0x2E3832).ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)

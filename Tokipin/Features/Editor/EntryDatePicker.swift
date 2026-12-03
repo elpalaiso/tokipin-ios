@@ -63,10 +63,10 @@ struct EntryDatePicker: View {
                 Text(verbatim: text).font(.brand(14))
                 Image(systemName: active ? "chevron.up" : "chevron.down").font(.system(size: 10, weight: .semibold))
             }
-            .padding(.horizontal, 12)
-            .frame(minHeight: 34)
-            .overlay(Capsule().strokeBorder(Palette.line, lineWidth: 1))
+            .padding(.horizontal, 16)
+            .frame(minHeight: 44)
             .contentShape(Capsule())
+            .glassSurface(in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: label))

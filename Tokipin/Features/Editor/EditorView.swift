@@ -5,6 +5,8 @@ struct EditorView: View {
     @Environment(\.drawsOwnBackground) private var drawsOwnBackground
     @Environment(SampleTour.self) private var tour: SampleTour?
     @State private var choseTool = false
+    /// The date capsule's width (v0.5 §2: 150); wider with larger text, as far as the header has room.
+    @ScaledMetric(relativeTo: .body) private var dateCapsuleWidth = ScreenChrome.dateCapsuleWidth
     @State private var committedTrialItem = false
     @State private var hasSoftwareKeyboard = false
     @State private var trialField: ComposerField.InputField?
@@ -123,60 +125,77 @@ struct EditorView: View {
     private var header: some View {
         if let selection = model.selection {
             HStack {
-                Button("취소") { model.selection = nil }
-                    .font(.brand(16))
-                    .foregroundStyle(Palette.primary)
-                    .frame(minWidth: 44, minHeight: 44)
+                GlassCapsuleButton(title: "취소") { model.selection = nil }
                 Spacer()
                 Text("\(selection.count)개 선택")
                     .font(.brand(16, .medium))
                     .foregroundStyle(Palette.primary)
                 Spacer()
-                CircleIconButton(accessibilityLabel: "선택한 항목 삭제", action: deleteSelected) {
-                    Image(systemName: "trash").resizable().scaledToFit().padding(2)
-                }
-                .disabled(selection.isEmpty)
-                .opacity(selection.isEmpty ? 0.4 : 1)
+                // Figma 537:3207: 삭제 is a capsule, dimmed until something is chosen.
+                GlassCapsuleButton(title: "삭제", tone: .destructive, action: deleteSelected)
+                    .accessibilityLabel("선택한 항목 삭제")
+                    .disabled(selection.isEmpty)
+                    .opacity(selection.isEmpty ? 0.45 : 1)
             }
             .padding(.horizontal, 16)
             .frame(height: 62)
         } else {
-            ZStack {
+            // v0.5 §2 (Figma 540:4665): round back (48), the date capsule (150×48) centred on the
+            // pane unless it would meet ⋯ / ✓, then ⋯ and ✓ (48 each) 8 apart. In a pane under 334
+            // wide the capsule is narrower, so it never runs under ⋯.
+            // The pane's width is read in place, so the first frame is already laid out for it.
+            GeometryReader { proxy in
+            let layout = ScreenChrome.editorHeader(width: proxy.size.width, hasSelectableItems: !model.items.isEmpty,
+                                                   capsuleWidth: max(ScreenChrome.dateCapsuleWidth, dateCapsuleWidth))
+            // Read in place order: back, date, ⋯, ✓.
+            ZStack(alignment: .leading) {
+                CircleIconButton(accessibilityLabel: "홈으로, 초안 보관", size: ScreenChrome.buttonSize, action: close) {
+                    Image("IconBack").renderingMode(.template).resizable().scaledToFit()
+                }
+                // Esc closes the editor and keeps the draft (UX v0.4 §6.3).
+                .keyboardShortcut(.escape, modifiers: [])
+                .padding(.leading, ScreenChrome.edgeInset)
+                .accessibilitySortPriority(3)
+                HStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    HStack(spacing: ScreenChrome.editorActionGap) {
+                        if !model.items.isEmpty {
+                            CircleIconButton(accessibilityLabel: "항목 선택", size: ScreenChrome.buttonSize, action: { model.beginSelection(); keyboardWanted = false }) {
+                                Image(systemName: "ellipsis").resizable().scaledToFit().padding(.horizontal, 1)
+                            }
+                        }
+                        CircleIconButton(accessibilityLabel: "기록 저장", size: ScreenChrome.buttonSize, action: finish) {
+                            Image("IconCheck").renderingMode(.template).resizable().scaledToFit()
+                        }
+                        // ⌘Return saves, like ✓ (UX v0.4 §6.3).
+                        .keyboardShortcut(.return, modifiers: .command)
+                        .trialHighlight(tour?.guided == true && trialStep == .save, radius: 24)
+                    }
+                }
+                .padding(.trailing, ScreenChrome.edgeInset)
+                .accessibilitySortPriority(1)
                 Button(action: openPicker) {
                     HStack(spacing: 4) {
                         Text(verbatim: DateHeader.editor(model.day))
                             .font(.brand(15))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                         Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold))
                     }
                     .foregroundStyle(Palette.primary)
-                    .frame(minHeight: 44)
-                    .padding(.horizontal, 8)
-                    .contentShape(Rectangle())
+                    .padding(.horizontal, 12)
+                    .frame(width: layout.dateCapsuleWidth, height: ScreenChrome.dateCapsuleHeight)
+                    .contentShape(Capsule())
+                    .glassSurface(in: Capsule())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(verbatim: model.day.spokenLabel))
                 .accessibilityHint(Text("두 번 탭해 날짜를 바꿔요."))
-                HStack(spacing: 6) {
-                    CircleIconButton(accessibilityLabel: "홈으로, 초안 보관", action: close) {
-                        Image("IconBack").renderingMode(.template).resizable().scaledToFit()
-                    }
-                    // Esc closes the editor and keeps the draft (UX v0.4 §6.3).
-                    .keyboardShortcut(.escape, modifiers: [])
-                    Spacer()
-                    if !model.items.isEmpty {
-                        CircleIconButton(accessibilityLabel: "항목 선택", action: { model.beginSelection(); keyboardWanted = false }) {
-                            Image(systemName: "ellipsis").resizable().scaledToFit().padding(.horizontal, 1)
-                        }
-                    }
-                    CircleIconButton(accessibilityLabel: "기록 저장", action: finish) {
-                        Image("IconCheck").renderingMode(.template).resizable().scaledToFit()
-                    }
-                    // ⌘Return saves, like ✓ (UX v0.4 §6.3).
-                    .keyboardShortcut(.return, modifiers: .command)
-                    .trialHighlight(tour?.guided == true && trialStep == .save, radius: 22)
-                }
+                .offset(x: layout.dateCapsuleX)
+                .accessibilitySortPriority(2)
             }
-            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            }
             .frame(height: 62)
         }
     }
@@ -325,13 +344,20 @@ struct EditorView: View {
     }
 
     private func itemText(_ item: RecordItem, position: Int) -> some View {
-        Text(item.displayValue)
-            .font(.brand(fontSize(for: item.kind, position: position), .regular, relativeTo: .title1))
-            .foregroundStyle(Palette.primary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 4)
-            .contentShape(Rectangle())
-            .accessibilityLabel("\(item.kind.label) \(item.displayValue)")
+        let size = fontSize(for: item.kind, position: position)
+        // Figma 540:4686: a place row leads with the pin (21pt at 23pt text), text 6pt after it.
+        // A time leads with the clock the same way, as it does in 일간.
+        return HStack(spacing: 6) {
+            if item.kind == .place || item.kind == .time { KindIcon(kind: item.kind, size: (size * 0.92).rounded()) }
+            Text(item.displayValue)
+                .font(.brand(size, .regular, relativeTo: .title1))
+                .foregroundStyle(Palette.primary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(item.kind.label) \(item.displayValue)")
     }
 
     private func selectableRow(_ item: RecordItem, selected: Bool) -> some View {
@@ -340,9 +366,13 @@ struct EditorView: View {
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 20))
                     .foregroundStyle(selected ? Palette.secondary : Palette.secondary.opacity(0.7))
-                Text(item.displayValue)
-                    .font(.brand(item.kind == .emoji ? 24 : 21))
-                    .foregroundStyle(Palette.primary)
+                // A place keeps its pin and a time its clock while selecting, as in the list.
+                HStack(spacing: 6) {
+                    if item.kind == .place || item.kind == .time { KindIcon(kind: item.kind, size: 19) }
+                    Text(item.displayValue)
+                        .font(.brand(item.kind == .emoji ? 24 : 21))
+                        .foregroundStyle(Palette.primary)
+                }
                 Spacer()
             }
             .padding(.horizontal, 14)
@@ -398,10 +428,7 @@ struct EditorView: View {
                         .font(.brand(13))
                         .foregroundStyle(Palette.primary)
                     Spacer()
-                    Button("다시 시도", action: finish)
-                        .font(.brand(15, .medium))
-                        .foregroundStyle(Palette.focus)
-                        .frame(minHeight: 44)
+                    GlassCapsuleButton(title: "다시 시도", action: finish)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
@@ -456,8 +483,7 @@ struct EditorView: View {
         }
         .padding(.horizontal, 6)
         .frame(height: 56)
-        .background(Color.white.opacity(0.04), in: Capsule())
-        .overlay(Capsule().strokeBorder(Color.white.opacity(0.22), lineWidth: 1))
+        .glassSurface(in: Capsule(), interactive: false)
         .padding(.horizontal, 16)
         .opacity(model.selection == nil ? 1 : 0.55)
         .disabled(model.selection != nil)
@@ -470,14 +496,12 @@ struct EditorView: View {
     private var timePanel: some View {
         VStack(spacing: 4) {
             HStack {
-                Button("취소") {
+                GlassCapsuleButton(title: "취소") {
                     model.cancelPending()
                     syncTimePicker()
                 }
-                .font(.brand(15))
-                .foregroundStyle(Palette.secondary)
-                .frame(minWidth: 44, minHeight: 44)
                 .disabled(model.raw.isEmpty && model.editingID == nil)
+                .opacity(model.raw.isEmpty && model.editingID == nil ? 0.45 : 1)
                 Spacer()
                 Button {
                     model.raw = TimeRules.canonical(from: time)
@@ -485,9 +509,9 @@ struct EditorView: View {
                 } label: {
                     Image(systemName: "plus")
                         .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(Palette.onFocus)
+                        .foregroundStyle(GlassTone.accent.foreground)
                         .frame(width: 44, height: 44)
-                        .background(Palette.focus, in: Circle())
+                        .glassSurface(.accent, in: Circle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(model.editingID == nil ? Text("시간 추가") : Text("시간 수정"))

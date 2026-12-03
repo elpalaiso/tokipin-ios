@@ -137,7 +137,7 @@ final class CalendarRangeTests: XCTestCase {
         // Deleting it brings the range back; restoring extends it again.
         let removed = try store.deleteDay(early)
         XCTAssertEqual(CalendarRange.firstMonth(today: today, earliestRecord: store.records.keys.min()), m(2017, 5))
-        try store.restoreDay(early, items: removed)
+        try store.restoreDay(removed)
         XCTAssertEqual(CalendarRange.firstMonth(today: today, earliestRecord: store.records.keys.min()), m(2015, 9))
     }
 

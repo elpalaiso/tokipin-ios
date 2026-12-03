@@ -89,7 +89,7 @@ final class PerformanceTests: XCTestCase {
         let removed = try store.deleteDay(first)
         XCTAssertEqual(store.earliestDay, store.records.keys.min())
         XCTAssertFalse(store.days(in: first.monthKey).contains(first))
-        try store.restoreDay(first, items: removed)
+        try store.restoreDay(removed)
         XCTAssertEqual(store.earliestDay, first)
         let old = DayKey(year: 2001, month: 2, day: 3)
         try store.save(day: old, items: [RecordItem(kind: .word, value: "옛날")])

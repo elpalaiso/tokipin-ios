@@ -2,25 +2,25 @@ import CryptoKit
 import XCTest
 @testable import Tokipin
 
-/// Runs the shared cases of "Tokipin Native UX v0.4" against the iOS rules: the 109 kept from v0.3
-/// here, the 85 wide-screen cases in `AdaptiveSpecTests`.
+/// Runs the shared cases of "Tokipin Native UX v0.5" against the iOS rules: the 109 kept from v0.3
+/// and the 11 chrome cases of v0.5 here, the 85 wide-screen cases in `AdaptiveSpecTests`.
 ///
-/// The spec has a single copy, shared with Android, at `../tokipin/native-spec/v0.4/`
+/// The spec has a single copy, shared with Android, at `../tokipin/native-spec/v0.5/`
 /// next to this repository (or `TOKIPIN_SPEC_DIR`, e.g. `TEST_RUNNER_TOKIPIN_SPEC_DIR=… xcodebuild test`).
 /// It is pinned by SHA-256 so both apps test the same version.
 @MainActor
 final class NativeUXSpecTests: XCTestCase {
-    static let pinnedSHA256 = "81a9e6fd8e8aa0b70d99389214e5914f4d28a472120e8786e2b7679b2f167203"
+    static let pinnedSHA256 = "742faf23c46d3336daafc03020be237e37c23d0723fac389bdb9d4a81485d715"
 
     static var specURL: URL {
         if let dir = ProcessInfo.processInfo.environment["TOKIPIN_SPEC_DIR"], !dir.isEmpty {
-            return URL(fileURLWithPath: dir).appendingPathComponent("Tokipin-Native-UX-v0.4.json")
+            return URL(fileURLWithPath: dir).appendingPathComponent("Tokipin-Native-UX-v0.5.json")
         }
         return URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()      // TokipinTests
             .deletingLastPathComponent()      // tokipin-ios
             .deletingLastPathComponent()      // parent folder
-            .appendingPathComponent("tokipin/native-spec/v0.4/Tokipin-Native-UX-v0.4.json")
+            .appendingPathComponent("tokipin/native-spec/v0.5/Tokipin-Native-UX-v0.5.json")
     }
 
     private static var cachedCases: [[String: Any]]?
@@ -28,7 +28,7 @@ final class NativeUXSpecTests: XCTestCase {
     static let handledGroups: Set<String> = Set<String>([
         "swipe", "pinch", "pinchAnchor", "calendar", "emojiCommit", "emojiComposition", "emojiSelection",
         "emojiEdit", "migration", "capability", "timeDisplay", "timeEdit", "haptic", "recordedMonths",
-        "visibleMonthIndex", "monthYearHints", "dateHeaders"
+        "visibleMonthIndex", "monthYearHints", "dateHeaders", "editorHeader", "sheetChrome", "deleteDaySheet"
     ]).union(AdaptiveSpecTests.groups)
 
     private func cases(_ group: String) throws -> [[String: Any]] {
@@ -62,12 +62,12 @@ final class NativeUXSpecTests: XCTestCase {
 
     // MARK: Coverage
 
-    /// Every case in the pinned file belongs to a group with a runner (194 cases: 109 here, 108 on
+    /// Every case in the pinned file belongs to a group with a runner (205 cases: 120 here, 119 on
     /// iOS, and 85 in AdaptiveSpecTests).
     func testEveryCaseHasARunner() throws {
         _ = try cases("swipe")
         let all = Self.cachedCases!
-        XCTAssertEqual(all.count, 194)
+        XCTAssertEqual(all.count, 205)
         XCTAssertEqual(all.filter { AdaptiveSpecTests.groups.contains($0["group"] as? String ?? "") }.count, 85)
         let groups = Set(all.compactMap { $0["group"] as? String })
         XCTAssertEqual(groups.subtracting(Self.handledGroups), [], "Unhandled groups")
@@ -76,7 +76,10 @@ final class NativeUXSpecTests: XCTestCase {
         XCTAssertEqual(all.filter { $0["group"] as? String == "recordedMonths" }.count, 23)
         XCTAssertEqual(all.filter { $0["group"] as? String == "visibleMonthIndex" }.count, 15)
         XCTAssertEqual(all.filter { $0["group"] as? String == "monthYearHints" }.count, 7)
-        XCTAssertEqual(all.filter { $0["group"] as? String == "dateHeaders" }.count, 5)
+        XCTAssertEqual(all.filter { $0["group"] as? String == "dateHeaders" }.count, 6)
+        XCTAssertEqual(all.filter { $0["group"] as? String == "editorHeader" }.count, 5)
+        XCTAssertEqual(all.filter { $0["group"] as? String == "sheetChrome" }.count, 3)
+        XCTAssertEqual(all.filter { $0["group"] as? String == "deleteDaySheet" }.count, 2)
     }
 
     // MARK: Constants
@@ -611,21 +614,82 @@ final class NativeUXSpecTests: XCTestCase {
     func testDateHeaderCases() throws {
         for test in try cases("dateHeaders") {
             let g = given(test), e = expected(test), name = id(test)
-            let title: String?
-            switch g["level"] as? String {
-            case "day": title = DateHeader.day(day(g["selectedDay"]))
-            case "recordedDays": title = DateHeader.year(month(g["committedMonth"]))
-            case "month": title = DateHeader.year(month(g["visibleMonth"]))
-            case "editor": title = DateHeader.editor(day(g["draftDay"]))
-            default: title = nil   // 연간: each year block carries its year
+            if g["level"] as? String == "editor" {
+                // The editor's row of this group is the editorHeader rule at the case's width.
+                XCTAssertEqual(DateHeader.editor(day(g["draftDay"])), e["title"] as? String, name)
+                try checkEditorHeader(g, e, name)
+                continue
             }
-            XCTAssertEqual(title, e["globalTitle"] as? String, name)
-            // ExploreView/EditorView centre the title in a full-width ZStack with equal side padding,
-            // so its centre is the viewport centre whatever the side buttons measure.
-            if let centre = e["titleCenterX"] as? Double {
-                XCTAssertEqual(number(g["width"]) / 2, CGFloat(centre), name)
-                XCTAssertEqual(e["anchor"] as? String, "viewportCenter", name)
+            let header = ScreenChrome.header(
+                level: level(g["level"] as? String), selectedDay: day(g["selectedDay"] ?? "2026-01-01"),
+                committedMonth: month(g["committedMonth"] ?? "2026-01"), visibleMonth: month(g["visibleMonth"] ?? "2026-01"),
+                dayHasRecords: g["dayHasRecords"] as? Bool ?? false)
+            let back = e["back"] as? [String: Any]
+            XCTAssertEqual(header.backLabel, back?["label"] as? String, name)
+            XCTAssertEqual(header.backLabel, e["globalTitle"] as? String, name)
+            XCTAssertEqual(e["titleAnchor"] as? String, header.backLabel == nil ? "blockLeading" : "backCapsule", name)
+            XCTAssertEqual(header.tools.map(\.rawValue), e["tools"] as? [String], name)
+            XCTAssertEqual(header.companion, e["companion"] as? String, name)
+            if e.keys.contains("monthTitle") { XCTAssertTrue(e["monthTitle"] is NSNull, name) }
+        }
+    }
+
+    private func checkEditorHeader(_ g: [String: Any], _ e: [String: Any], _ name: String) throws {
+        let layout = ScreenChrome.editorHeader(width: number(g["width"]), hasSelectableItems: g["hasSelectableItems"] as? Bool ?? false)
+        let capsule = try XCTUnwrap(e["dateCapsule"] as? [String: Any], name)
+        XCTAssertEqual(layout.dateCapsuleX, number(capsule["x"]), accuracy: 0.001, name)
+        XCTAssertEqual(layout.dateCapsuleWidth, number(capsule["width"]), name)
+        XCTAssertEqual(layout.dateCapsuleCenterX, number(capsule["centerX"]), accuracy: 0.001, name)
+        XCTAssertEqual(layout.shifted, capsule["shifted"] as? Bool, name)
+        if e["more"] is NSNull { XCTAssertNil(layout.more, name) } else { XCTAssertEqual(layout.more ?? -1, number(e["more"]), accuracy: 0.001, name) }
+        XCTAssertEqual(layout.check, number(e["check"]), accuracy: 0.001, name)
+    }
+
+    func testEditorHeaderCases() throws {
+        for test in try cases("editorHeader") {
+            let g = given(test), e = expected(test), name = id(test)
+            XCTAssertEqual(DateHeader.editor(day(g["draftDay"])), e["title"] as? String, name)
+            try checkEditorHeader(g, e, name)
+        }
+    }
+
+    func testSheetChromeCases() throws {
+        for test in try cases("sheetChrome") {
+            let g = given(test), e = expected(test), name = id(test)
+            let sheet: ScreenChrome.Sheet = switch g["sheet"] as? String {
+            case "settings": .settings
+            case "tourGuideClose": .tourGuideClose
+            default: .startOwnRecords
             }
+            let rules = ScreenChrome.sheet(sheet)
+            XCTAssertEqual(rules.closeButton, e["closeButton"] as? Bool, name)
+            XCTAssertEqual(rules.handle, e["handle"] as? Bool, name)
+            XCTAssertEqual(e["scrim"] as? String, "dim", name)
+            XCTAssertEqual(rules.dismiss.map(\.rawValue), e["dismiss"] as? [String], name)
+            if let actions = e["actions"] as? [String] { XCTAssertEqual(actions, ["start"], name) }
+        }
+        // The tour panel reads these rules: '내 기록 시작' cannot be dismissed, '안내 닫기' can.
+        let tour = SampleTour()
+        tour.panel = .invitation
+        XCTAssertFalse(tour.panelRules.canDismiss)
+        tour.panel = .leaveGuide
+        XCTAssertTrue(tour.panelRules.canDismiss)
+    }
+
+    func testDeleteDaySheetCases() throws {
+        for test in try cases("deleteDaySheet") {
+            let g = given(test), e = expected(test), name = id(test)
+            XCTAssertEqual(DateHeader.editor(day(g["day"])), e["title"] as? String, name)
+            XCTAssertEqual(e["closeButton"] as? Bool, false, name)
+            XCTAssertEqual(e["initialFocus"] as? String, "cancel", name)
+            let buttons = try XCTUnwrap(e["buttons"] as? [[String: Any]], name)
+            XCTAssertEqual(buttons.map { $0["role"] as? String }, ["destructive", "cancel"], name)
+            XCTAssertEqual(buttons[0]["icon"] as? String, "trash", name)
+            XCTAssertEqual(buttons[0]["count"] as? Int, g["count"] as? Int, name)
+            XCTAssertEqual(number(buttons[0]["height"]), ScreenChrome.deleteButtonHeight, name)
+            XCTAssertEqual(number(buttons[1]["height"]), ScreenChrome.cancelButtonHeight, name)
+            XCTAssertEqual(buttons[0]["tone"] as? String, String(format: "#%06X", ScreenChrome.destructiveTone), name)
+            XCTAssertEqual(buttons[1]["tone"] as? String, String(format: "#%06X", ScreenChrome.cancelTone), name)
         }
     }
 

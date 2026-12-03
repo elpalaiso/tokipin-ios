@@ -22,6 +22,8 @@ extension EnvironmentValues {
     /// in two panes (where `app.level` is often 일간 while the calendar shows a month). Views decide
     /// whether they are the one on screen with this, not with `app.level`.
     @Entry var shownLevel: ExploreLevel? = nil
+    /// True inside a layer that is kept alive but not shown (opacity 0).
+    @Entry var layerHidden: Bool = false
     /// False inside a pane: the window draws the backdrop once (v0.4 §2), so a screen covering a
     /// pane hides what it covers instead of painting its own gradient over it.
     @Entry var drawsOwnBackground: Bool = true
@@ -60,7 +62,6 @@ struct ExploreView: View {
     @State private var layerScale: [ExploreLevel: CGFloat] = [:]
     @State private var contentFrame: CGRect = .zero
     @State private var pinchActive = false
-    @State private var headerWidth: CGFloat = 390
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.drawsOwnBackground) private var drawsOwnBackground
     @Environment(\.windowCornerShift) private var windowCornerShift
@@ -170,8 +171,9 @@ struct ExploreView: View {
             }
         }
         .sheet(isPresented: role == .day ? .constant(false) : $app.isShowingSettings) {
+            // Figma 536:3186: the sheet opens tall enough for all seven rows.
             SettingsView()
-                .presentationDetents([.medium, .large])
+                .presentationDetents([.fraction(0.84), .large])
                 .presentationDragIndicator(.visible)
                 .presentationBackground(Color(hex: 0x2E3832))
                 .presentationCornerRadius(28)
@@ -181,11 +183,13 @@ struct ExploreView: View {
         ), titleVisibility: .visible, presenting: app.contextMenu) { request in
             contextActions(request.target)
         }
-        .confirmationDialog(dayToDelete?.label ?? "", isPresented: Binding(
-            get: { dayToDelete != nil }, set: { if !$0 { dayToDelete = nil } }
-        ), titleVisibility: .visible, presenting: dayToDelete) { day in
-            Button("이날 기록 \(store.items(on: day).count)개 삭제", role: .destructive) { deleteDay(day) }
-            Button("취소", role: .cancel) {}
+        .sheet(item: Binding(get: { dayToDelete.map(DayToDelete.init) }, set: { dayToDelete = $0?.day })) { target in
+            DeleteDaySheet(day: target.day, count: store.items(on: target.day).count) {
+                dayToDelete = nil
+                deleteDay(target.day)
+            } cancel: {
+                dayToDelete = nil
+            }
         }
         .alert("저장하지 못했어요", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
             Button("확인", role: .cancel) {}
@@ -198,72 +202,74 @@ struct ExploreView: View {
 
     // MARK: Header
 
-    /// The date title sits on the screen's centre line (safe area included), not between the
-    /// buttons; back, search-result return and the menus stay separate 44pt targets (v0.3 §1).
+    /// Figma 07 · iOS 구현 (536:2715, 540:3915): on the leading side a glass capsule "‹ 2026.11" that
+    /// goes up one level and names where it leads (연간 has none); on the trailing side one glass
+    /// capsule with 보기 · 검색 · 설정, plus … on a day with records. Two panes show the tools once,
+    /// at the window's trailing edge (the day pane); the calendar pane keeps its back capsule.
     private var header: some View {
         Group {
             if dynamicTypeSize.isAccessibilitySize {
-                // Large text: the title takes its own line under the buttons instead of shrinking.
-                VStack(spacing: 2) {
-                    buttonsRow.frame(height: 56)
-                    titleView.frame(maxWidth: .infinity).padding(.bottom, 6)
+                // Large text: the tools take their own line instead of squeezing the back capsule.
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack { Spacer(minLength: 0); toolsCapsule }
+                    leadingTitle
                 }
             } else {
-                ZStack {
-                    titleView
-                    buttonsRow
+                HStack(spacing: 8) {
+                    leadingTitle
+                    Spacer(minLength: 0)
+                    toolsCapsule
                 }
-                .frame(height: 56)
             }
         }
-        .padding(.leading, 10)
-        .padding(.trailing, 10)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { headerWidth = $0 }
+        .padding(.horizontal, 16)
+        .padding(.top, 4)
+        .padding(.bottom, 8)
+        .frame(minHeight: 56)
     }
 
+    /// "‹ 2026.11" as a glass capsule when there is a level above, else the plain title (day pane).
     @ViewBuilder
-    private var titleView: some View {
-            if let title = headerTitle {
+    private var leadingTitle: some View {
+        if let parent = parentLevel {
+            Button { goBack(to: parent) } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "chevron.left").font(.system(size: 15, weight: .medium))
+                    if let title = headerTitle {
+                        Text(verbatim: title)
+                            .font(.brand(17, .medium, relativeTo: .headline))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                }
+                .foregroundStyle(Palette.primary)
+                .padding(.leading, 14)
+                .padding(.trailing, headerTitle == nil ? 14 : 18)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Capsule())
+                .glassSurface(in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(backLabel(parent)))
+            .accessibilityValue(Text(verbatim: headerSpokenTitle ?? ""))
+        } else if let title = headerTitle {
             Text(verbatim: title)
-                .font(.brand(22, .medium, relativeTo: .title2))
+                .font(.brand(19, .medium, relativeTo: .title3))
                 .foregroundStyle(Palette.primary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                // Never under the side buttons: at most the width left between the widest side.
-                .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : max(headerWidth - 2 * sideReserve, 60))
+                .minimumScaleFactor(0.7)
                 .accessibilityLabel(Text(verbatim: headerSpokenTitle ?? title))
                 .accessibilityAddTraits(.isHeader)
         }
     }
 
-    private var buttonsRow: some View {
-            HStack(spacing: 0) {
-                if let parent = parentLevel {
-                    Button { goBack(to: parent) } label: {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 19, weight: .regular))
-                            .foregroundStyle(Palette.primary)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text(backLabel(parent)))
-                }
-                Spacer()
-                // Adding and editing live in the bottom +/pencil; the menu keeps deleting a whole day.
-                if shown == .day && !store.items(on: app.selectedDay).isEmpty {
-                    Menu {
-                        Button(role: .destructive) { dayToDelete = app.selectedDay } label: {
-                            Label("이날 기록 삭제", systemImage: "trash")
-                        }
-                    } label: { HeaderIcon(systemName: "ellipsis") }
-                    .accessibilityLabel("이날 더보기")
-                }
-                if role == .day {
-                    // The day pane carries only its date and 더보기; search and views are in the calendar pane.
-                    EmptyView()
-                } else if role == .single && app.searchHighlight != nil && app.level == .day {
-                    // Icon-only so the centred title never collides with it.
+    /// Tools in one capsule. Two panes: in the day pane only (the window's trailing edge).
+    @ViewBuilder
+    private var toolsCapsule: some View {
+        if role != .calendar {
+            GlassToolGroup {
+                viewMenu
+                if role == .single && app.searchHighlight != nil && app.level == .day {
                     Button { app.isSearching = true } label: { HeaderIcon(systemName: "text.magnifyingglass") }
                         .buttonStyle(.plain)
                         .accessibilityLabel("검색 결과로 돌아가기")
@@ -272,12 +278,36 @@ struct ExploreView: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel("기록 검색")
                 }
-                if role != .day { viewMenu }
+                if tour == nil {
+                    Button { app.isShowingSettings = true } label: { HeaderIcon(systemName: "gearshape") }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("설정")
+                }
+                // The selected day's own menu: deleting the whole day (adding and editing are the
+                // bottom + / pencil).
+                if dayMenuDay != nil {
+                    Menu {
+                        Button(role: .destructive) { dayToDelete = dayMenuDay } label: {
+                            Label("이날 기록 삭제", systemImage: "trash")
+                        }
+                    } label: { HeaderIcon(systemName: "ellipsis") }
+                    .accessibilityLabel("이날 더보기")
+                }
             }
+        }
     }
 
-    /// Widest side of the header row (three 44pt buttons plus padding).
-    private var sideReserve: CGFloat { 10 + 44 * 3 }
+    /// The day … applies to: the selected day when 일간 shows it and it has records.
+    private var dayMenuDay: DayKey? {
+        let hasRecords = !store.items(on: app.selectedDay).isEmpty
+        let tools: [ScreenChrome.Tool] = switch role {
+        case .day: Adaptive.dayChrome(selectedDay: app.selectedDay, dayHasRecords: hasRecords).tools
+        case .single: ScreenChrome.header(level: shown, selectedDay: app.selectedDay, committedMonth: app.recordsMonth,
+                                          visibleMonth: app.focusedMonth, dayHasRecords: hasRecords).tools
+        case .calendar: []
+        }
+        return tools.contains(.more) ? app.selectedDay : nil
+    }
 
     private func backLabel(_ parent: ExploreLevel) -> String {
         switch parent {
@@ -290,26 +320,25 @@ struct ExploreView: View {
 
     private var viewMenu: some View {
         Menu {
-            Picker("탐색 보기", selection: Binding(get: { shown }, set: {
+            Picker("탐색 보기", selection: Binding(get: { menuLevel }, set: {
                 app.searchHighlight = nil
                 app.setLevel($0)
                 app.requestReveal(app.selectedDay)
             })) {
-                // The calendar pane's menu has no 일간 (v0.4 §3).
-                ForEach(role == .calendar ? Adaptive.calendarMenu : ExploreLevel.allCases.reversed()) { level in
+                // Two panes: the menu (in the day pane) switches the calendar pane, so no 일간 (v0.4 §3).
+                ForEach(role == .day ? Adaptive.calendarMenu : ExploreLevel.allCases.reversed()) { level in
                     Label(level.title, systemImage: level.systemImage).tag(level)
                 }
             }
             .pickerStyle(.inline)
-            if tour == nil {
-                Divider()
-                Button { app.isShowingSettings = true } label: { Label("설정", systemImage: "gearshape") }
-            }
         } label: {
-            HeaderIcon(systemName: "square.on.square")
+            HeaderIcon(systemName: "square.stack")
         }
-        .accessibilityLabel("탐색 보기, \(shown.title)")
+        .accessibilityLabel("탐색 보기, \(menuLevel.title)")
     }
+
+    /// The level the view menu changes: the calendar pane's when the menu sits in the day pane.
+    private var menuLevel: ExploreLevel { role == .day ? app.calendarLevel : shown }
 
     private var parentLevel: ExploreLevel? {
         if role == .day { return nil }
@@ -324,11 +353,16 @@ struct ExploreView: View {
     /// 일간 "2017.05", 기록한 날 the committed month's year, 월간 the visible month's year,
     /// 연간 none (each year block carries its own).
     private var headerTitle: String? {
-        switch shown {
-        case .day: DateHeader.day(app.selectedDay)
-        case .records: DateHeader.year(app.recordsMonth)
-        case .month: DateHeader.year(app.focusedMonth)
-        case .year: nil
+        // The shared v0.5 rules (ScreenChrome / Adaptive, run against the spec cases).
+        switch role {
+        case .day:
+            Adaptive.dayChrome(selectedDay: app.selectedDay, dayHasRecords: false).title
+        case .calendar:
+            Adaptive.calendarChrome(level: app.level, dayReturnLevel: app.dayReturnLevel,
+                                    visibleMonth: app.focusedMonth, recordedMonth: app.recordsMonth).backLabel
+        case .single:
+            ScreenChrome.header(level: shown, selectedDay: app.selectedDay, committedMonth: app.recordsMonth,
+                                visibleMonth: app.focusedMonth, dayHasRecords: false).backLabel
         }
     }
 
@@ -372,6 +406,7 @@ struct ExploreView: View {
         let liveScale = active && pinchActive && !reduceMotion ? min(max(pinchScale, 0.5), 2.0) : 1
         return content()
             .environment(\.shownLevel, shown)
+            .environment(\.layerHidden, !active)
             .environment(\.paneRole, role)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .scaleEffect(liveScale * (layerScale[level] ?? 1), anchor: zoomAnchor)
@@ -616,9 +651,9 @@ struct ExploreView: View {
 
     private func deleteDay(_ day: DayKey) {
         do {
-            let items = try store.deleteDay(day)
-            showUndo(PendingUndo(message: String(localized: "이날 기록 \(items.count)개를 삭제했어요.")) {
-                do { try store.restoreDay(day, items: items) } catch { showError(error) }
+            let deleted = try store.deleteDay(day)
+            showUndo(PendingUndo(message: String(localized: "이날 기록 \(deleted.items.count)개를 삭제했어요.")) {
+                do { try store.restoreDay(deleted) } catch { showError(error) }
             })
         } catch {
             showError(error)
@@ -640,6 +675,67 @@ struct ExploreView: View {
     }
 }
 
+/// `accessibilityHidden` on a hidden layer does not reach through a ScrollView: the year, month
+/// and 기록한 날 grids stayed in the accessibility tree under the day view, so VoiceOver could land on
+/// cells nobody can see. Each layer's scroll content hides itself again from the inside.
+private struct LayerAccessibility: ViewModifier {
+    @Environment(\.layerHidden) private var hidden
+    func body(content: Content) -> some View { content.accessibilityHidden(hidden) }
+}
+
+extension View {
+    func hiddenWithLayer() -> some View { modifier(LayerAccessibility()) }
+}
+
+private struct DayToDelete: Identifiable {
+    let day: DayKey
+    var id: DayKey { day }
+}
+
+/// Whole-day delete confirmation (Figma 570:7494): a bottom sheet naming the date and the number of
+/// saved items, 삭제 above 취소. The first focus is 취소 (Figma 04 "삭제 범위").
+struct DeleteDaySheet: View {
+    let day: DayKey
+    /// The count the sheet opened with: it does not fall to 0 while the sheet closes after the delete.
+    @State private var count: Int
+    let delete: () -> Void
+    let cancel: () -> Void
+    @AccessibilityFocusState private var cancelFocused: Bool
+    @State private var height: CGFloat = 220
+
+    init(day: DayKey, count: Int, delete: @escaping () -> Void, cancel: @escaping () -> Void) {
+        self.day = day
+        _count = State(initialValue: count)
+        self.delete = delete
+        self.cancel = cancel
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(verbatim: DateHeader.editor(day))
+                .font(.brand(19, .semibold, relativeTo: .title3))
+                .foregroundStyle(Palette.primary)
+                .accessibilityLabel(Text(verbatim: day.spokenLabel))
+                .accessibilityAddTraits(.isHeader)
+            // v0.5 §5: 삭제 52 high with the trash and the count, 취소 48 below it.
+            GlassCapsuleButton(title: "이날 기록 \(count)개 삭제", systemImage: "trash", tone: .destructive, fullWidth: true,
+                               minHeight: ScreenChrome.deleteButtonHeight, action: delete)
+            GlassCapsuleButton(title: "취소", fullWidth: true, foreground: Palette.quietText,
+                               minHeight: ScreenChrome.cancelButtonHeight, action: cancel)
+                .accessibilityFocused($cancelFocused)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 24)
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        .presentationDetents([.height(height)])
+        .presentationBackground(Color(hex: 0x24302A))
+        .presentationCornerRadius(28)
+        .onAppear { cancelFocused = true }
+    }
+}
+
 /// "아직 남긴 기록이 없어요." with a shortcut to the first entry.
 struct EmptyHome: View {
     @Environment(AppModel.self) private var app
@@ -649,7 +745,7 @@ struct EmptyHome: View {
             Text("아직 남긴 기록이 없어요.")
                 .font(.brand(19, .medium))
                 .foregroundStyle(Palette.primary)
-            OutlineCapsuleButton(title: "첫 기록 남기기", systemImage: "plus") {
+            OutlineCapsuleButton(title: "첫 기록 남기기", systemImage: "plus", tone: .accent) {
                 app.openEditor(for: .today)
             }
         }

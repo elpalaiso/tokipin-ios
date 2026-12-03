@@ -19,17 +19,19 @@ struct PolicyView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 14) {
-                CircleIconButton(accessibilityLabel: "뒤로", action: { dismiss() }) {
-                    Image("IconBack").renderingMode(.template).resizable().scaledToFit()
-                }
+            // Same chrome as Tokipin에 한마디: "‹ 설정" glass capsule, then the title.
+            VStack(alignment: .leading, spacing: 0) {
+                GlassCapsuleButton(title: "설정", systemImage: "chevron.left") { dismiss() }
+                    .accessibilityLabel("설정으로")
+                    .padding(.top, 14)
                 Text(document.title)
-                    .font(.brand(20, .medium))
+                    .font(.brand(22, .semibold))
                     .accessibilityAddTraits(.isHeader)
-                Spacer()
+                    .padding(.top, 24)
+                    .padding(.bottom, 14)
             }
-            .padding(.horizontal, 16)
-            .frame(height: 62)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
             Rectangle().fill(Palette.line).frame(height: 1).padding(.horizontal, 20)
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
