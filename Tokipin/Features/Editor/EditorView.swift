@@ -141,7 +141,8 @@ struct EditorView: View {
             .frame(height: 62)
         } else {
             // v0.5 §2 (Figma 540:4665): round back (48), the date capsule (150×48) centred on the
-            // pane unless it would meet ⋯ / ✓, then ⋯ and ✓ (48 each) 8 apart.
+            // pane unless it would meet ⋯ / ✓, then ⋯ and ✓ (48 each) 8 apart. In a pane under 334
+            // wide the capsule is narrower, so it never runs under ⋯.
             let layout = ScreenChrome.editorHeader(width: headerWidth, hasSelectableItems: !model.items.isEmpty)
             // Read in place order: back, date, ⋯, ✓.
             ZStack(alignment: .leading) {
@@ -180,7 +181,7 @@ struct EditorView: View {
                     }
                     .foregroundStyle(Palette.primary)
                     .padding(.horizontal, 12)
-                    .frame(width: ScreenChrome.dateCapsuleWidth, height: ScreenChrome.dateCapsuleHeight)
+                    .frame(width: layout.dateCapsuleWidth, height: ScreenChrome.dateCapsuleHeight)
                     .contentShape(Capsule())
                     .glassSurface(in: Capsule())
                 }

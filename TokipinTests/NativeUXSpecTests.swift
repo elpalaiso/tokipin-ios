@@ -638,7 +638,7 @@ final class NativeUXSpecTests: XCTestCase {
         let layout = ScreenChrome.editorHeader(width: number(g["width"]), hasSelectableItems: g["hasSelectableItems"] as? Bool ?? false)
         let capsule = try XCTUnwrap(e["dateCapsule"] as? [String: Any], name)
         XCTAssertEqual(layout.dateCapsuleX, number(capsule["x"]), accuracy: 0.001, name)
-        XCTAssertEqual(ScreenChrome.dateCapsuleWidth, number(capsule["width"]), name)
+        XCTAssertEqual(layout.dateCapsuleWidth, number(capsule["width"]), name)
         XCTAssertEqual(layout.dateCapsuleCenterX, number(capsule["centerX"]), accuracy: 0.001, name)
         XCTAssertEqual(layout.shifted, capsule["shifted"] as? Bool, name)
         if e["more"] is NSNull { XCTAssertNil(layout.more, name) } else { XCTAssertEqual(layout.more ?? -1, number(e["more"]), accuracy: 0.001, name) }

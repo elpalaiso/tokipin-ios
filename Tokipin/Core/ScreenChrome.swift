@@ -59,18 +59,26 @@ enum ScreenChrome {
         /// Leading edges of ⋯ (nil when nothing can be selected) and ✓.
         var more: CGFloat?
         var check: CGFloat
+        /// `ScreenChrome.dateCapsuleWidth`, or less in a pane too narrow to hold it between back and ⋯ / ✓.
+        var dateCapsuleWidth: CGFloat = ScreenChrome.dateCapsuleWidth
         var dateCapsuleCenterX: CGFloat { dateCapsuleX + dateCapsuleWidth / 2 }
     }
 
     /// Back, the date capsule centred on the pane, then ⋯ and ✓ 8 apart. The capsule moves toward
     /// the leading side only as far as it must to clear ⋯ or ✓, and never past the back button.
+    ///
+    /// Not in the shared reference (its cases start at 360): below 334 with ⋯ (278 without) the
+    /// capsule no longer fits between back and ⋯ / ✓, so it gets narrower instead of running under
+    /// them. That is the day pane of a 600–667 wide window and a 320 wide screen.
     static func editorHeader(width: CGFloat, hasSelectableItems: Bool) -> EditorHeader {
         let check = width - edgeInset - buttonSize
         let more: CGFloat? = hasSelectableItems ? check - editorActionGap - buttonSize : nil
         let limit = more ?? check
-        let centred = width / 2 - dateCapsuleWidth / 2
-        let x = max(edgeInset + buttonSize, min(centred, limit - dateCapsuleWidth))
-        return EditorHeader(dateCapsuleX: x, shifted: x != centred, more: more, check: check)
+        let minX = edgeInset + buttonSize
+        let capsule = max(0, min(dateCapsuleWidth, limit - minX))
+        let centred = width / 2 - capsule / 2
+        let x = max(minX, min(centred, limit - capsule))
+        return EditorHeader(dateCapsuleX: x, shifted: x != centred, more: more, check: check, dateCapsuleWidth: capsule)
     }
 
     // MARK: Sheets

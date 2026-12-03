@@ -189,11 +189,75 @@ final class RecordCRUDTests: XCTestCase {
         store.updateDraft(keptDraft(), for: day)
         let deleted = try store.deleteDay(day)
         // Written in the editor between the delete and 실행 취소.
-        let newer = Draft(day: day, items: items([(.word, "새 조각")]), kind: .word, raw: "", editingID: nil, changed: true)
+        let newer = Draft(day: day, items: items([(.word, "새 조각")]), kind: .word, raw: "더", editingID: nil, changed: true)
         store.updateDraft(newer, for: day)
         try store.restoreDay(deleted)
         XCTAssertEqual(store.items(on: day), saved)
-        XCTAssertEqual(store.draft(for: day)?.items.map(\.value), ["새 조각"], "undo never overwrites newer writing")
+        let draft = try XCTUnwrap(store.draft(for: day))
+        XCTAssertEqual(draft.items.map(\.value), saved.map(\.value) + ["새 조각"], "newer writing stays, after the restored items")
+        XCTAssertEqual(draft.raw, "더")
+
+        // Review of PR 11: the draft holds the whole day, so without the restored items the
+        // editor's ✓ deleted what 실행 취소 had just brought back.
+        let model = EditorModel(day: day, items: store.items(on: day), draft: store.draft(for: day))
+        XCTAssertEqual(model.itemsForSaving()?.map(\.value), saved.map(\.value) + ["새 조각", "더"])
+        let relaunched = await self.store()
+        XCTAssertEqual(relaunched.draft(for: day)?.items.map(\.value), saved.map(\.value) + ["새 조각"])
+    }
+
+    /// Opening and closing the editor writes the same draft again: only `savedAt` moves.
+    func testUndoRestoresTheDraftTheEditorOnlyResaved() async throws {
+        let store = try await seeded()
+        let draft = keptDraft(raw: "공원")
+        store.updateDraft(draft, for: day)
+        let deleted = try store.deleteDay(day)
+        store.updateDraft(try XCTUnwrap(store.draft(for: day)), for: day)
+        try store.restoreDay(deleted)
+        XCTAssertEqual(store.draft(for: day)?.items, draft.items)
+        XCTAssertEqual(store.draft(for: day)?.raw, "공원")
+    }
+
+    func testUndoPutsTheItemsBackIntoADraftStartedOnTheEmptyDay() async throws {
+        let store = try await seeded()
+        let deleted = try store.deleteDay(day)
+        XCTAssertNil(deleted.draft)
+        store.updateDraft(Draft(day: day, items: items([(.word, "새 조각")]), kind: .word, raw: "", editingID: nil, changed: true), for: day)
+        try store.restoreDay(deleted)
+        XCTAssertEqual(store.draft(for: day)?.items.map(\.value), saved.map(\.value) + ["새 조각"])
+    }
+
+    func testUndoKeepsWhatWasSavedAfterTheDelete() async throws {
+        let store = try await seeded()
+        let deleted = try store.deleteDay(day)
+        try store.save(day: day, items: items([(.word, "새 기록")]))
+        try store.restoreDay(deleted)
+        XCTAssertEqual(store.items(on: day).map(\.value), saved.map(\.value) + ["새 기록"])
+        XCTAssertNil(store.draft(for: day))
+        let relaunched = await self.store()
+        XCTAssertEqual(relaunched.items(on: day).map(\.value), saved.map(\.value) + ["새 기록"])
+    }
+
+    // MARK: Editor header in a narrow pane
+
+    /// Review of PR 11: under 334 wide the 150 capsule ran under ⋯ (the day pane of a 600–667
+    /// wide window, a 320 wide screen). The shared cases start at 360 and are unchanged.
+    func testEditorHeaderNeverOverlapsItsButtons() {
+        let back = ScreenChrome.edgeInset + ScreenChrome.buttonSize
+        for width in stride(from: CGFloat(280), through: 700, by: 0.5) {
+            for selectable in [true, false] {
+                let layout = ScreenChrome.editorHeader(width: width, hasSelectableItems: selectable)
+                let limit = layout.more ?? layout.check
+                XCTAssertGreaterThanOrEqual(layout.dateCapsuleX, back, "\(width)")
+                XCTAssertLessThanOrEqual(layout.dateCapsuleX + layout.dateCapsuleWidth, limit, "\(width) \(selectable)")
+                if width >= 334 { XCTAssertEqual(layout.dateCapsuleWidth, ScreenChrome.dateCapsuleWidth, "\(width)") }
+            }
+        }
+        let narrow = ScreenChrome.editorHeader(width: 300, hasSelectableItems: true)
+        XCTAssertEqual(narrow.dateCapsuleX, 64)
+        XCTAssertEqual(narrow.dateCapsuleWidth, 116)
+        // The shared 360 and 390 cases.
+        XCTAssertEqual(ScreenChrome.editorHeader(width: 360, hasSelectableItems: true).dateCapsuleX, 90)
+        XCTAssertEqual(ScreenChrome.editorHeader(width: 390, hasSelectableItems: true).dateCapsuleX, 120)
     }
 
     // MARK: Editor deletes
