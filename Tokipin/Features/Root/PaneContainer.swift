@@ -63,6 +63,9 @@ struct PaneContainer: View {
         case .single(let content): fold?.separating == true ? (content, content) : (whole, whole)
         }
         let editing = app.editorDay != nil
+        // One column on its side of a fold: the window's backdrop shows through, as in the panes, so
+        // no edge of a second backdrop is drawn beside the hinge.
+        let foldSide = window != .zero && !panes && fold?.separating == true
         // Half-open with a horizontal fold, the keyboard docks on the whole lower half, over the
         // calendar pane. While search has the keyboard there, the search list moves up into the day
         // pane's place (same instance, only its frame moves) and the day pane steps aside; once the
@@ -80,11 +83,17 @@ struct PaneContainer: View {
             BrandBackground()
             // One column, or the calendar pane: the same instance either way.
             ExploreView(role: panes ? .calendar : .single)
-                .environment(\.drawsOwnBackground, !panes)
+                .environment(\.drawsOwnBackground, !panes && !foldSide)
+                .environment(\.trailingEdgeIsFold, foldSide && fold?.orientation == .vertical && calendar.maxX <= (fold?.start ?? 0))
+                // Beside a fold the editor has no backdrop either: hide the column it covers.
+                .opacity(foldSide && editing ? 0 : 1)
                 // While the editor is open the keyboard is the editor's: it covers the dimmed calendar
                 // pane (below a tabletop fold, or beside the editor) without pushing its content up.
                 .safeAreaPadding(panes && editing ? paneInsets(calendarFrame, window: restingInsets) : paneInsets(calendarFrame))
                 .frame(width: calendarFrame.width, height: calendarFrame.height)
+                // Moved up, the search list ends at the fold: its rows do not run on across the hinge
+                // to the keyboard.
+                .clipShape(Rectangle().inset(by: searchMovesUp ? 0 : -4000))
                 // Two panes, editing: the calendar is dimmed and out of reach of touch and VoiceOver.
                 .overlay { if panes && editing { Color.black.opacity(0.45).accessibilityHidden(true) } }
                 .allowsHitTesting(!editing)
@@ -119,7 +128,7 @@ struct PaneContainer: View {
                 EditorView(day: editorDay, focusItem: app.editorFocusItem, startsWithKeyboard: app.editorStartsWithKeyboard,
                            allowsKeyboard: editorAllowsKeyboard)
                     .id(editorDay)
-                    .environment(\.drawsOwnBackground, !panes)
+                    .environment(\.drawsOwnBackground, !panes && !foldSide)
                     .safeAreaPadding(paneInsets(day))
                     .frame(width: day.width, height: day.height)
                     .offset(x: day.minX, y: day.minY)
