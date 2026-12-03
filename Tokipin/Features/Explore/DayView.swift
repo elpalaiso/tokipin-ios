@@ -268,7 +268,7 @@ struct DayBody: View {
             HStack(spacing: 12) {
                 if item.kind == .place || item.kind == .time { KindIcon(kind: item.kind, size: 17) }
                 Text(item.displayValue)
-                    .font(.brand(item.kind == .emoji ? 26 : 21))
+                    .font(.brand(item.kind == .emoji ? 26 : 21, scaling: .full))
                     .foregroundStyle(Palette.primary)
                 Spacer()
             }

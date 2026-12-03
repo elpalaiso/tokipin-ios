@@ -743,7 +743,7 @@ struct EmptyHome: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             Text("아직 남긴 기록이 없어요.")
-                .font(.brand(19, .medium))
+                .font(.brand(19, .medium, scaling: .full))
                 .foregroundStyle(Palette.primary)
             OutlineCapsuleButton(title: "첫 기록 남기기", systemImage: "plus", tone: .accent) {
                 app.openEditor(for: .today)

@@ -6,7 +6,8 @@ struct EditorView: View {
     @Environment(SampleTour.self) private var tour: SampleTour?
     @State private var choseTool = false
     /// The date capsule's width (v0.5 §2: 150); wider with larger text, as far as the header has room.
-    @ScaledMetric(relativeTo: .body) private var dateCapsuleWidth = ScreenChrome.dateCapsuleWidth
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var dateCapsuleWidth: CGFloat { BrandFont.limitedValue(ScreenChrome.dateCapsuleWidth, for: typeSize) }
     @State private var committedTrialItem = false
     @State private var hasSoftwareKeyboard = false
     @State private var trialField: ComposerField.InputField?
@@ -350,7 +351,7 @@ struct EditorView: View {
         return HStack(spacing: 6) {
             if item.kind == .place || item.kind == .time { KindIcon(kind: item.kind, size: (size * 0.92).rounded()) }
             Text(item.displayValue)
-                .font(.brand(size, .regular, relativeTo: .title1))
+                .font(.brand(size, .regular, relativeTo: .title1, scaling: .full))
                 .foregroundStyle(Palette.primary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -370,7 +371,7 @@ struct EditorView: View {
                 HStack(spacing: 6) {
                     if item.kind == .place || item.kind == .time { KindIcon(kind: item.kind, size: 19) }
                     Text(item.displayValue)
-                        .font(.brand(item.kind == .emoji ? 24 : 21))
+                        .font(.brand(item.kind == .emoji ? 24 : 21, scaling: .full))
                         .foregroundStyle(Palette.primary)
                 }
                 Spacer()
@@ -390,7 +391,7 @@ struct EditorView: View {
         let size = fontSize(for: model.kind, position: position)
         if model.kind == .time {
             (model.raw.isEmpty ? Text("시간") : Text(verbatim: TimeRules.display(model.raw)))
-                .font(.brand(size, .medium))
+                .font(.brand(size, .medium, scaling: .full))
                 .foregroundStyle(model.raw.isEmpty ? Palette.secondary.opacity(0.5) : Palette.primary)
                 .padding(.vertical, 4)
                 .accessibilityLabel(model.raw.isEmpty ? Text("시간 입력, 아래 선택기에서 골라요") : Text("시간 \(TimeRules.display(model.raw))"))
@@ -398,7 +399,7 @@ struct EditorView: View {
             ComposerField(
                 text: $model.raw,
                 placeholder: model.kind.label,
-                font: BrandFont.uiFont(size, isFirstEntry(position) ? .medium : .regular, relativeTo: .title1),
+                font: BrandFont.uiFont(size, isFirstEntry(position) ? .medium : .regular, relativeTo: .title1, scaling: .full),
                 preferEmoji: model.kind == .emoji,
                 // The tour's last question covers the editor; the field must not take the keyboard back.
                 isFocused: keyboardWanted && allowsKeyboard && model.selection == nil && tour?.panel == nil,

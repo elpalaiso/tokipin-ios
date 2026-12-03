@@ -33,12 +33,12 @@ struct FeedbackView: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 Text("Tokipin에 한마디")
-                    .font(.brand(22, .semibold))
+                    .font(.brand(22, .semibold, scaling: .full))
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, 24)
 
                 Text("쓰면서 떠오른 생각이 있나요?\n어떤 이야기든 반가워요.")
-                    .font(.brand(17))
+                    .font(.brand(17, scaling: .full))
                     .lineSpacing(6)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 18)
@@ -55,10 +55,10 @@ struct FeedbackView: View {
                 if showAddress {
                     VStack(spacing: 12) {
                         Text("메일 앱을 열 수 없어요. 아래 주소로 보내주세요.")
-                            .font(.brand(13))
+                            .font(.brand(13, scaling: .full))
                             .foregroundStyle(Palette.secondary)
                         Text(verbatim: address)
-                            .font(.brand(16, .medium))
+                            .font(.brand(16, .medium, scaling: .full))
                             .textSelection(.enabled)
                     }
                     .multilineTextAlignment(.center)

@@ -25,7 +25,7 @@ struct PolicyView: View {
                     .accessibilityLabel("설정으로")
                     .padding(.top, 14)
                 Text(document.title)
-                    .font(.brand(22, .semibold))
+                    .font(.brand(22, .semibold, scaling: .full))
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, 24)
                     .padding(.bottom, 14)
@@ -38,18 +38,18 @@ struct PolicyView: View {
                     ForEach(document.blocks.indices, id: \.self) { index in
                         switch document.blocks[index] {
                         case let .status(text):
-                            Text(text).font(.brand(13)).foregroundStyle(Palette.focus)
+                            Text(text).font(.brand(13, scaling: .full)).foregroundStyle(Palette.focus)
                         case let .lead(text):
-                            Text(text).font(.brand(17, .medium))
+                            Text(text).font(.brand(17, .medium, scaling: .full))
                         case let .heading(text):
-                            Text(text).font(.brand(17, .medium))
+                            Text(text).font(.brand(17, .medium, scaling: .full))
                                 .padding(.top, 12)
                                 .accessibilityAddTraits(.isHeader)
                         case let .paragraph(text):
-                            Text(text).font(.brand(15)).foregroundStyle(Palette.secondary).lineSpacing(4)
+                            Text(text).font(.brand(15, scaling: .full)).foregroundStyle(Palette.secondary).lineSpacing(4)
                         case let .link(text, url):
                             Link(destination: url) { Text(text).underline() }
-                                .font(.brand(15))
+                                .font(.brand(15, scaling: .full))
                                 .foregroundStyle(Palette.focus)
                         }
                     }

@@ -275,13 +275,13 @@ private struct SampleTourDecision: View {
                 // and '안내 닫기' (Figma 594:16195, titled like Android) offers 계속 둘러보기 / 시작.
                 // A scrim tap or a swipe down still closes both.
                 if tour.panel == .invitation {
-                    Text("이제 나만의 기록을 쌓아가 볼까요?").font(.brand(23, .medium)).accessibilityAddTraits(.isHeader)
+                    Text("이제 나만의 기록을 쌓아가 볼까요?").font(.brand(23, .medium, scaling: .full)).accessibilityAddTraits(.isHeader)
                         .padding(.top, 14)
                     Button(action: start) { Text("시작").frame(maxWidth: .infinity) }.buttonStyle(TrialAction())
                         .accessibilityIdentifier("trial.confirm")
                 } else {
                     (tour.app.editorDay != nil ? Text("입력 안내 닫기") : Text("탐색 안내 닫기"))
-                        .font(.brand(19, .medium)).accessibilityAddTraits(.isHeader)
+                        .font(.brand(19, .medium, scaling: .full)).accessibilityAddTraits(.isHeader)
                         .padding(.top, 14).padding(.bottom, 14)
                     Button { tour.guided = false; tour.panel = nil } label: {
                         Text("계속 둘러보기").frame(maxWidth: .infinity)

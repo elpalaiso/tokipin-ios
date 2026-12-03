@@ -44,7 +44,30 @@ enum BrandFont {
         }
     }
 
-    static func uiFont(_ size: CGFloat, _ weight: Font.Weight = .regular, relativeTo style: UIFont.TextStyle = .body) -> UIFont {
+    /// How far text follows the system text size.
+    enum Scaling {
+        /// Headers, buttons, rails and calendars: grows up to `limitCategory` and no further, so the
+        /// fixed chrome around it holds. A temporary guard; lifted per component once it copes with
+        /// every size (tokipin `native-spec/proposals/responsive-layout.md`, stage 1).
+        case limited
+        /// The text of the records themselves and scrolling prose: follows every system size.
+        case full
+    }
+
+    /// The largest size `.limited` text grows to: the last step before the accessibility sizes.
+    static let limitCategory: UIContentSizeCategory = .extraExtraExtraLarge
+
+    private static let limitTraits = UITraitCollection(preferredContentSizeCategory: limitCategory)
+
+    /// A length that grows with the text size as `.limited` text does (a capsule sized for its label).
+    static func limitedValue(_ value: CGFloat, for typeSize: DynamicTypeSize, relativeTo style: UIFont.TextStyle = .body) -> CGFloat {
+        let category = UIContentSizeCategory(min(typeSize, DynamicTypeSize(limitCategory) ?? .xxxLarge))
+        return UIFontMetrics(forTextStyle: style)
+            .scaledValue(for: value, compatibleWith: UITraitCollection(preferredContentSizeCategory: category))
+    }
+
+    static func uiFont(_ size: CGFloat, _ weight: Font.Weight = .regular, relativeTo style: UIFont.TextStyle = .body,
+                       scaling: Scaling = .limited) -> UIFont {
         let w = numericWeight(weight)
         let noto = UIFontDescriptor(fontAttributes: [
             .name: "NotoSansKR-Thin",
@@ -58,7 +81,13 @@ enum BrandFont {
         let font = UIFont(descriptor: dm, size: size)
         // Fall back to the system font if the bundled fonts are missing.
         let base = font.familyName == "DM Sans" ? font : UIFont.systemFont(ofSize: size, weight: uiWeight(weight))
-        return UIFontMetrics(forTextStyle: style).scaledFont(for: base)
+        let metrics = UIFontMetrics(forTextStyle: style)
+        switch scaling {
+        case .full:
+            return metrics.scaledFont(for: base)
+        case .limited:
+            return metrics.scaledFont(for: base, maximumPointSize: metrics.scaledValue(for: size, compatibleWith: limitTraits))
+        }
     }
 
     private static func numericWeight(_ weight: Font.Weight) -> CGFloat {
@@ -83,8 +112,9 @@ enum BrandFont {
 }
 
 extension Font {
-    static func brand(_ size: CGFloat, _ weight: Font.Weight = .regular, relativeTo style: UIFont.TextStyle = .body) -> Font {
-        Font(BrandFont.uiFont(size, weight, relativeTo: style))
+    static func brand(_ size: CGFloat, _ weight: Font.Weight = .regular, relativeTo style: UIFont.TextStyle = .body,
+                      scaling: BrandFont.Scaling = .limited) -> Font {
+        Font(BrandFont.uiFont(size, weight, relativeTo: style, scaling: scaling))
     }
 }
 

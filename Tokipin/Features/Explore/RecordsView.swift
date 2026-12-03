@@ -173,13 +173,13 @@ private struct ItemChunk: View {
                     .padding(.trailing, 2)
             }
             Text(verbatim: item.displayValue)
-                .font(.brand(15))
+                .font(.brand(15, scaling: .full))
                 .foregroundStyle(Palette.primary)
                 .lineLimit(nil)
             if !last {
                 // Separator box: 9 wide, 4 on each side of the dot.
                 Text(verbatim: "·")
-                    .font(.brand(15))
+                    .font(.brand(15, scaling: .full))
                     .foregroundStyle(Palette.secondary)
                     .frame(width: 9)
             }
@@ -313,7 +313,8 @@ struct MonthRail: View {
     let onSelect: (MonthKey) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .body) private var slot: CGFloat = 60
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var slot: CGFloat { BrandFont.limitedValue(60, for: typeSize) }
     @State private var position = ScrollPosition(idType: MonthKey.self)
     @State private var centerOffset: CGFloat = 0
     @State private var userScrolling = false

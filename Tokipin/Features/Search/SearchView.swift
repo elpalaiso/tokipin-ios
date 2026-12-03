@@ -85,12 +85,12 @@ struct SearchView: View {
     private func row(_ result: SearchResult) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(result.day.label)
-                .font(.brand(13))
+                .font(.brand(13, scaling: .full))
                 .foregroundStyle(Palette.secondary)
             HStack(spacing: 10) {
                 KindIcon(kind: result.item.kind, size: 16)
                 Text(result.item.displayValue)
-                    .font(.brand(18))
+                    .font(.brand(18, scaling: .full))
                     .foregroundStyle(Palette.primary)
                 Spacer()
                 Image(systemName: "chevron.right")

@@ -26,7 +26,7 @@ struct SettingsImportRow: View {
             choosingFile = true
         } label: {
             HStack {
-                Text("가져오기").font(.brand(16))
+                Text("가져오기").font(.brand(16, scaling: .full))
                 Spacer()
                 if loading {
                     ProgressView().accessibilityLabel("기록을 불러오는 중이에요.")
@@ -62,7 +62,7 @@ struct SettingsImportRow: View {
             Text(verbatim: pending.message)
         }
         if let notice {
-            Text(verbatim: notice).font(.brand(13)).foregroundStyle(Palette.focus)
+            Text(verbatim: notice).font(.brand(13, scaling: .full)).foregroundStyle(Palette.focus)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 10)
         }
     }
