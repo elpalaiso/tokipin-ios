@@ -25,6 +25,8 @@ struct PaneContainer: View {
     /// docked on the lower half reports that whole half as unsafe (not as keyboard), so the dimmed
     /// calendar pane under the editor keeps these instead.
     @State private var restingInsets = EdgeInsets()
+    /// The least height the search list needs above the keyboard: its field (64) and one result row.
+    private static let searchListMinHeight: CGFloat = 120
 
     var body: some View {
         // The size comes from a GeometryReader that ignores every safe area, the keyboard included:
@@ -57,16 +59,21 @@ struct PaneContainer: View {
         let whole = CGRect(origin: .zero, size: window)
         let (calendar, day): (CGRect, CGRect) = switch layout {
         case .sideBySide(let c, let d), .stacked(let d, let c): panes ? (c, d) : (whole, whole)
-        case .single: (whole, whole)
+        // One column beside a separating fold stays on its side of it; with no fold it is the window.
+        case .single(let content): fold?.separating == true ? (content, content) : (whole, whole)
         }
         let editing = app.editorDay != nil
         // Half-open with a horizontal fold, the keyboard docks on the whole lower half, over the
         // calendar pane. While search has the keyboard there, the search list moves up into the day
         // pane's place (same instance, only its frame moves) and the day pane steps aside; once the
         // keyboard goes down (a result opened, or the field left), each pane is back in its place.
+        // The list is also there while an opened result is highlighted, and its field can take the
+        // keyboard again. It moves when the keyboard leaves it less than a header and a row, not only
+        // when the keyboard reaches the fold exactly.
         let searchMovesUp: Bool = {
-            guard case .stacked = layout, panes, !editing, app.isSearching else { return false }
-            return window.height - max(insets.bottom, keyboardInsets.bottom) <= calendar.minY
+            guard case .stacked = layout, panes, !editing, app.isSearching || app.searchHighlight != nil else { return false }
+            let keyboardTop = window.height - max(insets.bottom, keyboardInsets.bottom)
+            return keyboardTop - calendar.minY < Self.searchListMinHeight
         }()
         let calendarFrame = searchMovesUp ? day : calendar
         ZStack(alignment: .topLeading) {
