@@ -273,6 +273,8 @@ struct DayBody: View {
                 Spacer()
             }
             .padding(.leading, 6)
+            // A value that wraps keeps clear of the lines above and below; one line is still 66.
+            .padding(.vertical, 10)
             .frame(minHeight: 66)
             .background(app.searchHighlight == item.id ? Color.white.opacity(0.08) : .clear)
             .overlay(alignment: .leading) {

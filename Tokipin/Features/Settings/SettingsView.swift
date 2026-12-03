@@ -26,6 +26,7 @@ struct SettingsView: View {
                         Toggle(isOn: $hapticsEnabled) { Text("진동").font(.brand(16)) }
                             .tint(Palette.focus)
                             .padding(.leading, 8).padding(.trailing, 2)
+                            .padding(.vertical, 8)
                             .frame(minHeight: 52)
                             .accessibilityHint(Text("날짜를 넘기거나 보기를 바꿀 때 가볍게 진동해요."))
                         divider
@@ -35,6 +36,8 @@ struct SettingsView: View {
                         .tint(Palette.focus)
                         .padding(.leading, 8).padding(.trailing, 2)
                         .disabled(!usage.isAvailable)
+                        // A label that wraps (most languages) keeps clear of the lines; one line is still 52.
+                        .padding(.vertical, 8)
                         .frame(minHeight: 52)
                         .accessibilityHint(Text("앱 실행과 저장 횟수 같은 사용 통계를 참고해 불편한 점을 살피고 기능을 개선해요. 작성한 기록 내용과 검색어는 보내지 않아요."))
                     }
@@ -92,6 +95,7 @@ struct SettingsView: View {
             Image(systemName: "chevron.right").font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.secondary)
         }
         .padding(.leading, 8).padding(.trailing, 3)
+        .padding(.vertical, 8)
         .foregroundStyle(Palette.primary)
         .frame(minHeight: 52)
         .contentShape(Rectangle())

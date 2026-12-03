@@ -5,8 +5,8 @@ struct EditorView: View {
     @Environment(\.drawsOwnBackground) private var drawsOwnBackground
     @Environment(SampleTour.self) private var tour: SampleTour?
     @State private var choseTool = false
-    /// Width of the pane the editor fills, for the date capsule's place (v0.5 §2).
-    @State private var headerWidth: CGFloat = 390
+    /// The date capsule's width (v0.5 §2: 150); wider with larger text, as far as the header has room.
+    @ScaledMetric(relativeTo: .body) private var dateCapsuleWidth = ScreenChrome.dateCapsuleWidth
     @State private var committedTrialItem = false
     @State private var hasSoftwareKeyboard = false
     @State private var trialField: ComposerField.InputField?
@@ -143,7 +143,10 @@ struct EditorView: View {
             // v0.5 §2 (Figma 540:4665): round back (48), the date capsule (150×48) centred on the
             // pane unless it would meet ⋯ / ✓, then ⋯ and ✓ (48 each) 8 apart. In a pane under 334
             // wide the capsule is narrower, so it never runs under ⋯.
-            let layout = ScreenChrome.editorHeader(width: headerWidth, hasSelectableItems: !model.items.isEmpty)
+            // The pane's width is read in place, so the first frame is already laid out for it.
+            GeometryReader { proxy in
+            let layout = ScreenChrome.editorHeader(width: proxy.size.width, hasSelectableItems: !model.items.isEmpty,
+                                                   capsuleWidth: max(ScreenChrome.dateCapsuleWidth, dateCapsuleWidth))
             // Read in place order: back, date, ⋯, ✓.
             ZStack(alignment: .leading) {
                 CircleIconButton(accessibilityLabel: "홈으로, 초안 보관", size: ScreenChrome.buttonSize, action: close) {
@@ -191,8 +194,8 @@ struct EditorView: View {
                 .offset(x: layout.dateCapsuleX)
                 .accessibilitySortPriority(2)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { headerWidth = $0 }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            }
             .frame(height: 62)
         }
     }
@@ -343,8 +346,9 @@ struct EditorView: View {
     private func itemText(_ item: RecordItem, position: Int) -> some View {
         let size = fontSize(for: item.kind, position: position)
         // Figma 540:4686: a place row leads with the pin (21pt at 23pt text), text 6pt after it.
+        // A time leads with the clock the same way, as it does in 일간.
         return HStack(spacing: 6) {
-            if item.kind == .place { KindIcon(kind: .place, size: (size * 0.92).rounded()) }
+            if item.kind == .place || item.kind == .time { KindIcon(kind: item.kind, size: (size * 0.92).rounded()) }
             Text(item.displayValue)
                 .font(.brand(size, .regular, relativeTo: .title1))
                 .foregroundStyle(Palette.primary)
@@ -362,9 +366,13 @@ struct EditorView: View {
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 20))
                     .foregroundStyle(selected ? Palette.secondary : Palette.secondary.opacity(0.7))
-                Text(item.displayValue)
-                    .font(.brand(item.kind == .emoji ? 24 : 21))
-                    .foregroundStyle(Palette.primary)
+                // A place keeps its pin and a time its clock while selecting, as in the list.
+                HStack(spacing: 6) {
+                    if item.kind == .place || item.kind == .time { KindIcon(kind: item.kind, size: 19) }
+                    Text(item.displayValue)
+                        .font(.brand(item.kind == .emoji ? 24 : 21))
+                        .foregroundStyle(Palette.primary)
+                }
                 Spacer()
             }
             .padding(.horizontal, 14)

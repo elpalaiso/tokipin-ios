@@ -80,7 +80,24 @@ private struct GlassSurface<S: InsettableShape>: ViewModifier {
     }
 }
 
+/// Press feedback for a glass control drawn by a custom `ButtonStyle`. The system glass (iOS 26)
+/// shows its own; the fallback material has none, so it dims like a plain button does.
+private struct GlassPressed: ViewModifier {
+    let pressed: Bool
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *), !reduceTransparency {
+            content
+        } else {
+            content.opacity(pressed ? 0.6 : 1)
+        }
+    }
+}
+
 extension View {
+    func glassPressed(_ pressed: Bool) -> some View { modifier(GlassPressed(pressed: pressed)) }
+
     /// The shared glass surface behind a floating control.
     func glassSurface<S: InsettableShape>(_ tone: GlassTone = .regular, in shape: S, interactive: Bool = true) -> some View {
         modifier(GlassSurface(tone: tone, shape: shape, interactive: interactive))

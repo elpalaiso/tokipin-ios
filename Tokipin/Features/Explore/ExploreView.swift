@@ -696,11 +696,19 @@ private struct DayToDelete: Identifiable {
 /// saved items, 삭제 above 취소. The first focus is 취소 (Figma 04 "삭제 범위").
 struct DeleteDaySheet: View {
     let day: DayKey
-    let count: Int
+    /// The count the sheet opened with: it does not fall to 0 while the sheet closes after the delete.
+    @State private var count: Int
     let delete: () -> Void
     let cancel: () -> Void
     @AccessibilityFocusState private var cancelFocused: Bool
     @State private var height: CGFloat = 220
+
+    init(day: DayKey, count: Int, delete: @escaping () -> Void, cancel: @escaping () -> Void) {
+        self.day = day
+        _count = State(initialValue: count)
+        self.delete = delete
+        self.cancel = cancel
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {

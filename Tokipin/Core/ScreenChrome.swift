@@ -70,14 +70,21 @@ enum ScreenChrome {
     /// Not in the shared reference (its cases start at 360): below 334 with ⋯ (278 without) the
     /// capsule no longer fits between back and ⋯ / ✓, so it gets narrower instead of running under
     /// them. That is the day pane of a 600–667 wide window and a 320 wide screen.
-    static func editorHeader(width: CGFloat, hasSelectableItems: Bool) -> EditorHeader {
+    ///
+    /// `capsuleWidth` is the width the capsule wants: 150, or more with larger text. It still
+    /// never gets wider than the room between back and ⋯ / ✓.
+    static func editorHeader(width: CGFloat, hasSelectableItems: Bool, capsuleWidth: CGFloat = dateCapsuleWidth) -> EditorHeader {
         let check = width - edgeInset - buttonSize
         let more: CGFloat? = hasSelectableItems ? check - editorActionGap - buttonSize : nil
         let limit = more ?? check
         let minX = edgeInset + buttonSize
-        let capsule = max(0, min(dateCapsuleWidth, limit - minX))
+        let room = limit - minX
+        // Grown past 150 it keeps the action gap on both sides; at 150 or less it may touch, as in the reference.
+        let grown = max(dateCapsuleWidth, min(capsuleWidth, room - 2 * editorActionGap))
+        let capsule = max(0, min(grown, room))
         let centred = width / 2 - capsule / 2
-        let x = max(minX, min(centred, limit - capsule))
+        let pad = capsule > dateCapsuleWidth ? editorActionGap : 0
+        let x = max(minX + pad, min(centred, limit - pad - capsule))
         return EditorHeader(dateCapsuleX: x, shifted: x != centred, more: more, check: check, dateCapsuleWidth: capsule)
     }
 

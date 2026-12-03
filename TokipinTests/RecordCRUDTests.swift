@@ -333,4 +333,33 @@ final class RecordCRUDTests: XCTestCase {
         XCTAssertEqual(outcome.targetDraft?.items.map(\.value), ["산책"], "the moving text becomes a piece")
         XCTAssertEqual(outcome.targetDraft?.raw, "한강")
     }
+
+    /// Review of PR 11: text that is not a valid piece (16:2 as a time) replaced the text kept on
+    /// the new day. It now stays behind as the draft of the day being left.
+    func testMovingInvalidTextOntoTypedTextKeepsBoth() {
+        let target = Draft(day: otherDay, items: items([(.word, "산책")]), kind: .place, raw: "한강", editingID: nil, changed: true)
+        let current = Draft(day: day, items: items([(.word, "새")]), kind: .time, raw: "16:2", editingID: nil, changed: true)
+        guard case .value = ItemValidator.normalize(.time, "16:2") else {
+            let outcome = EntryDateChange.change(current: current, saved: [], to: otherDay, targetSaved: [],
+                                                 targetDraft: target, wholeDay: false)
+            XCTAssertEqual(outcome.targetDraft?.raw, "한강", "the target's typed text is not replaced")
+            XCTAssertEqual(outcome.targetDraft?.kind, .place)
+            XCTAssertEqual(outcome.targetDraft?.items.map(\.value), ["산책", "새"], "new pieces still travel")
+            XCTAssertEqual(outcome.sourceDraft?.raw, "16:2", "the text that could not travel is kept where it was typed")
+            XCTAssertEqual(outcome.sourceDraft?.kind, .time)
+            XCTAssertEqual(outcome.sourceDraft?.items, [])
+            return
+        }
+        XCTFail("16:2 is expected to be an invalid time")
+    }
+
+    func testEditorDateCapsuleGrowsWithLargerTextOnlyIntoFreeRoom() throws {
+        let wide = ScreenChrome.editorHeader(width: 475.5, hasSelectableItems: true, capsuleWidth: 210)
+        XCTAssertEqual(wide.dateCapsuleWidth, 210)
+        XCTAssertEqual(wide.dateCapsuleCenterX, 237.75, accuracy: 0.001)
+        let phone = ScreenChrome.editorHeader(width: 390, hasSelectableItems: true, capsuleWidth: 260)
+        // Grown, it keeps 8 from back and from ⋯.
+        XCTAssertEqual(phone.dateCapsuleX, 72)
+        XCTAssertEqual(phone.dateCapsuleX + phone.dateCapsuleWidth, try XCTUnwrap(phone.more) - 8)
+    }
 }

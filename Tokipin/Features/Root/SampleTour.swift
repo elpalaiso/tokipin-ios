@@ -238,6 +238,7 @@ private struct TrialAction: ButtonStyle {
             .padding(.horizontal, 18).padding(.vertical, 6).frame(minHeight: 44)
             .contentShape(Capsule())
             .glassSurface(in: Capsule())
+            .glassPressed(configuration.isPressed)
     }
 }
 
