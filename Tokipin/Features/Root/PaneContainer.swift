@@ -84,7 +84,8 @@ struct PaneContainer: View {
             // One column, or the calendar pane: the same instance either way.
             ExploreView(role: panes ? .calendar : .single)
                 .environment(\.drawsOwnBackground, !panes && !foldSide)
-                .environment(\.trailingEdgeIsFold, foldSide && fold?.orientation == .vertical && calendar.maxX <= (fold?.start ?? 0))
+                // The empty home's rabbit keeps the window's bottom-trailing corner, past the hinge if need be.
+                .environment(\.windowCornerShift, foldSide ? CGSize(width: window.width - calendar.maxX, height: window.height - calendar.maxY) : .zero)
                 // Beside a fold the editor has no backdrop either: hide the column it covers.
                 .opacity(foldSide && editing ? 0 : 1)
                 // While the editor is open the keyboard is the editor's: it covers the dimmed calendar

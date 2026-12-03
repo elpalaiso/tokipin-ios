@@ -27,8 +27,8 @@ extension EnvironmentValues {
     @Entry var drawsOwnBackground: Bool = true
     /// Which pane a view is in, so a pinch only cancels the swipes of its own pane.
     @Entry var paneRole: PaneRole = .single
-    /// True in one column left of a vertical fold: its trailing edge is the hinge, not the screen's.
-    @Entry var trailingEdgeIsFold: Bool = false
+    /// For one column on one side of a fold: how far the window's bottom-trailing corner lies past the column's.
+    @Entry var windowCornerShift: CGSize = .zero
 }
 
 /// Home: the four explore levels with a shared header, "오늘" and "+".
@@ -63,7 +63,7 @@ struct ExploreView: View {
     @State private var headerWidth: CGFloat = 390
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.drawsOwnBackground) private var drawsOwnBackground
-    @Environment(\.trailingEdgeIsFold) private var trailingEdgeIsFold
+    @Environment(\.windowCornerShift) private var windowCornerShift
 
     /// One column draws its own backdrop, except beside a fold, where the window's shows through
     /// like in the panes.
@@ -125,7 +125,7 @@ struct ExploreView: View {
             )
 
             if role == .single && store.isEmpty && app.level == .records && !hiddenUnderSearch {
-                EmptyHomeRabbit(leading: trailingEdgeIsFold)
+                EmptyHomeRabbit(shift: windowCornerShift)
             }
         }
         .background { keyboardShortcuts }
@@ -662,10 +662,11 @@ struct EmptyHome: View {
 /// The mascot peeking from the bottom-right corner.
 struct EmptyHomeRabbit: View {
     /// The artwork is drawn to peek up from the bottom edge of its square, so it sits flush
-    /// with the screen bottom. Size follows the screen so every device shows ears, head and eyes.
-    /// It runs off the screen's trailing edge; where that edge is a hinge instead, `leading` mirrors
-    /// it onto the leading edge, which is the screen's.
-    var leading = false
+    /// with the screen bottom. Size follows the column so every device shows ears, head and eyes.
+    /// It runs off the screen's trailing edge. A column on one side of a fold ends at the hinge,
+    /// not at the screen: `shift` is how far the screen's bottom-trailing corner lies past the
+    /// column's, so the rabbit stays in that corner.
+    var shift: CGSize = .zero
 
     var body: some View {
         GeometryReader { geometry in
@@ -676,9 +677,8 @@ struct EmptyHomeRabbit: View {
                 .scaledToFit()
                 .foregroundStyle(Palette.rabbit)
                 .frame(width: size, height: size)
-                .scaleEffect(x: leading ? -1 : 1)
-                .offset(x: size * (leading ? -0.06 : 0.06))
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: leading ? .bottomLeading : .bottomTrailing)
+                .offset(x: size * 0.06 + shift.width, y: shift.height)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
