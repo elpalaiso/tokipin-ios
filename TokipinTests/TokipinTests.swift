@@ -88,7 +88,7 @@ final class RecordStoreTests: XCTestCase {
 
         let removed = try store.deleteDay(day)
         XCTAssertTrue(store.isEmpty)
-        try store.restoreDay(day, items: removed)
+        try store.restoreDay(removed)
         XCTAssertEqual(store.items(on: day).map(\.value), ["살구잼", "연남동"])
     }
 

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Round 44pt control with a thin outline (back, check, more).
+/// Round 44pt glass control (back, check, more): Figma 07 공용 글래스 버튼.
 struct CircleIconButton<Label: View>: View {
     let accessibilityLabel: LocalizedStringKey
     var highlighted = false
@@ -8,17 +8,7 @@ struct CircleIconButton<Label: View>: View {
     @ViewBuilder let label: () -> Label
 
     var body: some View {
-        Button(action: action) {
-            label()
-                .frame(width: 22, height: 22)
-                .foregroundStyle(highlighted ? Palette.onFocus : Palette.primary)
-                .frame(width: 44, height: 44)
-                .background(highlighted ? Palette.focus : Color.white.opacity(0.04), in: Circle())
-                .overlay(Circle().strokeBorder(Color.white.opacity(highlighted ? 0 : 0.22), lineWidth: 1))
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(accessibilityLabel)
+        GlassCircleButton(accessibilityLabel: accessibilityLabel, highlighted: highlighted, action: action, label: label)
     }
 }
 
@@ -50,96 +40,66 @@ struct KindIcon: View {
     }
 }
 
-/// Bottom toast with an undo action ("항목을 삭제했어요. 실행 취소").
+/// Bottom toast with an undo action ("항목을 삭제했어요." + 실행 취소 glass capsule).
 struct UndoToast: View {
     let message: String
     var actionTitle: LocalizedStringKey = "실행 취소"
     let action: () -> Void
 
     var body: some View {
-        HStack {
+        HStack(spacing: 12) {
             Text(message)
                 .font(.brand(14))
                 .foregroundStyle(Palette.primary)
-            Spacer(minLength: 12)
-            Button(actionTitle, action: action)
-                .font(.brand(14, .medium))
-                .foregroundStyle(Palette.focus)
-                .frame(minHeight: 44)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            GlassCapsuleButton(title: actionTitle, action: action)
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 4)
-        .glassCard(cornerRadius: 16, fill: Color(hex: 0x2F3A33).opacity(0.96))
+        .padding(.leading, 18)
+        .padding(.trailing, 6)
+        .padding(.vertical, 6)
+        .background(Color(hex: 0x223029, opacity: 0.94), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .padding(.horizontal, 16)
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 }
 
-/// Capsule "오늘" and round "+" at the bottom of explore screens.
+/// Glass capsule "오늘" at the bottom of explore screens.
 struct FloatingCapsuleButton: View {
     let title: LocalizedStringKey
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(.brand(14, .medium))
-                .foregroundStyle(Palette.primary)
-                .padding(.horizontal, 18)
-                .frame(height: 44)
-                .background(
-                    LinearGradient(colors: [Color(hex: 0x56635A), Color(hex: 0x3A463F)], startPoint: .top, endPoint: .bottom),
-                    in: Capsule()
-                )
-                .overlay(Capsule().strokeBorder(Color.white.opacity(0.2), lineWidth: 1))
-                .shadow(color: .black.opacity(0.25), radius: 6, y: 3)
-        }
-        .buttonStyle(.plain)
+        GlassCapsuleButton(title: title, action: action)
     }
 }
 
+/// Round 54pt glass "+" (or pencil) at the bottom of explore screens.
 struct FloatingAddButton: View {
     var systemImage = "plus"
     var accessibilityLabel: LocalizedStringKey = "기록 추가"
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        GlassCircleButton(accessibilityLabel: accessibilityLabel, size: 54, action: action) {
             Image(systemName: systemImage)
-                .font(.system(size: systemImage == "plus" ? 22 : 19, weight: .light))
-                .foregroundStyle(Palette.primary)
-                .frame(width: 54, height: 54)
-                .background(
-                    RadialGradient(colors: [Color(hex: 0x66746B), Color(hex: 0x36423B)], center: .topLeading, startRadius: 2, endRadius: 60),
-                    in: Circle()
-                )
-                .overlay(Circle().strokeBorder(Color.white.opacity(0.22), lineWidth: 1))
-                .shadow(color: .black.opacity(0.3), radius: 8, y: 4)
+                .resizable()
+                .scaledToFit()
+                .fontWeight(.light)
+                .padding(systemImage == "plus" ? 1 : 3)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(accessibilityLabel)
     }
 }
 
-/// Outlined capsule used for secondary actions ("달력 보기", "다시 시도").
+/// Glass capsule for a screen's own action ("첫 기록 남기기" in accent, "다시 시도").
 struct OutlineCapsuleButton: View {
     let title: LocalizedStringKey
     var systemImage: String?
+    var tone: GlassTone = .regular
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                if let systemImage { Image(systemName: systemImage).font(.system(size: 16, weight: .light)) }
-                Text(title).font(.brand(15, .medium))
-            }
-            .foregroundStyle(Palette.primary)
-            .padding(.horizontal, 16)
-            .frame(minHeight: 44)
-            .background(Color.white.opacity(0.06), in: Capsule())
-            .overlay(Capsule().strokeBorder(Color.white.opacity(0.2), lineWidth: 1))
-        }
-        .buttonStyle(.plain)
+        GlassCapsuleButton(title: title, systemImage: systemImage, tone: tone, action: action)
     }
 }
 

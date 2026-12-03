@@ -13,102 +13,58 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack {
-                        Text("설정").font(.brand(24, .semibold))
-                        Spacer()
-                        Button { dismiss() } label: {
-                            Image(systemName: "xmark")
-                                .font(.system(size: 15, weight: .medium))
-                                .frame(width: 44, height: 44)
-                                .background(Color.white.opacity(0.08), in: Circle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("닫기")
-                    }
-                    .padding(.top, 18)
+                // Figma 536:3186: 설정, then three groups of plain rows
+                // (사용 환경 · 기록 · 도움말 및 정보). No × (design review 2026-12-03):
+                // the sheet closes by its handle, a scrim tap or a swipe down.
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("설정").font(.brand(24, .semibold)).accessibilityAddTraits(.isHeader)
+                        .frame(minHeight: 44, alignment: .leading)
+                        .padding(.top, 24)
+                        .padding(.bottom, 10)
 
-                    VStack(spacing: 0) {
-                        Toggle(isOn: $hapticsEnabled) {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("진동").font(.brand(16, .medium))
-                                Text("날짜를 넘기거나 보기를 바꿀 때 가볍게 진동해요.")
-                                    .font(.brand(13))
-                                    .foregroundStyle(Palette.secondary)
-                            }
-                        }
-                        .tint(Palette.focus)
-                        .frame(minHeight: 66)
-                        Rectangle().fill(Palette.line).frame(height: 1)
+                    section("사용 환경") {
+                        Toggle(isOn: $hapticsEnabled) { Text("진동").font(.brand(16)) }
+                            .tint(Palette.focus)
+                            .padding(.leading, 8).padding(.trailing, 2)
+                            .frame(minHeight: 52)
+                            .accessibilityHint(Text("날짜를 넘기거나 보기를 바꿀 때 가볍게 진동해요."))
+                        divider
                         Toggle(isOn: Binding(get: { usage.isEnabled }, set: { usage.setEnabled($0) })) {
-                            Text("앱 사용 통계 공유").font(.brand(17, .medium))
+                            Text("앱 사용 통계 공유").font(.brand(16))
                         }
                         .tint(Palette.focus)
+                        .padding(.leading, 8).padding(.trailing, 2)
                         .disabled(!usage.isAvailable)
-                        .padding(.top, 10)
-                        Text("앱 실행과 저장 횟수 같은 사용 통계를 참고해 불편한 점을 살피고 기능을 개선해요. 작성한 기록 내용과 검색어는 보내지 않아요.")
-                            .font(.brand(13)).foregroundStyle(Palette.secondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.trailing, 60)
-                            .padding(.vertical, 8)
-                        Rectangle().fill(Palette.line).frame(height: 1)
-                        Button(action: export) {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text("기록 내보내기").font(.brand(16, .medium))
-                                    Text("저장한 기록을 JSON 파일로 내려받아요.")
-                                        .font(.brand(13))
-                                        .foregroundStyle(Palette.secondary)
-                                }
-                                Spacer()
-                                Image(systemName: "square.and.arrow.down").font(.system(size: 18))
-                            }
-                            .frame(minHeight: 66)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
+                        .frame(minHeight: 52)
+                        .accessibilityHint(Text("앱 실행과 저장 횟수 같은 사용 통계를 참고해 불편한 점을 살피고 기능을 개선해요. 작성한 기록 내용과 검색어는 보내지 않아요."))
+                    }
+
+                    section("기록") {
+                        Button(action: export) { linkRow("내보내기") }
+                            .buttonStyle(.plain)
+                            .accessibilityHint(Text("저장한 기록을 JSON 파일로 내려받아요."))
                         if let exportMessage {
                             Text(exportMessage)
                                 .font(.brand(13))
                                 .foregroundStyle(Palette.focus)
                                 .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.leading, 8)
                                 .padding(.bottom, 10)
                         }
-                        Rectangle().fill(Palette.line).frame(height: 1)
                         if !store.isSample {
+                            divider
                             SettingsImportRow()
-                            Rectangle().fill(Palette.line).frame(height: 1)
                         }
+                    }
+
+                    section("도움말 및 정보") {
                         // Available with or without records; back returns to this sheet as it was.
-                        NavigationLink { FeedbackView() } label: {
-                            HStack(spacing: 10) {
-                                Image(systemName: "bubble.left").font(.system(size: 16))
-                                Text("Tokipin에 한마디").font(.brand(16, .medium))
-                                Spacer()
-                                Image(systemName: "chevron.right").font(.system(size: 14))
-                            }
-                            .foregroundStyle(Palette.primary)
-                            .frame(minHeight: 56)
-                            .contentShape(Rectangle())
-                        }
-                    }
-                    .padding(.horizontal, 18)
-                    .glassCard(cornerRadius: 18, fill: Color.white.opacity(0.05))
-
-                    Text("저장 및 개인정보")
-                        .font(.brand(15, .medium))
-                        .padding(.top, 8)
-                    Text("기록과 초안은 이 기기에 저장돼요. 앱 데이터를 지우면 함께 삭제돼요. 위치와 캘린더에 접근하지 않아요.")
-                        .font(.brand(14))
-                        .foregroundStyle(Palette.secondary)
-
-                    VStack(spacing: 0) {
-                        NavigationLink { PolicyView(document: .privacy) } label: { linkRow("개인정보 처리방침") }
-                        Rectangle().fill(Palette.line).frame(height: 1)
+                        NavigationLink { FeedbackView() } label: { linkRow("Tokipin에 한마디") }
+                        divider
                         NavigationLink { PolicyView(document: .terms) } label: { linkRow("이용약관") }
+                        divider
+                        NavigationLink { PolicyView(document: .privacy) } label: { linkRow("개인정보 처리방침") }
                     }
-                    .padding(.horizontal, 18)
-                    .glassCard(cornerRadius: 18, fill: Color.white.opacity(0.05))
 #if DEBUG
                     DebugSampleSection()
 #endif
@@ -131,13 +87,32 @@ struct SettingsView: View {
 
     private func linkRow(_ title: LocalizedStringKey) -> some View {
         HStack {
-            Text(title).font(.brand(16, .medium))
+            Text(title).font(.brand(16))
             Spacer()
-            Image(systemName: "chevron.right").font(.system(size: 14))
+            Image(systemName: "chevron.right").font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.secondary)
         }
+        .padding(.leading, 8).padding(.trailing, 3)
         .foregroundStyle(Palette.primary)
         .frame(minHeight: 52)
         .contentShape(Rectangle())
+    }
+
+    private var divider: some View { Rectangle().fill(Palette.line).frame(height: 1) }
+
+    /// A small group title over a line, then its rows.
+    private func section<Rows: View>(_ title: LocalizedStringKey, @ViewBuilder rows: () -> Rows) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(title)
+                .font(.brand(13, .medium))
+                .foregroundStyle(Palette.secondary)
+                .padding(.top, 15)
+                .padding(.bottom, 6)
+                .accessibilityAddTraits(.isHeader)
+            divider
+            rows()
+            divider
+        }
+        .padding(.horizontal, 4)
     }
 
     private func export() {

@@ -398,11 +398,18 @@ struct MonthRail: View {
                     .opacity(hint == nil ? 0 : 1)
                     .animation(reduceMotion ? nil : .easeOut(duration: InteractionRules.commitDuration), value: hint)
                     .frame(height: 14)
+                // Figma 202:2305 "선택된 월 / 유리 캡슐": the centred month in a focus-tinted capsule.
                 Text("\(month.month)")
-                    .font(.brand(isCentre ? 20 : 16, isCentre ? .semibold : .regular))
-                    .foregroundStyle(isCentre ? Palette.onFocus : Palette.secondary)
-                    .frame(width: 40, height: 40)
-                    .background(isCentre ? Palette.focus : .clear, in: Circle())
+                    .font(.brand(isCentre ? 21 : 18, isCentre ? .bold : .medium))
+                    .foregroundStyle(isCentre ? Color(hex: 0xD5E4F7) : Palette.secondary)
+                    .frame(width: 48, height: 34)
+                    .background {
+                        if isCentre {
+                            RoundedRectangle(cornerRadius: 18).fill(Palette.focus.opacity(0.14))
+                            RoundedRectangle(cornerRadius: 18).strokeBorder(Palette.focus.opacity(0.42), lineWidth: 1)
+                        }
+                    }
+                    .frame(height: 40)
             }
             .frame(width: slot, height: 66)
             .contentShape(Rectangle())

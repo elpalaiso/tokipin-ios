@@ -190,35 +190,52 @@ final class RecordStore {
         reindex(month: day.monthKey)
     }
 
+    /// What a whole-day delete removed, kept for 실행 취소.
+    struct DeletedDay: Equatable {
+        let day: DayKey
+        let items: [RecordItem]
+        /// The day's draft as it was before the delete (nil: none).
+        let draft: Draft?
+        /// The draft left after the delete; undo only restores `draft` while this is unchanged.
+        let draftAfter: Draft?
+    }
+
+    /// Deletes the day's saved items (Figma 04 "삭제 범위": saved items only; the draft being
+    /// written is not deleted). A kept draft holds the saved items too (the pencil opens the whole
+    /// day), so the deleted ones are taken out of it as well. Otherwise reopening the editor would
+    /// bring them back and its ✓ would save them again. New pieces and typed text stay.
     @discardableResult
-    func deleteItem(_ id: UUID, on day: DayKey) throws -> (index: Int, item: RecordItem)? {
-        guard var items = records[day], let index = items.firstIndex(where: { $0.id == id }) else { return nil }
-        let item = items.remove(at: index)
-        try save(day: day, items: items)
-        return (index, item)
-    }
-
-    func restoreItem(_ item: RecordItem, at index: Int, on day: DayKey) throws {
-        var items = records[day] ?? []
-        items.insert(item, at: min(index, items.count))
-        try save(day: day, items: items)
-    }
-
-    func replaceItem(_ item: RecordItem, on day: DayKey) throws {
-        guard var items = records[day], let index = items.firstIndex(where: { $0.id == item.id }) else { return }
-        items[index] = item
-        try save(day: day, items: items)
-    }
-
-    @discardableResult
-    func deleteDay(_ day: DayKey) throws -> [RecordItem] {
+    func deleteDay(_ day: DayKey) throws -> DeletedDay {
         let items = records[day] ?? []
         try save(day: day, items: [])
-        return items
+        let before = drafts[day]
+        let after = before.flatMap { Self.draft($0, without: Set(items.map(\.id))) }
+        if before != nil {
+            drafts[day] = after
+            writeDrafts()
+        }
+        return DeletedDay(day: day, items: items, draft: before, draftAfter: after)
     }
 
-    func restoreDay(_ day: DayKey, items: [RecordItem]) throws {
-        try save(day: day, items: items)
+    /// Undo of `deleteDay`: the items, and the draft as it was if nothing has touched it since.
+    func restoreDay(_ deleted: DeletedDay) throws {
+        try save(day: deleted.day, items: deleted.items)
+        if drafts[deleted.day] == deleted.draftAfter, deleted.draft != deleted.draftAfter {
+            drafts[deleted.day] = deleted.draft
+            writeDrafts()
+        }
+    }
+
+    /// `draft` without the items in `removed`; nil when nothing of it is left.
+    static func draft(_ draft: Draft, without removed: Set<UUID>) -> Draft? {
+        var draft = draft
+        let kept = draft.items.filter { !removed.contains($0.id) }
+        guard kept != draft.items else { return draft }
+        draft.items = kept
+        // An item being rewritten is gone: the typed text stays as a new piece.
+        if let editing = draft.editingID, removed.contains(editing) { draft.editingID = nil }
+        draft.changed = true
+        return kept.isEmpty && draft.raw.isEmpty ? nil : draft
     }
 
     /// Fills the per-day JSON cache off the main thread after loading, so even the first save

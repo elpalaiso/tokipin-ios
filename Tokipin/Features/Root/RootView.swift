@@ -84,6 +84,29 @@ struct RootView: View {
             store.markEditorOpened()
             return
         }
+        if ProcessInfo.processInfo.arguments.contains("-uiTestDayFixture") {
+            // Record CRUD tests (RecordCRUDUITests): today with three items, yesterday with one.
+            try? store.replaceAll(with: RecordArchive(days: []))
+            try? store.save(day: .today, items: [RecordItem(kind: .word, value: "사과"),
+                                                 RecordItem(kind: .place, value: "연남동"),
+                                                 RecordItem(kind: .word, value: "바나나")])
+            try? store.save(day: DayKey.today.adding(days: -1), items: [RecordItem(kind: .word, value: "어제")])
+            store.markEditorOpened()
+            app.openDay(.today)
+            return
+        }
+        if ProcessInfo.processInfo.arguments.contains("-uiTestOpenRecords") {
+            // Relaunch in RecordCRUDUITests: whatever is saved, shown on 기록한 날.
+            store.markEditorOpened()
+            app.navigate(level: .records, haptic: false)
+            return
+        }
+        if ProcessInfo.processInfo.arguments.contains("-uiTestOpenToday") {
+            // Relaunch in RecordCRUDUITests: whatever is saved, shown on today's 일간.
+            store.markEditorOpened()
+            app.openDay(.today)
+            return
+        }
         if ProcessInfo.processInfo.arguments.contains("-uiTestRangeFixture"),
            let url = Bundle.main.url(forResource: "calendar-range-records", withExtension: "json"),
            let archive = try? JSONDecoder.tokipin.decode(RecordArchive.self, from: Data(contentsOf: url)) {

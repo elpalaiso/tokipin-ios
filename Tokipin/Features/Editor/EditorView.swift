@@ -123,20 +123,17 @@ struct EditorView: View {
     private var header: some View {
         if let selection = model.selection {
             HStack {
-                Button("취소") { model.selection = nil }
-                    .font(.brand(16))
-                    .foregroundStyle(Palette.primary)
-                    .frame(minWidth: 44, minHeight: 44)
+                GlassCapsuleButton(title: "취소") { model.selection = nil }
                 Spacer()
                 Text("\(selection.count)개 선택")
                     .font(.brand(16, .medium))
                     .foregroundStyle(Palette.primary)
                 Spacer()
-                CircleIconButton(accessibilityLabel: "선택한 항목 삭제", action: deleteSelected) {
-                    Image(systemName: "trash").resizable().scaledToFit().padding(2)
-                }
-                .disabled(selection.isEmpty)
-                .opacity(selection.isEmpty ? 0.4 : 1)
+                // Figma 537:3207: 삭제 is a capsule, dimmed until something is chosen.
+                GlassCapsuleButton(title: "삭제", tone: .destructive, action: deleteSelected)
+                    .accessibilityLabel("선택한 항목 삭제")
+                    .disabled(selection.isEmpty)
+                    .opacity(selection.isEmpty ? 0.45 : 1)
             }
             .padding(.horizontal, 16)
             .frame(height: 62)
@@ -149,9 +146,10 @@ struct EditorView: View {
                         Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold))
                     }
                     .foregroundStyle(Palette.primary)
+                    .padding(.horizontal, 18)
                     .frame(minHeight: 44)
-                    .padding(.horizontal, 8)
-                    .contentShape(Rectangle())
+                    .contentShape(Capsule())
+                    .glassSurface(in: Capsule())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(verbatim: model.day.spokenLabel))
@@ -163,17 +161,20 @@ struct EditorView: View {
                     // Esc closes the editor and keeps the draft (UX v0.4 §6.3).
                     .keyboardShortcut(.escape, modifiers: [])
                     Spacer()
-                    if !model.items.isEmpty {
-                        CircleIconButton(accessibilityLabel: "항목 선택", action: { model.beginSelection(); keyboardWanted = false }) {
-                            Image(systemName: "ellipsis").resizable().scaledToFit().padding(.horizontal, 1)
+                    // Figma 540:4665: 8pt between ··· and ✓.
+                    HStack(spacing: 8) {
+                        if !model.items.isEmpty {
+                            CircleIconButton(accessibilityLabel: "항목 선택", action: { model.beginSelection(); keyboardWanted = false }) {
+                                Image(systemName: "ellipsis").resizable().scaledToFit().padding(.horizontal, 1)
+                            }
                         }
+                        CircleIconButton(accessibilityLabel: "기록 저장", action: finish) {
+                            Image("IconCheck").renderingMode(.template).resizable().scaledToFit()
+                        }
+                        // ⌘Return saves, like ✓ (UX v0.4 §6.3).
+                        .keyboardShortcut(.return, modifiers: .command)
+                        .trialHighlight(tour?.guided == true && trialStep == .save, radius: 22)
                     }
-                    CircleIconButton(accessibilityLabel: "기록 저장", action: finish) {
-                        Image("IconCheck").renderingMode(.template).resizable().scaledToFit()
-                    }
-                    // ⌘Return saves, like ✓ (UX v0.4 §6.3).
-                    .keyboardShortcut(.return, modifiers: .command)
-                    .trialHighlight(tour?.guided == true && trialStep == .save, radius: 22)
                 }
             }
             .padding(.horizontal, 16)
@@ -325,13 +326,19 @@ struct EditorView: View {
     }
 
     private func itemText(_ item: RecordItem, position: Int) -> some View {
-        Text(item.displayValue)
-            .font(.brand(fontSize(for: item.kind, position: position), .regular, relativeTo: .title1))
-            .foregroundStyle(Palette.primary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 4)
-            .contentShape(Rectangle())
-            .accessibilityLabel("\(item.kind.label) \(item.displayValue)")
+        let size = fontSize(for: item.kind, position: position)
+        // Figma 540:4686: a place row leads with the pin (21pt at 23pt text), text 6pt after it.
+        return HStack(spacing: 6) {
+            if item.kind == .place { KindIcon(kind: .place, size: (size * 0.92).rounded()) }
+            Text(item.displayValue)
+                .font(.brand(size, .regular, relativeTo: .title1))
+                .foregroundStyle(Palette.primary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(item.kind.label) \(item.displayValue)")
     }
 
     private func selectableRow(_ item: RecordItem, selected: Bool) -> some View {
@@ -398,10 +405,7 @@ struct EditorView: View {
                         .font(.brand(13))
                         .foregroundStyle(Palette.primary)
                     Spacer()
-                    Button("다시 시도", action: finish)
-                        .font(.brand(15, .medium))
-                        .foregroundStyle(Palette.focus)
-                        .frame(minHeight: 44)
+                    GlassCapsuleButton(title: "다시 시도", action: finish)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
@@ -456,8 +460,7 @@ struct EditorView: View {
         }
         .padding(.horizontal, 6)
         .frame(height: 56)
-        .background(Color.white.opacity(0.04), in: Capsule())
-        .overlay(Capsule().strokeBorder(Color.white.opacity(0.22), lineWidth: 1))
+        .glassSurface(in: Capsule(), interactive: false)
         .padding(.horizontal, 16)
         .opacity(model.selection == nil ? 1 : 0.55)
         .disabled(model.selection != nil)
@@ -470,14 +473,12 @@ struct EditorView: View {
     private var timePanel: some View {
         VStack(spacing: 4) {
             HStack {
-                Button("취소") {
+                GlassCapsuleButton(title: "취소") {
                     model.cancelPending()
                     syncTimePicker()
                 }
-                .font(.brand(15))
-                .foregroundStyle(Palette.secondary)
-                .frame(minWidth: 44, minHeight: 44)
                 .disabled(model.raw.isEmpty && model.editingID == nil)
+                .opacity(model.raw.isEmpty && model.editingID == nil ? 0.45 : 1)
                 Spacer()
                 Button {
                     model.raw = TimeRules.canonical(from: time)
@@ -485,9 +486,9 @@ struct EditorView: View {
                 } label: {
                     Image(systemName: "plus")
                         .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(Palette.onFocus)
+                        .foregroundStyle(GlassTone.accent.foreground)
                         .frame(width: 44, height: 44)
-                        .background(Palette.focus, in: Circle())
+                        .glassSurface(.accent, in: Circle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(model.editingID == nil ? Text("시간 추가") : Text("시간 수정"))

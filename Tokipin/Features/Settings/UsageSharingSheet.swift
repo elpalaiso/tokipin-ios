@@ -104,14 +104,8 @@ private struct UsageSharingSheet: View {
         .accessibilityHint(Text("앱 사용 통계 공유"))
     }
 
+    /// Two equal glass capsules (Figma 07): neither answer is pushed.
     private func choice(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title).font(.brand(16, .medium)).fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 8).padding(.vertical, 8)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .background(Color(hex: 0x414E46), in: RoundedRectangle(cornerRadius: 14))
-                .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Color(hex: 0x69766E)) }
-        }
-        .buttonStyle(.plain)
+        GlassCapsuleButton(title: title, fullWidth: true, font: .brand(16, .medium), action: action)
     }
 }
