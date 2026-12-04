@@ -37,6 +37,8 @@ struct EditorView: View {
     @State private var wholeDay: Bool
     private let focusItem: UUID?
     private let allowsKeyboard: Bool
+    /// Opens already choosing items (the layout audit's selection header).
+    private let startsSelecting: Bool
 
     struct RowDrag: Equatable {
         let id: UUID
@@ -50,8 +52,9 @@ struct EditorView: View {
     }
 
 
-    init(day: DayKey, focusItem: UUID?, startsWithKeyboard: Bool = true, allowsKeyboard: Bool = true) {
+    init(day: DayKey, focusItem: UUID?, startsWithKeyboard: Bool = true, allowsKeyboard: Bool = true, startsSelecting: Bool = false) {
         self.allowsKeyboard = allowsKeyboard
+        self.startsSelecting = startsSelecting
         self.focusItem = focusItem
         _keyboardWanted = State(initialValue: startsWithKeyboard)
         _wholeDay = State(initialValue: !startsWithKeyboard)
@@ -94,7 +97,6 @@ struct EditorView: View {
                 picking = false
                 changeDay(to: day)
             })
-            .presentationDetents([.height(460)])
             .presentationDragIndicator(.visible)
             .presentationBackground(Color(hex: 0x2E3832))
             .presentationCornerRadius(28)
@@ -121,6 +123,7 @@ struct EditorView: View {
             model.edit(item)
             syncTimePicker()
         }
+        if startsSelecting { model.beginSelection(); keyboardWanted = false }
         if allowsKeyboard { store.markEditorOpened() }
     }
 
@@ -268,6 +271,7 @@ struct EditorView: View {
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
+            .clipsLayoutAudit()
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.never)
             .contentMargins(.top, 20, for: .scrollContent)
@@ -393,10 +397,12 @@ struct EditorView: View {
                 .padding(.vertical, 4)
                 .accessibilityLabel(model.raw.isEmpty ? Text("시간 입력, 아래 선택기에서 골라요") : Text("시간 \(TimeRules.display(model.raw))"))
         } else {
+            let font = BrandFont.uiFont(size, isFirstEntry(position) ? .medium : .regular, relativeTo: .title1, scaling: .full,
+                                        compatibleWith: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize)))
             ComposerField(
                 text: $model.raw,
                 placeholder: model.kind.label,
-                font: BrandFont.uiFont(size, isFirstEntry(position) ? .medium : .regular, relativeTo: .title1, scaling: .full),
+                font: font,
                 preferEmoji: model.kind == .emoji,
                 // The tour's last question covers the editor; the field must not take the keyboard back.
                 isFocused: keyboardWanted && allowsKeyboard && model.selection == nil && tour?.panel == nil,
@@ -405,7 +411,8 @@ struct EditorView: View {
                 onFocusField: tour == nil ? nil : { trialField = $0 },
                 onReturn: commitField
             )
-            .frame(height: size * 1.5)
+            // At least the design's 1.5 × size; a larger text size makes the line taller.
+            .frame(height: max(size * 1.5, ceil(font.lineHeight) + 8))
             .trialHighlight(tour?.guided == true && trialStep == .input)
         }
     }

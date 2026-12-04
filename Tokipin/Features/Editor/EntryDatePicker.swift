@@ -14,6 +14,8 @@ struct EntryDatePicker: View {
     @State private var month: MonthKey
     @State private var candidate: DayKey?
     @State private var mode: Mode = .days
+    /// Height of the header and the day grid; the sheet is 460 or taller when larger text needs it.
+    @State private var daysHeight: CGFloat = 0
 
     init(current: DayKey, today: DayKey, onCancel: @escaping () -> Void, onConfirm: @escaping (DayKey) -> Void) {
         self.current = current
@@ -27,6 +29,21 @@ struct EntryDatePicker: View {
     private var lastWritable: DayKey { CalendarRange.lastWritableDay(today: today) }
 
     var body: some View {
+        VStack(spacing: 0) {
+            content
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                    if mode == .days { daysHeight = height }
+                }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 18)
+        .foregroundStyle(Palette.primary)
+        // 18 above, room for the home indicator below.
+        .presentationDetents([.height(max(460, daysHeight + 18 + 40))])
+    }
+
+    private var content: some View {
         VStack(spacing: 14) {
             HStack(spacing: 8) {
                 CircleIconButton(accessibilityLabel: "날짜 선택 취소", action: onCancel) {
@@ -50,17 +67,13 @@ struct EntryDatePicker: View {
             case .years: years
             case .months: months
             }
-            Spacer(minLength: 0)
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 18)
-        .foregroundStyle(Palette.primary)
     }
 
     private func chip(_ text: String, label: String, active: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 4) {
-                Text(verbatim: text).brandFont(14)
+                Text(verbatim: text).brandFont(14, scaling: .limited)
                 Image(systemName: active ? "chevron.up" : "chevron.down").font(.system(size: 10, weight: .semibold))
             }
             .padding(.horizontal, 16)
@@ -79,7 +92,7 @@ struct EntryDatePicker: View {
         VStack(spacing: 8) {
             HStack(spacing: 0) {
                 ForEach(DayKey.orderedWeekdaySymbols(), id: \.self) { symbol in
-                    Text(symbol).brandFont(12).foregroundStyle(Palette.secondary).frame(maxWidth: .infinity)
+                    Text(symbol).brandFont(12, scaling: .limited).foregroundStyle(Palette.secondary).frame(maxWidth: .infinity)
                 }
             }
             .accessibilityHidden(true)
@@ -107,7 +120,7 @@ struct EntryDatePicker: View {
         let chosen = day == candidate
         return Button { candidate = day } label: {
             Text("\(day.day)")
-                .brandFont(15, chosen ? .semibold : .regular)
+                .brandFont(15, chosen ? .semibold : .regular, scaling: .limited)
                 .foregroundStyle(chosen ? Palette.onFocus : Palette.primary)
                 .frame(width: 36, height: 36)
                 .background(chosen ? Palette.focus : .clear, in: Circle())
@@ -159,7 +172,7 @@ struct EntryDatePicker: View {
     private func optionButton(_ text: String, selected: Bool, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(verbatim: text)
-                .brandFont(15, selected ? .semibold : .regular)
+                .brandFont(15, selected ? .semibold : .regular, scaling: .limited)
                 .foregroundStyle(selected ? Palette.onFocus : Palette.primary)
                 .frame(maxWidth: .infinity, minHeight: 40)
                 .background(selected ? Palette.focus : Color.white.opacity(0.06), in: Capsule())

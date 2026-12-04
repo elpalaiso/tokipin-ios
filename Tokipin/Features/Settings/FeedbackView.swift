@@ -26,6 +26,8 @@ struct FeedbackView: View {
 
     var body: some View {
         // Figma 539:3255: "‹ 설정" glass capsule, title, body, then two full-width glass buttons.
+        // Scrolls when larger text no longer fits the screen (UX v0.6 stage 2).
+        ScrollView {
         VStack(alignment: .leading, spacing: 0) {
             GlassCapsuleButton(title: "설정", systemImage: "chevron.left") { dismiss() }
                 .accessibilityLabel("설정으로")
@@ -66,10 +68,12 @@ struct FeedbackView: View {
                     .padding(.top, 28)
                     .transition(.opacity)
                 }
-                Spacer()
             }
         }
         .padding(.horizontal, 20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .scrollBounceBehavior(.basedOnSize)
         .foregroundStyle(Palette.primary)
         .background(Color(hex: 0x2E3832).ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)

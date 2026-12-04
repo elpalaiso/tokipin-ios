@@ -9,6 +9,7 @@ struct RecordsView: View {
     let onLongPress: (DayKey) -> Void
     /// Body drag progress (−1…1) mirrored by the rail while the finger is down.
     @State private var progress: CGFloat = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Months with saved items plus this month (v0.3); every move steps through this list.
     private var months: [MonthKey] {
@@ -21,7 +22,7 @@ struct RecordsView: View {
             MonthRail(committed: app.recordsMonth, progress: progress, months: months) { month in
                 app.commitRecordsMonth(month)
             }
-            .frame(height: 66)
+            .frame(height: MonthRailMetrics(typeSize: typeSize).height)
             SwipePager(region: .recordsBody, onProgress: { progress = $0 },
                        canMove: { RecordedMonths.neighbour(of: app.recordsMonth, step: $0, in: months) != nil },
                        onCommit: { delta in
@@ -130,7 +131,7 @@ struct RecordCard: View {
             Text(verbatim: String(localized: "\(day.day) / \(day.weekdaySymbol)"))
                 .brandFont(12)
                 .foregroundStyle(Palette.secondary)
-                .frame(height: 17, alignment: .leading)
+                .frame(minHeight: 17, alignment: .leading)
             ItemFlow {
                 ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                     ItemChunk(item: item, last: index == items.count - 1)
@@ -315,7 +316,9 @@ struct MonthRail: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
-    private var slot: CGFloat { BrandFont.limitedValue(60, for: typeSize) }
+    @State private var railWidth: CGFloat = 0
+    private var metrics: MonthRailMetrics { MonthRailMetrics(typeSize: typeSize, railWidth: railWidth) }
+    private var slot: CGFloat { metrics.slot }
     @State private var position = ScrollPosition(idType: MonthKey.self)
     @State private var centerOffset: CGFloat = 0
     @State private var userScrolling = false
@@ -372,6 +375,8 @@ struct MonthRail: View {
                 }
             }
             .onChange(of: months) { _, _ in position.scrollTo(id: committed, anchor: .center) }
+            .onChange(of: geometry.size.width, initial: true) { _, width in railWidth = width }
+            .environment(\.scrollsSideways, true)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("월 선택")
@@ -398,25 +403,25 @@ struct MonthRail: View {
             VStack(spacing: 0) {
                 // Reserved line: the hint never moves the number's baseline or the capsule.
                 Text(verbatim: hint ?? " ")
-                    .brandFont(10)
+                    .brandFont(10, scaling: .limited)
                     .foregroundStyle(Palette.secondary)
                     .opacity(hint == nil ? 0 : 1)
                     .animation(reduceMotion ? nil : .easeOut(duration: InteractionRules.commitDuration), value: hint)
-                    .frame(height: 14)
+                    .frame(height: metrics.band)
                 // Figma 202:2305 "선택된 월 / 유리 캡슐": the centred month in a focus-tinted capsule.
                 Text("\(month.month)")
-                    .brandFont(isCentre ? 21 : 18, isCentre ? .bold : .medium)
+                    .brandFont(isCentre ? 21 : 18, isCentre ? .bold : .medium, scaling: .limited)
                     .foregroundStyle(isCentre ? Color(hex: 0xD5E4F7) : Palette.secondary)
-                    .frame(width: 48, height: 34)
+                    .frame(width: metrics.capsule.width, height: metrics.capsule.height)
                     .background {
                         if isCentre {
                             RoundedRectangle(cornerRadius: 18).fill(Palette.focus.opacity(0.14))
                             RoundedRectangle(cornerRadius: 18).strokeBorder(Palette.focus.opacity(0.42), lineWidth: 1)
                         }
                     }
-                    .frame(height: 40)
+                    .frame(height: metrics.capsule.height + 6)
             }
-            .frame(width: slot, height: 66)
+            .frame(width: slot, height: metrics.height)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -424,5 +429,28 @@ struct MonthRail: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(month.spokenLabel))
         .accessibilityAddTraits(month == committed ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+/// Sizes of the month rail measured from its text (UX v0.6 stage 2, calendar-large-text R-A): the
+/// year line and the capsule grow with the month number instead of holding 14 and 48×34, and a
+/// slot is the capsule plus 12, at most a third of the rail so the neighbouring months stay in
+/// view. At the default text size this is the design's 14 + 40 + 12 = 66 high, 60 wide slots.
+struct MonthRailMetrics {
+    let band: CGFloat
+    let capsule: CGSize
+    let slot: CGFloat
+    var height: CGFloat { band + capsule.height + 6 + 12 }
+
+    init(typeSize: DynamicTypeSize, railWidth: CGFloat = 0) {
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
+        let hint = BrandFont.uiFont(10, scaling: .limited, compatibleWith: traits)
+        let number = BrandFont.uiFont(21, .bold, scaling: .limited, compatibleWith: traits)
+        let widest = ["10", "11", "12"].map { ($0 as NSString).size(withAttributes: [.font: number]).width }.max() ?? 0
+        band = max(14, ceil(hint.lineHeight))
+        let base = ScreenChrome.monthRailCapsule
+        capsule = CGSize(width: max(base.width, ceil(widest) + 24), height: max(base.height, ceil(number.lineHeight) + 6))
+        let wanted = capsule.width + 12
+        slot = railWidth > 0 ? max(min(wanted, floor(railWidth / 3)), capsule.width) : wanted
     }
 }

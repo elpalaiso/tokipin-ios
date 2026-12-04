@@ -46,11 +46,12 @@ enum BrandFont {
 
     /// How far text follows the system text size.
     enum Scaling {
-        /// Headers, buttons, rails and calendars: grows up to `limitCategory` and no further, so the
-        /// fixed chrome around it holds. A temporary guard; lifted per component once it copes with
-        /// every size (tokipin `native-spec/proposals/responsive-layout.md`, stage 1).
+        /// The calendars (year, month, the week rail, the date picker) and the month rail: grows up
+        /// to `limitCategory` and no further, so their fixed grids hold. A temporary guard that
+        /// stage 3 lifts (tokipin `native-spec/proposals/calendar-large-text.md`).
         case limited
-        /// The text of the records themselves and scrolling prose: follows every system size.
+        /// Everything else that is not a bar: records, sheets and their buttons, search, settings.
+        /// Follows every system size; the automatic screen checks (`LayoutAuditTests`) cover it.
         case full
         /// The bars at the top and bottom of a screen (headers, the bottom buttons, the editor's
         /// tool bar, the time panel's buttons): the design size at every system text size, so the
@@ -86,7 +87,7 @@ enum BrandFont {
     }
 
     static func uiFont(_ size: CGFloat, _ weight: Font.Weight = .regular, relativeTo style: UIFont.TextStyle = .body,
-                       scaling: Scaling = .limited, compatibleWith traits: UITraitCollection? = nil) -> UIFont {
+                       scaling: Scaling = .full, compatibleWith traits: UITraitCollection? = nil) -> UIFont {
         let w = numericWeight(weight)
         let noto = UIFontDescriptor(fontAttributes: [
             .name: "NotoSansKR-Thin",
@@ -144,16 +145,31 @@ private struct BrandFontModifier: ViewModifier {
     let style: UIFont.TextStyle
     let scaling: BrandFont.Scaling
 
+    #if DEBUG
+    let source: String
+    #endif
+
     func body(content: Content) -> some View {
         let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
-        content.font(Font(BrandFont.uiFont(size, weight, relativeTo: style, scaling: scaling, compatibleWith: traits)))
+        let font = content.font(Font(BrandFont.uiFont(size, weight, relativeTo: style, scaling: scaling, compatibleWith: traits)))
+        #if DEBUG
+        if LayoutAudit.isRecording { font.modifier(LayoutProbe(source: source)) } else { font }
+        #else
+        font
+        #endif
     }
 }
 
 extension View {
+    /// The brand font at `size`. Text follows every system text size unless `scaling` says
+    /// otherwise; only the calendars and the month rail are `.limited` (UX v0.6 §1, stage 2).
     func brandFont(_ size: CGFloat, _ weight: Font.Weight = .regular, relativeTo style: UIFont.TextStyle = .body,
-                   scaling: BrandFont.Scaling = .limited) -> some View {
+                   scaling: BrandFont.Scaling = .full, fileID: StaticString = #fileID, line: UInt = #line) -> some View {
+        #if DEBUG
+        modifier(BrandFontModifier(size: size, weight: weight, style: style, scaling: scaling, source: "\(fileID):\(line)"))
+        #else
         modifier(BrandFontModifier(size: size, weight: weight, style: style, scaling: scaling))
+        #endif
     }
 }
 

@@ -22,7 +22,18 @@ struct SearchView: View {
                         Image(systemName: "magnifyingglass")
                             .font(.system(size: 15))
                             .foregroundStyle(Palette.secondary)
-                        TextField("", text: $app.searchQuery, prompt: Text("단어, 장소, 날짜 검색").foregroundStyle(Palette.secondary.opacity(0.7)))
+                        // Vertical so a larger text size wraps the prompt and the query instead of
+                        // cutting them off (UX v0.6 stage 2); Return still only ends typing.
+                        TextField("", text: Binding(get: { app.searchQuery }, set: { value in
+                            if value.contains("\n") {
+                                app.searchQuery = value.replacingOccurrences(of: "\n", with: "")
+                                focused = false
+                            } else {
+                                app.searchQuery = value
+                            }
+                        }), prompt: Text("단어, 장소, 날짜 검색").foregroundStyle(Palette.secondary.opacity(0.7)), axis: .vertical)
+                            .lineLimit(1...4)
+                            .padding(.vertical, 8)
                             .brandFont(16)
                             .foregroundStyle(Palette.primary)
                             .focused($focused)
@@ -39,7 +50,7 @@ struct SearchView: View {
                     }
                     .padding(.leading, 14)
                     .padding(.trailing, 6)
-                    .frame(height: 48)
+                    .frame(minHeight: 48)
                     .glassSurface(in: Capsule(), interactive: false)
                 }
                 .padding(.horizontal, 16)
