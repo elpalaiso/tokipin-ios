@@ -131,7 +131,7 @@ struct GlassCapsuleButton: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 if let systemImage { Image(systemName: systemImage).font(.system(size: 15, weight: .regular)).accessibilityHidden(true) }
-                Text(title).brandFont(bar ? 15 : fontSize, .medium, scaling: bar ? barScaling : .limited).multilineTextAlignment(.center)
+                Text(title).brandFont(bar ? 15 : fontSize, .medium, scaling: bar ? barScaling : .full).multilineTextAlignment(.center)
             }
             .foregroundStyle(foreground ?? tone.foreground)
             .padding(.horizontal, 18)

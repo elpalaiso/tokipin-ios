@@ -66,7 +66,7 @@ final class PhoneKeyboardUITests: XCTestCase {
         let search = onScreen("기록 검색")
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         search.tap()
-        let box = app.textFields.firstMatch
+        let box = app.textViews.firstMatch   // the search field wraps (vertical axis)
         XCTAssertTrue(box.waitForExistence(timeout: 5))
         let keyboard = try softwareKeyboard()
         box.typeText("부엌")

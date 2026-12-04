@@ -102,7 +102,7 @@ final class WindowChangeTests: XCTestCase {
         app.isSearching = true
         host(ExploreView().environment(store).environment(app).environment(usage))
         await wait(1.2)
-        let field = try XCTUnwrap(views(UITextField.self, in: window).first)
+        let field = try XCTUnwrap(views(UITextView.self, in: window).first)
         if !field.isFirstResponder { field.becomeFirstResponder() }
         field.insertText("살구")
         await wait()
@@ -110,7 +110,7 @@ final class WindowChangeTests: XCTestCase {
         let portrait = window.bounds.size
         for size in [CGSize(width: portrait.height, height: portrait.width), CGSize(width: 500, height: portrait.height), portrait] {
             await resize(width: size.width, height: size.height)
-            let now = try XCTUnwrap(views(UITextField.self, in: window).first)
+            let now = try XCTUnwrap(views(UITextView.self, in: window).first)
             XCTAssertTrue(now === field, "the search field was rebuilt at \(size)")
             XCTAssertEqual(now.text, "살구")
             XCTAssertTrue(now.isFirstResponder)

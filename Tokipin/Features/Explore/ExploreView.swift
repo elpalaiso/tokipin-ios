@@ -132,6 +132,7 @@ struct ExploreView: View {
         .background { keyboardShortcuts }
         .safeAreaInset(edge: .bottom) {
             bottomBar.contentColumn()
+                .environment(\.floatsOverContent, true)
                 // Under the search list in the calendar pane (no backdrop there), hide it with the rest.
                 .opacity(hiddenUnderSearch ? 0 : 1)
                 .allowsHitTesting(!hiddenUnderSearch)
@@ -704,6 +705,8 @@ struct DeleteDaySheet: View {
     }
 
     var body: some View {
+        // Scrolls when larger text makes it taller than the screen (UX v0.6 stage 2).
+        ScrollView {
         VStack(alignment: .leading, spacing: 14) {
             Text(verbatim: DateHeader.editor(day))
                 .brandFont(19, .semibold, relativeTo: .title3)
@@ -722,6 +725,8 @@ struct DeleteDaySheet: View {
         .padding(.bottom, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
         .presentationDetents([.height(height)])
         .presentationBackground(Color(hex: 0x24302A))
         .presentationCornerRadius(28)

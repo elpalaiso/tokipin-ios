@@ -7,6 +7,7 @@ struct DayView: View {
     @Environment(RecordStore.self) private var store
     let onUndo: (PendingUndo) -> Void
     let onError: (Error) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(spacing: 0) {
@@ -14,7 +15,7 @@ struct DayView: View {
                        onCommit: move) { page in
                 WeekRail(center: app.selectedDay.adding(days: page * 7))
             }
-            .frame(height: 74)
+            .frame(height: WeekRailMetrics(typeSize: typeSize).height)
             Rectangle().fill(Palette.line).frame(height: 1).padding(.horizontal, 20)
             SwipePager(region: .dayBody, canMove: { canReach(app.selectedDay.adding(days: $0)) }, onCommit: move) { page in
                 DayPage(day: app.selectedDay.adding(days: page), onUndo: onUndo, onError: onError)
@@ -160,8 +161,10 @@ struct WeekRail: View {
     @Environment(AppModel.self) private var app
     @Environment(RecordStore.self) private var store
     let center: DayKey
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        let circle = WeekRailMetrics(typeSize: typeSize).circle
         let start = center.weekStart()
         let symbols = DayKey.orderedWeekdaySymbols()
         HStack(spacing: 0) {
@@ -171,12 +174,12 @@ struct WeekRail: View {
                 Button { app.selectInDay(day, listedMonths: RecordedMonths.visible(recordedMonths: store.recordedMonths, today: app.today), dayHasRecords: !store.items(on: day).isEmpty) } label: {
                     VStack(spacing: 8) {
                         Text(symbols[offset])
-                            .brandFont(12)
+                            .brandFont(12, scaling: .limited)
                             .foregroundStyle(Palette.secondary)
                         Text("\(day.day)")
-                            .brandFont(17, selected ? .semibold : .regular)
+                            .brandFont(17, selected ? .semibold : .regular, scaling: .limited)
                             .foregroundStyle(selected ? Palette.onFocus : Palette.primary)
-                            .frame(width: 34, height: 34)
+                            .frame(width: circle, height: circle)
                             .background(selected ? Palette.focus : .clear, in: Circle())
                     }
                     .frame(maxWidth: .infinity, minHeight: 64)
@@ -285,5 +288,22 @@ struct DayBody: View {
             Rectangle().fill(Palette.line).frame(height: 1)
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Sizes of the week rail measured from its text (UX v0.6 stage 2): the day circle holds its
+/// number and the rail holds the weekday line, 8, the circle and 5 above and below, so neither
+/// stays at the design's 34 and 74 when the text is larger. The rail's text is still limited
+/// (calendar-large-text W-B, stage 3, lifts it).
+struct WeekRailMetrics {
+    let circle: CGFloat
+    let height: CGFloat
+
+    init(typeSize: DynamicTypeSize) {
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
+        let weekday = BrandFont.uiFont(12, scaling: .limited, compatibleWith: traits)
+        let number = BrandFont.uiFont(17, .semibold, scaling: .limited, compatibleWith: traits)
+        circle = max(34, ceil(number.lineHeight) + 6)
+        height = max(74, ceil(weekday.lineHeight) + 8 + circle + 10)
     }
 }

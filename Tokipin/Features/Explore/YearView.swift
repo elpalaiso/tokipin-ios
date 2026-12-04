@@ -97,7 +97,7 @@ struct YearView: View {
             // the selected-month focus and the per-day dots below.
             HStack(alignment: .top, spacing: 5) {
                 Text(String(year))
-                    .brandFont(30, .medium)
+                    .brandFont(30, .medium, scaling: .limited)
                     .foregroundStyle(Palette.primary)
                 if recordedYears.contains(year) { SummaryDot(size: 6).padding(.top, 8) }
             }
@@ -146,7 +146,7 @@ struct MiniMonth: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .top, spacing: 3) {
                     Text("\(month.month)")
-                        .brandFont(15, .medium)
+                        .brandFont(15, .medium, scaling: .limited)
                         .foregroundStyle(Palette.primary)
                     if !recorded.isEmpty { SummaryDot(size: 4).padding(.top, 5) }
                 }
@@ -155,7 +155,7 @@ struct MiniMonth: View {
                         GridRow {
                             ForEach(Array(week.enumerated()), id: \.offset) { _, day in
                                 Text(day.map(String.init) ?? "")
-                                    .brandFont(7, day.map { recorded.contains($0) } == true ? .bold : .regular)
+                                    .brandFont(7, day.map { recorded.contains($0) } == true ? .bold : .regular, scaling: .limited)
                                     .foregroundStyle(day.map { recorded.contains($0) } == true ? Palette.primary : Palette.secondary.opacity(0.75))
                                     .frame(maxWidth: .infinity)
                                     .overlay(alignment: .bottom) {

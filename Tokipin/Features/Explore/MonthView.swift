@@ -17,7 +17,7 @@ struct MonthView: View {
             HStack(spacing: 0) {
                 ForEach(DayKey.orderedWeekdaySymbols(), id: \.self) { symbol in
                     Text(symbol)
-                        .brandFont(12)
+                        .brandFont(12, scaling: .limited)
                         .foregroundStyle(Palette.secondary)
                         .frame(maxWidth: .infinity)
                 }
@@ -177,7 +177,7 @@ struct MonthGrid: View {
                     Group {
                         if column == firstColumn {
                             Text("\(month.month)")
-                                .brandFont(20, .medium)
+                                .brandFont(20, .medium, scaling: .limited)
                                 .foregroundStyle(Palette.primary)
                                 .fixedSize()
                                 .accessibilityLabel(Text(verbatim: month.spokenLabel))
@@ -217,19 +217,19 @@ struct MonthGrid: View {
         } label: {
             VStack(spacing: 3) {
                 Text("\(day.day)")
-                    .brandFont(14, items.isEmpty ? .regular : .semibold)
+                    .brandFont(14, items.isEmpty ? .regular : .semibold, scaling: .limited)
                     .foregroundStyle(selected ? Palette.focus : Palette.primary)
                     .padding(.top, 8)
                 ForEach(preview.shown) { item in
                     Text(item.displayValue)
-                        .brandFont(item.kind == .emoji ? 11 : 9.5)
+                        .brandFont(item.kind == .emoji ? 11 : 9.5, scaling: .limited)
                         .foregroundStyle(Palette.secondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
                 if let overflow = preview.overflow {
                     Text(overflow)
-                        .brandFont(9.5)
+                        .brandFont(9.5, scaling: .limited)
                         .foregroundStyle(Palette.secondary)
                 }
                 Spacer(minLength: 0)
