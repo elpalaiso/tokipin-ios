@@ -21,9 +21,9 @@ private struct UsageSharingInvitation: ViewModifier {
                 if showsReminder {
                     let message = String(localized: "설정에서 ‘앱 사용 통계 공유’를 언제든 켤 수 있어요.")
                     Text(verbatim: message)
-                        .brandFont(14, scaling: .full).foregroundStyle(Palette.primary)
+                        .brandFont(14, scaling: .full).foregroundStyle(Palette.textPrimary)
                         .padding(.horizontal, 16).padding(.vertical, 8)
-                        .glassCard(cornerRadius: 16, fill: Palette.surface)
+                        .glassCard(cornerRadius: 16, fill: Palette.surfaceCard)
                         .padding(.horizontal, 16).padding(.vertical, 4)
                         .allowsHitTesting(false)
                         .task {
@@ -49,7 +49,7 @@ private struct UsageSharingInvitation: ViewModifier {
                 UsageSharingSheet(onSkip: { explicitlySkipped = true }, onJoin: onJoin)
                     .presentationBackgroundInteraction(.enabled)
                     .presentationDragIndicator(.visible)
-                    .presentationBackground(LinearGradient(colors: [Color(hex: 0x343F39), Color(hex: 0x28332E)],
+                    .presentationBackground(LinearGradient(colors: [Palette.surfaceSheet, Palette.surfaceCard],
                                                            startPoint: .top, endPoint: .bottom))
                     .presentationCornerRadius(26)
             }
@@ -70,7 +70,7 @@ private struct UsageSharingSheet: View {
                     .brandFont(23, .medium, relativeTo: .title2, scaling: .full)
                     .accessibilityAddTraits(.isHeader)
                 Text("앱 실행과 저장 횟수 같은 사용 통계를 참고해 불편한 점을 살피고 기능을 개선해요. 작성한 기록 내용과 검색어는 보내지 않아요.")
-                    .brandFont(15, scaling: .full).foregroundStyle(Palette.secondary)
+                    .brandFont(15, scaling: .full).foregroundStyle(Palette.textSecondary)
                 if typeSize.isAccessibilitySize || measuredSize.width < 350 {
                     VStack(spacing: 8) { actions }
                 } else {
@@ -87,7 +87,7 @@ private struct UsageSharingSheet: View {
             .onGeometryChange(for: CGSize.self) { $0.size } action: { measuredSize = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .foregroundStyle(Palette.primary)
+        .foregroundStyle(Palette.textPrimary)
         .presentationDetents([.height(measuredSize.height)])
         .accessibilityAction(.escape) { dismiss() }
     }

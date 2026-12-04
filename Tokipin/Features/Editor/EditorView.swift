@@ -100,7 +100,7 @@ struct EditorView: View {
                 changeDay(to: day)
             })
             .presentationDragIndicator(.visible)
-            .presentationBackground(Color(hex: 0x2E3832))
+            .presentationBackground(Palette.surfaceSheet)
             .presentationCornerRadius(28)
         }
         .sheet(item: Binding(get: { lastMomentCount.map { LastMoment(count: $0) } }, set: { lastMomentCount = $0?.count })) { target in
@@ -150,7 +150,7 @@ struct EditorView: View {
                     .headerRow(.leading)
                 Text("\(selection.count)개 선택")
                     .brandFont(16, .medium, scaling: barScaling)
-                    .foregroundStyle(Palette.primary)
+                    .foregroundStyle(Palette.textPrimary)
                     .lineLimit(1)
                     .accessibilityShowsLargeContentViewer()
                     .headerRow(.centre)
@@ -195,7 +195,7 @@ struct EditorView: View {
                 .headerRow(.trailing)
                 Button(action: openPicker) {
                     EditorDateCapsule(date: DateHeader.editor(model.day))
-                        .foregroundStyle(Palette.primary)
+                        .foregroundStyle(Palette.textPrimary)
                         .contentShape(Capsule())
                         .glassSurface(in: Capsule())
                 }
@@ -253,7 +253,7 @@ struct EditorView: View {
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { rowFrames[item.id] = $0 }
                     .background {
                         if drag?.id == item.id {
-                            RoundedRectangle(cornerRadius: 12).fill(Color(hex: 0x3E4B43)).padding(.horizontal, -14)
+                            RoundedRectangle(cornerRadius: 12).fill(Palette.surfaceSheetRow).padding(.horizontal, -14)
                                 .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
                         }
                     }
@@ -269,7 +269,7 @@ struct EditorView: View {
                             Button(role: .destructive) { delete([item.id]) } label: {
                                 Label("삭제", systemImage: "trash")
                             }
-                            .tint(Palette.danger)
+                            .tint(Palette.dangerFill)
                         }
                     }
                 }
@@ -363,7 +363,7 @@ struct EditorView: View {
             if item.kind == .place || item.kind == .time { KindIcon(kind: item.kind, size: (size * 0.92).rounded()) }
             Text(item.displayValue)
                 .brandFont(size, .regular, relativeTo: .title1, scaling: .full)
-                .foregroundStyle(Palette.primary)
+                .foregroundStyle(Palette.textPrimary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 4)
@@ -377,19 +377,19 @@ struct EditorView: View {
             HStack(spacing: 14) {
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 20))
-                    .foregroundStyle(selected ? Palette.secondary : Palette.secondary.opacity(0.7))
+                    .foregroundStyle(selected ? Palette.textSecondary : Palette.textSecondary.opacity(0.7))
                 // A place keeps its pin and a time its clock while selecting, as in the list.
                 HStack(spacing: 6) {
                     if item.kind == .place || item.kind == .time { KindIcon(kind: item.kind, size: 19) }
                     Text(item.displayValue)
                         .brandFont(item.kind == .emoji ? 24 : 21, scaling: .full)
-                        .foregroundStyle(Palette.primary)
+                        .foregroundStyle(Palette.textPrimary)
                 }
                 Spacer()
             }
             .padding(.horizontal, 14)
             .frame(minHeight: 54)
-            .background(selected ? Color(hex: 0x3E4B43) : .clear, in: RoundedRectangle(cornerRadius: 12))
+            .background(selected ? Palette.surfaceSheetRow : .clear, in: RoundedRectangle(cornerRadius: 12))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -403,7 +403,7 @@ struct EditorView: View {
         if model.kind == .time {
             (model.raw.isEmpty ? Text("시간") : Text(verbatim: TimeRules.display(model.raw)))
                 .brandFont(size, .medium, scaling: .full)
-                .foregroundStyle(model.raw.isEmpty ? Palette.secondary.opacity(0.5) : Palette.primary)
+                .foregroundStyle(model.raw.isEmpty ? Palette.textSecondary.opacity(0.5) : Palette.textPrimary)
                 .padding(.vertical, 4)
                 .accessibilityLabel(model.raw.isEmpty ? Text("시간 입력, 아래 선택기에서 골라요") : Text("시간 \(TimeRules.display(model.raw))"))
         } else {
@@ -441,18 +441,18 @@ struct EditorView: View {
                 HStack {
                     Text("저장하지 못했어요.\n입력은 이 화면에 남아 있어요.\n저장 공간을 확인해 주세요.")
                         .brandFont(13)
-                        .foregroundStyle(Palette.primary)
+                        .foregroundStyle(Palette.textPrimary)
                     Spacer()
                     GlassCapsuleButton(title: "다시 시도", action: finish)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
-                .glassCard(cornerRadius: 16, fill: Color(hex: 0x2F3A33).opacity(0.95))
+                .glassCard(cornerRadius: 16, fill: Palette.surfaceSheet.opacity(0.95))
                 .padding(.horizontal, 16)
             } else if let notice = model.notice {
                 Text(notice)
                     .brandFont(13)
-                    .foregroundStyle(Palette.focus)
+                    .foregroundStyle(Palette.accentFill)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 26)
                     .accessibilityAddTraits(.updatesFrequently)
@@ -484,9 +484,9 @@ struct EditorView: View {
                             Image(kind.iconName).renderingMode(.template).resizable().scaledToFit().frame(width: 22, height: 22)
                         }
                     }
-                    .foregroundStyle(active ? Palette.onFocus : Palette.primary)
+                    .foregroundStyle(active ? Palette.accentOn : Palette.textPrimary)
                     .frame(width: 54, height: 44)
-                    .background(active ? Palette.focus : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .background(active ? Palette.accentFill : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .trialHighlight(tour?.guided == true && trialStep == .tool && kind == .emoji, radius: 12)
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .contentShape(Rectangle())

@@ -180,7 +180,7 @@ struct SampleTourHost: View {
                     .padding(.top, 8)
                     .frame(height: typeSize.isAccessibilitySize ? 420 : 240)
                     .frame(maxWidth: ContentColumn.maxWidth)
-                    .background(Palette.surface, in: UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28))
+                    .background(Palette.surfaceCard, in: UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28))
                     .transition(.move(edge: .bottom))
                 }
             }
@@ -203,8 +203,8 @@ struct SampleTourHost: View {
     }
 }
 
-private let tourPaper = Color(hex: 0xD8E6CD)
-private let tourInk = Color(hex: 0x203127)
+private var tourPaper: Color { Palette.accentFill }
+private var tourInk: Color { Palette.accentOn }
 
 struct TourRail: View {
     let tour: SampleTour
@@ -235,7 +235,7 @@ struct TourRail: View {
 /// 다음 · 시작 · 계속 둘러보기: the shared glass capsule (Figma 07 온보딩).
 private struct TrialAction: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.brandFont(15, .medium).foregroundStyle(Palette.primary)
+        configuration.label.brandFont(15, .medium).foregroundStyle(Palette.textPrimary)
             .padding(.horizontal, 18).padding(.vertical, 6).frame(minHeight: 44)
             .contentShape(Capsule())
             .glassSurface(in: Capsule())
@@ -293,14 +293,14 @@ private struct SampleTourDecision: View {
                 }
             }.padding(.horizontal, 24).padding(.bottom, 20)
         }
-        .foregroundStyle(Palette.primary)
+        .foregroundStyle(Palette.textPrimary)
         .presentationDetents(typeSize.isAccessibilitySize ? [.medium, .large] : [.height(240)])
         .accessibilityAddTraits(.isModal)
         .presentationBackgroundInteraction(.disabled)
         // v0.5 §4: '내 기록 시작' has no handle and stays until 시작.
         .presentationDragIndicator(tour.panelRules.handle ? .visible : .hidden)
         .interactiveDismissDisabled(!tour.panelRules.canDismiss)
-        .presentationBackground(Palette.surface)
+        .presentationBackground(Palette.surfaceCard)
     }
 }
 

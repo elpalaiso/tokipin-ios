@@ -2,27 +2,27 @@ import CryptoKit
 import XCTest
 @testable import Tokipin
 
-/// Runs the shared cases of "Tokipin Native UX v0.9" against the iOS rules: the 109 kept from v0.3,
+/// Runs the shared cases of "Tokipin Native UX v0.10" against the iOS rules: the 109 kept from v0.3,
 /// the chrome cases of v0.5–v0.6 and the 14 journal start cases of v0.7 here, the 85 wide-screen
 /// cases in `AdaptiveSpecTests`, the 71 이야기 cases of v0.8 in `DayStorySpecTests`,
-/// the 28 calendar text cases of v0.9 in `CalendarTextSpecTests`.
+/// the 28 calendar text cases of v0.9 in `CalendarTextSpecTests`, the 53 theme cases of v0.10 in `ThemeSpecTests`.
 ///
-/// The spec has a single copy, shared with Android, at `../tokipin/native-spec/v0.9/`
+/// The spec has a single copy, shared with Android, at `../tokipin/native-spec/v0.10/`
 /// next to this repository (or `TOKIPIN_SPEC_DIR`, e.g. `TEST_RUNNER_TOKIPIN_SPEC_DIR=… xcodebuild test`).
 /// It is pinned by SHA-256 so both apps test the same version.
 @MainActor
 final class NativeUXSpecTests: XCTestCase {
-    static let pinnedSHA256 = "805b47ebfb951bf391192b4e2e58a9a54900e85a8b699777b79d62d0ffcd6f0e"
+    static let pinnedSHA256 = "8028ffae8bd8f3460a210de9541860870791bf4bceabe8c4c5f994f7d18f6476"
 
     static var specURL: URL {
         if let dir = ProcessInfo.processInfo.environment["TOKIPIN_SPEC_DIR"], !dir.isEmpty {
-            return URL(fileURLWithPath: dir).appendingPathComponent("Tokipin-Native-UX-v0.9.json")
+            return URL(fileURLWithPath: dir).appendingPathComponent("Tokipin-Native-UX-v0.10.json")
         }
         return URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()      // TokipinTests
             .deletingLastPathComponent()      // tokipin-ios
             .deletingLastPathComponent()      // parent folder
-            .appendingPathComponent("tokipin/native-spec/v0.9/Tokipin-Native-UX-v0.9.json")
+            .appendingPathComponent("tokipin/native-spec/v0.10/Tokipin-Native-UX-v0.10.json")
     }
 
     private static var cachedCases: [[String: Any]]?
@@ -33,7 +33,7 @@ final class NativeUXSpecTests: XCTestCase {
         "visibleMonthIndex", "monthYearHints", "dateHeaders", "editorHeader", "sheetChrome", "deleteDaySheet",
         "fitRow", "dateHeaderRow", "selectionHeader", "barTextScale",
         "launch", "recordedDaysOrder", "recordedDaysEntry"
-    ]).union(AdaptiveSpecTests.groups).union(DayStorySpecTests.groups).union(CalendarTextSpecTests.groups)
+    ]).union(AdaptiveSpecTests.groups).union(DayStorySpecTests.groups).union(CalendarTextSpecTests.groups).union(ThemeSpecTests.groups)
 
     private func cases(_ group: String) throws -> [[String: Any]] {
         if Self.cachedCases == nil {
@@ -67,11 +67,12 @@ final class NativeUXSpecTests: XCTestCase {
     // MARK: Coverage
 
     /// Every case in the pinned file belongs to a group with a runner (329 cases: 85 of them in
-    /// AdaptiveSpecTests, 71 in DayStorySpecTests, 28 in CalendarTextSpecTests).
+    /// AdaptiveSpecTests, 71 in DayStorySpecTests, 28 in CalendarTextSpecTests, 53 in ThemeSpecTests).
     func testEveryCaseHasARunner() throws {
         _ = try cases("swipe")
         let all = Self.cachedCases!
-        XCTAssertEqual(all.count, 357)
+        XCTAssertEqual(all.count, 410)
+        XCTAssertEqual(all.filter { ThemeSpecTests.groups.contains($0["group"] as? String ?? "") }.count, 53)
         XCTAssertEqual(all.filter { CalendarTextSpecTests.groups.contains($0["group"] as? String ?? "") }.count, 28)
         XCTAssertEqual(all.filter { DayStorySpecTests.groups.contains($0["group"] as? String ?? "") }.count, 71)
         XCTAssertEqual(all.filter { AdaptiveSpecTests.groups.contains($0["group"] as? String ?? "") }.count, 85)

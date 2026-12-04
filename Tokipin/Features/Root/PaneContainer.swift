@@ -116,12 +116,12 @@ struct PaneContainer: View {
                     .accessibilityElement(children: .contain)
                     .offset(x: day.minX, y: day.minY)
                 if case .stacked = layout {
-                    Rectangle().fill(Palette.line)
+                    Rectangle().fill(Palette.lineDivider)
                         .frame(width: day.width, height: 1)
                         .offset(x: day.minX, y: (day.maxY + calendar.minY) / 2)
                         .accessibilityHidden(true)
                 } else {
-                    Rectangle().fill(Palette.line)
+                    Rectangle().fill(Palette.lineDivider)
                         .frame(width: 1, height: window.height)
                         .offset(x: (calendar.maxX + day.minX) / 2)
                         .accessibilityHidden(true)

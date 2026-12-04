@@ -22,7 +22,7 @@ struct HeaderIcon: View {
     var body: some View {
         Image(systemName: systemName)
             .font(.system(size: 19, weight: .regular))
-            .foregroundStyle(Palette.primary)
+            .foregroundStyle(Palette.textPrimary)
             .frame(minWidth: Self.minWidth, idealWidth: 44, maxWidth: 44, minHeight: 44, maxHeight: 44)
             .contentShape(Rectangle())
             .accessibilityShowsLargeContentViewer { Image(systemName: systemName) }
@@ -32,7 +32,7 @@ struct HeaderIcon: View {
 struct KindIcon: View {
     let kind: ItemKind
     var size: CGFloat = 18
-    var color: Color = Palette.secondary
+    var color: Color = Palette.textSecondary
 
     var body: some View {
         Image(kind.iconName)
@@ -55,7 +55,7 @@ struct UndoToast: View {
         HStack(spacing: 12) {
             Text(message)
                 .brandFont(14)
-                .foregroundStyle(Palette.primary)
+                .foregroundStyle(Palette.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             GlassCapsuleButton(title: actionTitle, action: action)
@@ -63,7 +63,7 @@ struct UndoToast: View {
         .padding(.leading, 18)
         .padding(.trailing, 6)
         .padding(.vertical, 6)
-        .background(Color(hex: 0x223029, opacity: 0.94), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(Palette.surfaceSheet.opacity(0.94), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .padding(.horizontal, 16)
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
@@ -109,7 +109,7 @@ struct OutlineCapsuleButton: View {
 }
 
 /// Shared empty state for an empty 일간 day and an empty 기록한 날 month (Figma 211:2990):
-/// a 172×120 group — the peek rabbit (90×90) behind a 172×69 glass card that hides the lower face.
+/// a 172×120 group: the glass rabbit (UX v0.10) behind a 172×69 glass card that hides the lower face.
 /// Width is 44% of the page (max 172), centred, with its centre at 30% of the height between the
 /// date/month rail and the bottom buttons. Decoration only; VoiceOver reads `label` once.
 struct EmptyRecordArt: View {
@@ -140,24 +140,16 @@ struct EmptyRecordArt: View {
         .accessibilityLabel(label)
     }
 
+    /// The glass rabbit (UX v0.10 §4) rising behind a 172×69 glass card that hides its flat
+    /// bottom and lower face; ears, eyes and nose stay above the card.
     private func art(scale s: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
-            // Above the card: ears and eyes only.
-            Image("PeekRabbit")
-                .renderingMode(.template)
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(LinearGradient(colors: [Color(hex: 0xD9E4C8), Palette.rabbit],
-                                                startPoint: .topLeading, endPoint: .bottomTrailing))
-                .frame(width: 90 * s, height: 90 * s)
-                .offset(x: 72 * s, y: -28 * s)
-                .frame(width: 172 * s, height: 52 * s, alignment: .topLeading)
-                .clipped()
+            GlassRabbit()
+                .frame(width: 106 * s, height: 80 * s)
+                .offset(x: 52 * s, y: -24 * s)
             RoundedRectangle(cornerRadius: 14 * s, style: .continuous)
-                .fill(LinearGradient(colors: [Color(hex: 0x5A6B62, opacity: 0.85), Color(hex: 0x2E3934, opacity: 0.9)],
-                                     startPoint: .topLeading, endPoint: .bottomTrailing))
-                .overlay(RoundedRectangle(cornerRadius: 14 * s, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
+                .fill(Palette.surfaceCard.opacity(0.35))
+                .glassSurface(.regular, in: RoundedRectangle(cornerRadius: 14 * s, style: .continuous), interactive: false)
                 .frame(width: 172 * s, height: 69 * s)
                 .offset(y: 51 * s)
         }

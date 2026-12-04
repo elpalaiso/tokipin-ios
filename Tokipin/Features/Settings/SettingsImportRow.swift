@@ -34,7 +34,7 @@ struct SettingsImportRow: View {
                 if loading {
                     ProgressView().accessibilityLabel("기록을 불러오는 중이에요.")
                 } else {
-                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.secondary)
+                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.textSecondary)
                 }
             }
             .padding(.leading, 8).padding(.trailing, 3)
@@ -65,7 +65,7 @@ struct SettingsImportRow: View {
             Text(verbatim: pending.message)
         }
         if let notice {
-            Text(verbatim: notice).brandFont(13, scaling: .full).foregroundStyle(Palette.focus)
+            Text(verbatim: notice).brandFont(13, scaling: .full).foregroundStyle(Palette.accentFill)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 10)
         }
     }

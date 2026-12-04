@@ -3,7 +3,7 @@ import XCTest
 @testable import Tokipin
 
 /// UX v0.9 calendar text groups, against `CalendarText` (the port of
-/// ../tokipin/native-spec/v0.9/calendar-text.cjs). The file is the one `NativeUXSpecTests` pins.
+/// ../tokipin/native-spec/v0.10/calendar-text.cjs (unchanged from v0.9)). The file is the one `NativeUXSpecTests` pins.
 @MainActor
 final class CalendarTextSpecTests: XCTestCase {
     static let groups: Set<String> = ["miniMonthDays", "monthCell", "monthWeekdays", "weekRail", "monthRail"]

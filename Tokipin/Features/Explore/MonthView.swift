@@ -104,7 +104,7 @@ struct MonthView: View {
                         Text(symbol).brandFont(12)
                     }
                 }
-                .foregroundStyle(Palette.secondary)
+                .foregroundStyle(Palette.textSecondary)
                 .frame(maxWidth: .infinity)
             }
         }
@@ -153,15 +153,15 @@ struct FoldRow: View {
             HStack {
                 Text(verbatim: label)
                     .brandFont(14)
-                    .foregroundStyle(Palette.primary)
+                    .foregroundStyle(Palette.textPrimary)
                 Spacer()
                 Image(systemName: expanded ? "chevron.up" : "chevron.down")
                     .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(Palette.secondary)
+                    .foregroundStyle(Palette.textSecondary)
             }
             .padding(.horizontal, 16)
             .frame(minHeight: 44)
-            .glassCard(cornerRadius: 14, fill: Palette.surface.opacity(0.7))
+            .glassCard(cornerRadius: 14, fill: Palette.surfaceCard.opacity(0.7))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -214,7 +214,7 @@ struct MonthGrid: View {
             // than its column moves in so it stays inside the row.
             Text("\(month.month)")
                 .brandFont(20, .medium)
-                .foregroundStyle(Palette.primary)
+                .foregroundStyle(Palette.textPrimary)
                 .fixedSize()
                 .padding(.leading, min(max(0, column * (CGFloat(firstColumn) + 0.5) - titleWidth / 2), max(0, width - titleWidth)))
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -222,7 +222,7 @@ struct MonthGrid: View {
                 .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
                 ForEach(Array(month.weeks().enumerated()), id: \.offset) { index, week in
-                    if index > 0 { Rectangle().fill(Palette.line).frame(height: 1).padding(.horizontal, 8) }
+                    if index > 0 { Rectangle().fill(Palette.lineDivider).frame(height: 1).padding(.horizontal, 8) }
                     HStack(spacing: 0) {
                         ForEach(Array(week.enumerated()), id: \.offset) { _, day in
                             if let day {
@@ -235,7 +235,7 @@ struct MonthGrid: View {
                 }
             }
             .padding(.vertical, 6)
-            .glassCard(cornerRadius: 22, fill: Palette.surface.opacity(0.78))
+            .glassCard(cornerRadius: 22, fill: Palette.surfaceCard.opacity(0.78))
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         }
     }
@@ -261,7 +261,7 @@ struct MonthGrid: View {
                         Text("\(day.day)").brandFont(14, weight)
                     }
                 }
-                .foregroundStyle(selected ? Palette.focus : Palette.primary)
+                .foregroundStyle(selected ? Palette.accentFill : Palette.textPrimary)
                 .padding(.top, 8)
                 switch rule.content {
                 case .none:
@@ -270,14 +270,14 @@ struct MonthGrid: View {
                     ForEach(preview.shown) { item in
                         Text(item.displayValue)
                             .brandFont(item.kind == .emoji ? 11 : 9.5)
-                            .foregroundStyle(Palette.secondary)
+                            .foregroundStyle(Palette.textSecondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                     }
                     if let overflow = preview.overflow {
                         Text(overflow)
                             .brandFont(9.5)
-                            .foregroundStyle(Palette.secondary)
+                            .foregroundStyle(Palette.textSecondary)
                     }
                 case .count:
                     // How many moments, where two characters of a preview no longer fit.
@@ -289,9 +289,9 @@ struct MonthGrid: View {
                             Text(verbatim: count).brandFont(9.5)
                         }
                     }
-                    .foregroundStyle(Color(hex: 0xD5E4F7))
+                    .foregroundStyle(Palette.accentFill)
                     .padding(.horizontal, 0.4 * measure.preview.pointSize * scale)
-                    .background(Palette.focus.opacity(0.14), in: Capsule())
+                    .background(Palette.accentFill.opacity(0.14), in: Capsule())
                 }
                 Spacer(minLength: 0)
             }
@@ -300,8 +300,8 @@ struct MonthGrid: View {
             .background {
                 if selected {
                     RoundedRectangle(cornerRadius: 8)
-                        .fill(Color(hex: 0x4A5A68).opacity(0.85))
-                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.focus.opacity(0.45), lineWidth: 1))
+                        .fill(Palette.accentFill.opacity(0.2))
+                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.accentFill.opacity(0.45), lineWidth: 1))
                         .padding(3)
                 }
             }

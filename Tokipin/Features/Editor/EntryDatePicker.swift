@@ -38,7 +38,7 @@ struct EntryDatePicker: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 18)
-        .foregroundStyle(Palette.primary)
+        .foregroundStyle(Palette.textPrimary)
         // 18 above, room for the home indicator below.
         .presentationDetents([.height(max(460, daysHeight + 18 + 40))])
     }
@@ -92,7 +92,7 @@ struct EntryDatePicker: View {
         VStack(spacing: 8) {
             HStack(spacing: 0) {
                 ForEach(DayKey.orderedWeekdaySymbols(), id: \.self) { symbol in
-                    Text(symbol).brandFont(12, scaling: .limited).foregroundStyle(Palette.secondary).frame(maxWidth: .infinity)
+                    Text(symbol).brandFont(12, scaling: .limited).foregroundStyle(Palette.textSecondary).frame(maxWidth: .infinity)
                 }
             }
             .accessibilityHidden(true)
@@ -121,9 +121,9 @@ struct EntryDatePicker: View {
         return Button { candidate = day } label: {
             Text("\(day.day)")
                 .brandFont(15, chosen ? .semibold : .regular, scaling: .limited)
-                .foregroundStyle(chosen ? Palette.onFocus : Palette.primary)
+                .foregroundStyle(chosen ? Palette.accentOn : Palette.textPrimary)
                 .frame(width: 36, height: 36)
-                .background(chosen ? Palette.focus : .clear, in: Circle())
+                .background(chosen ? Palette.accentFill : .clear, in: Circle())
                 .frame(height: 40)
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
@@ -173,9 +173,9 @@ struct EntryDatePicker: View {
         Button(action: action) {
             Text(verbatim: text)
                 .brandFont(15, selected ? .semibold : .regular, scaling: .limited)
-                .foregroundStyle(selected ? Palette.onFocus : Palette.primary)
+                .foregroundStyle(selected ? Palette.accentOn : Palette.textPrimary)
                 .frame(maxWidth: .infinity, minHeight: 40)
-                .background(selected ? Palette.focus : Color.white.opacity(0.06), in: Capsule())
+                .background(selected ? Palette.accentFill : Palette.textPrimary.opacity(0.06), in: Capsule())
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

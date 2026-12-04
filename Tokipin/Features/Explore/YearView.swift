@@ -99,7 +99,7 @@ struct YearView: View {
             HStack(alignment: .top, spacing: 5) {
                 Text(String(year))
                     .brandFont(30, .medium)
-                    .foregroundStyle(Palette.primary)
+                    .foregroundStyle(Palette.textPrimary)
                 if recordedYears.contains(year) { SummaryDot(size: 6).padding(.top, 8) }
             }
             .accessibilityElement(children: .ignore)
@@ -113,7 +113,7 @@ struct YearView: View {
             }
         }
         .padding(14)
-        .glassCard(cornerRadius: 22, fill: Palette.surface.opacity(0.78))
+        .glassCard(cornerRadius: 22, fill: Palette.surfaceCard.opacity(0.78))
     }
 
     /// Four months a row from a 560pt pane, three below (v0.4 §2), whatever the size class.
@@ -135,7 +135,7 @@ struct YearView: View {
 struct SummaryDot: View {
     var size: CGFloat = 4
     var body: some View {
-        Circle().fill(Palette.focus).frame(width: size, height: size).accessibilityHidden(true)
+        Circle().fill(Palette.accentFill).frame(width: size, height: size).accessibilityHidden(true)
     }
 }
 
@@ -165,7 +165,7 @@ struct MiniMonth: View {
                 HStack(alignment: .top, spacing: 3) {
                     Text("\(month.month)")
                         .brandFont(15, .medium)
-                        .foregroundStyle(Palette.primary)
+                        .foregroundStyle(Palette.textPrimary)
                         // Last resort only: a name wider than its tile at the largest sizes.
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
@@ -180,11 +180,11 @@ struct MiniMonth: View {
                             ForEach(Array(week.enumerated()), id: \.offset) { _, day in
                                 Text(day.map(String.init) ?? "")
                                     .brandFont(Self.daySize, day.map { recorded.contains($0) } == true ? .bold : .regular)
-                                    .foregroundStyle(day.map { recorded.contains($0) } == true ? Palette.primary : Palette.secondary.opacity(0.75))
+                                    .foregroundStyle(day.map { recorded.contains($0) } == true ? Palette.textPrimary : Palette.textSecondary.opacity(0.75))
                                     .frame(maxWidth: .infinity)
                                     .overlay(alignment: .bottom) {
                                         if let day, recorded.contains(day) {
-                                            Circle().fill(Palette.focus).frame(width: 2.5, height: 2.5).offset(y: 2.5)
+                                            Circle().fill(Palette.accentFill).frame(width: 2.5, height: 2.5).offset(y: 2.5)
                                         }
                                     }
                             }
@@ -198,8 +198,8 @@ struct MiniMonth: View {
             .background {
                 if isFocused {
                     RoundedRectangle(cornerRadius: 10)
-                        .fill(Color(hex: 0x4A5A68).opacity(0.8))
-                        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Palette.focus.opacity(0.4), lineWidth: 1))
+                        .fill(Palette.accentFill.opacity(0.2))
+                        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Palette.accentFill.opacity(0.4), lineWidth: 1))
                 }
             }
             .contentShape(Rectangle())
@@ -225,10 +225,10 @@ extension MiniMonth {
                         Group {
                             if let day {
                                 if recorded.contains(day) {
-                                    Circle().fill(Palette.focus)
+                                    Circle().fill(Palette.accentFill)
                                         .frame(width: CalendarText.recordedDot, height: CalendarText.recordedDot)
                                 } else {
-                                    Circle().fill(Palette.secondary.opacity(CalendarText.otherDotOpacity))
+                                    Circle().fill(Palette.textSecondary.opacity(CalendarText.otherDotOpacity))
                                         .frame(width: CalendarText.otherDot, height: CalendarText.otherDot)
                                 }
                             } else {
