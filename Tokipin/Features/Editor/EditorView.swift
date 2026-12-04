@@ -5,8 +5,13 @@ struct EditorView: View {
     @Environment(\.drawsOwnBackground) private var drawsOwnBackground
     @Environment(SampleTour.self) private var tour: SampleTour?
     @State private var choseTool = false
-    /// The date capsule's width (v0.5 §2: 150); wider with larger text, as far as the header has room.
-    @ScaledMetric(relativeTo: .body) private var dateCapsuleWidth = ScreenChrome.dateCapsuleWidth
+    /// The width the date capsule wants (v0.6 §3: 150); wider with larger text.
+    /// The date capsule's narrowest: its date at the bar's fixed text size plus 8 on each side
+    /// (UX v0.6 §3).
+    @Environment(\.barTextScaling) private var barScaling
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var dateCapsuleMinWidth: CGFloat { EditorDateCapsule.minWidth(for: DateHeader.editor(model.day), scaling: barScaling) }
+    private var dateCapsuleIdealWidth: CGFloat { BrandFont.barValue(ScreenChrome.dateCapsuleWidth, scaling: barScaling, for: typeSize) }
     @State private var committedTrialItem = false
     @State private var hasSoftwareKeyboard = false
     @State private var trialField: ComposerField.InputField?
@@ -124,79 +129,72 @@ struct EditorView: View {
     @ViewBuilder
     private var header: some View {
         if let selection = model.selection {
-            HStack {
-                GlassCapsuleButton(title: "취소") { model.selection = nil }
-                Spacer()
+            // v0.6 §5: 취소 and 삭제 against the edges, the count between them; the count moves to
+            // a second row when a longer language or larger text leaves it no room.
+            HeaderRow {
+                GlassCapsuleButton(title: "취소", bar: true) { model.selection = nil }
+                    .fixedSize()
+                    .headerRow(.leading)
                 Text("\(selection.count)개 선택")
-                    .font(.brand(16, .medium))
+                    .brandFont(16, .medium, scaling: barScaling)
                     .foregroundStyle(Palette.primary)
-                Spacer()
+                    .lineLimit(1)
+                    .accessibilityShowsLargeContentViewer()
+                    .headerRow(.centre)
                 // Figma 537:3207: 삭제 is a capsule, dimmed until something is chosen.
-                GlassCapsuleButton(title: "삭제", tone: .destructive, action: deleteSelected)
+                GlassCapsuleButton(title: "삭제", tone: .destructive, bar: true, action: deleteSelected)
+                    .fixedSize()
                     .accessibilityLabel("선택한 항목 삭제")
                     .disabled(selection.isEmpty)
                     .opacity(selection.isEmpty ? 0.45 : 1)
+                    .headerRow(.trailing)
             }
-            .padding(.horizontal, 16)
-            .frame(height: 62)
+            .padding(.vertical, 9)
+            .frame(minHeight: 62)
         } else {
-            // v0.5 §2 (Figma 540:4665): round back (48), the date capsule (150×48) centred on the
-            // pane unless it would meet ⋯ / ✓, then ⋯ and ✓ (48 each) 8 apart. In a pane under 334
-            // wide the capsule is narrower, so it never runs under ⋯.
-            // The pane's width is read in place, so the first frame is already laid out for it.
-            GeometryReader { proxy in
-            let layout = ScreenChrome.editorHeader(width: proxy.size.width, hasSelectableItems: !model.items.isEmpty,
-                                                   capsuleWidth: max(ScreenChrome.dateCapsuleWidth, dateCapsuleWidth))
+            // v0.6 §3 (Figma 540:4665): round back (48), the date capsule, then ⋯ and ✓ (48 each)
+            // 8 apart. The capsule is centred on the pane, moves aside to stay 8 clear of its
+            // neighbours, narrows down to its date (giving up its padding, then the ⌄), and sits
+            // under the buttons only when even that does not fit (narrower than a 300 wide pane).
             // Read in place order: back, date, ⋯, ✓.
-            ZStack(alignment: .leading) {
+            HeaderRow(gap: ScreenChrome.editorActionGap, centreIdeal: dateCapsuleIdealWidth, centreMin: dateCapsuleMinWidth) {
                 CircleIconButton(accessibilityLabel: "홈으로, 초안 보관", size: ScreenChrome.buttonSize, action: close) {
                     Image("IconBack").renderingMode(.template).resizable().scaledToFit()
                 }
                 // Esc closes the editor and keeps the draft (UX v0.4 §6.3).
                 .keyboardShortcut(.escape, modifiers: [])
-                .padding(.leading, ScreenChrome.edgeInset)
                 .accessibilitySortPriority(3)
-                HStack(spacing: 0) {
-                    Spacer(minLength: 0)
-                    HStack(spacing: ScreenChrome.editorActionGap) {
-                        if !model.items.isEmpty {
-                            CircleIconButton(accessibilityLabel: "항목 선택", size: ScreenChrome.buttonSize, action: { model.beginSelection(); keyboardWanted = false }) {
-                                Image(systemName: "ellipsis").resizable().scaledToFit().padding(.horizontal, 1)
-                            }
+                .headerRow(.leading)
+                HStack(spacing: ScreenChrome.editorActionGap) {
+                    if !model.items.isEmpty {
+                        CircleIconButton(accessibilityLabel: "항목 선택", size: ScreenChrome.buttonSize, action: { model.beginSelection(); keyboardWanted = false }) {
+                            Image(systemName: "ellipsis").resizable().scaledToFit().padding(.horizontal, 1)
                         }
-                        CircleIconButton(accessibilityLabel: "기록 저장", size: ScreenChrome.buttonSize, action: finish) {
-                            Image("IconCheck").renderingMode(.template).resizable().scaledToFit()
-                        }
-                        // ⌘Return saves, like ✓ (UX v0.4 §6.3).
-                        .keyboardShortcut(.return, modifiers: .command)
-                        .trialHighlight(tour?.guided == true && trialStep == .save, radius: 24)
                     }
+                    CircleIconButton(accessibilityLabel: "기록 저장", size: ScreenChrome.buttonSize, action: finish) {
+                        Image("IconCheck").renderingMode(.template).resizable().scaledToFit()
+                    }
+                    // ⌘Return saves, like ✓ (UX v0.4 §6.3).
+                    .keyboardShortcut(.return, modifiers: .command)
+                    .trialHighlight(tour?.guided == true && trialStep == .save, radius: 24)
                 }
-                .padding(.trailing, ScreenChrome.edgeInset)
                 .accessibilitySortPriority(1)
+                .headerRow(.trailing)
                 Button(action: openPicker) {
-                    HStack(spacing: 4) {
-                        Text(verbatim: DateHeader.editor(model.day))
-                            .font(.brand(15))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                        Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold))
-                    }
-                    .foregroundStyle(Palette.primary)
-                    .padding(.horizontal, 12)
-                    .frame(width: layout.dateCapsuleWidth, height: ScreenChrome.dateCapsuleHeight)
-                    .contentShape(Capsule())
-                    .glassSurface(in: Capsule())
+                    EditorDateCapsule(date: DateHeader.editor(model.day))
+                        .foregroundStyle(Palette.primary)
+                        .contentShape(Capsule())
+                        .glassSurface(in: Capsule())
                 }
                 .buttonStyle(.plain)
+                .accessibilityShowsLargeContentViewer { Text(verbatim: DateHeader.editor(model.day)) }
                 .accessibilityLabel(Text(verbatim: model.day.spokenLabel))
                 .accessibilityHint(Text("두 번 탭해 날짜를 바꿔요."))
-                .offset(x: layout.dateCapsuleX)
                 .accessibilitySortPriority(2)
+                .headerRow(.centre)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            }
-            .frame(height: 62)
+            .padding(.vertical, 7)
+            .frame(minHeight: 62)
         }
     }
 
@@ -225,7 +223,7 @@ struct EditorView: View {
                                         delete([item.id])
                                     } label: {
                                         Label("삭제", systemImage: "trash")
-                                            .font(.brand(17))
+                                            .brandFont(17)
                                             .frame(minWidth: 160, alignment: .leading)
                                             .padding(.horizontal, 20)
                                             .padding(.vertical, 14)
@@ -350,7 +348,7 @@ struct EditorView: View {
         return HStack(spacing: 6) {
             if item.kind == .place || item.kind == .time { KindIcon(kind: item.kind, size: (size * 0.92).rounded()) }
             Text(item.displayValue)
-                .font(.brand(size, .regular, relativeTo: .title1))
+                .brandFont(size, .regular, relativeTo: .title1, scaling: .full)
                 .foregroundStyle(Palette.primary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -370,7 +368,7 @@ struct EditorView: View {
                 HStack(spacing: 6) {
                     if item.kind == .place || item.kind == .time { KindIcon(kind: item.kind, size: 19) }
                     Text(item.displayValue)
-                        .font(.brand(item.kind == .emoji ? 24 : 21))
+                        .brandFont(item.kind == .emoji ? 24 : 21, scaling: .full)
                         .foregroundStyle(Palette.primary)
                 }
                 Spacer()
@@ -390,7 +388,7 @@ struct EditorView: View {
         let size = fontSize(for: model.kind, position: position)
         if model.kind == .time {
             (model.raw.isEmpty ? Text("시간") : Text(verbatim: TimeRules.display(model.raw)))
-                .font(.brand(size, .medium))
+                .brandFont(size, .medium, scaling: .full)
                 .foregroundStyle(model.raw.isEmpty ? Palette.secondary.opacity(0.5) : Palette.primary)
                 .padding(.vertical, 4)
                 .accessibilityLabel(model.raw.isEmpty ? Text("시간 입력, 아래 선택기에서 골라요") : Text("시간 \(TimeRules.display(model.raw))"))
@@ -398,7 +396,7 @@ struct EditorView: View {
             ComposerField(
                 text: $model.raw,
                 placeholder: model.kind.label,
-                font: BrandFont.uiFont(size, isFirstEntry(position) ? .medium : .regular, relativeTo: .title1),
+                font: BrandFont.uiFont(size, isFirstEntry(position) ? .medium : .regular, relativeTo: .title1, scaling: .full),
                 preferEmoji: model.kind == .emoji,
                 // The tour's last question covers the editor; the field must not take the keyboard back.
                 isFocused: keyboardWanted && allowsKeyboard && model.selection == nil && tour?.panel == nil,
@@ -425,7 +423,7 @@ struct EditorView: View {
             if model.saveFailed {
                 HStack {
                     Text("저장하지 못했어요.\n입력은 이 화면에 남아 있어요.\n저장 공간을 확인해 주세요.")
-                        .font(.brand(13))
+                        .brandFont(13)
                         .foregroundStyle(Palette.primary)
                     Spacer()
                     GlassCapsuleButton(title: "다시 시도", action: finish)
@@ -436,7 +434,7 @@ struct EditorView: View {
                 .padding(.horizontal, 16)
             } else if let notice = model.notice {
                 Text(notice)
-                    .font(.brand(13))
+                    .brandFont(13)
                     .foregroundStyle(Palette.focus)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 26)
@@ -464,7 +462,7 @@ struct EditorView: View {
                 Button { switchKind(kind) } label: {
                     Group {
                         if kind == .word {
-                            Text("Aa").font(.brand(17, .medium))
+                            Text("Aa").brandFont(17, .medium, scaling: barScaling)
                         } else {
                             Image(kind.iconName).renderingMode(.template).resizable().scaledToFit().frame(width: 22, height: 22)
                         }
@@ -479,6 +477,10 @@ struct EditorView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(kind.label)
                 .accessibilityAddTraits(active ? .isSelected : [])
+                .accessibilityShowsLargeContentViewer {
+                    if kind == .word { Text("Aa") } else { Image(kind.iconName).renderingMode(.template) }
+                    Text(kind.label)
+                }
             }
         }
         .padding(.horizontal, 6)
@@ -496,7 +498,7 @@ struct EditorView: View {
     private var timePanel: some View {
         VStack(spacing: 4) {
             HStack {
-                GlassCapsuleButton(title: "취소") {
+                GlassCapsuleButton(title: "취소", bar: true) {
                     model.cancelPending()
                     syncTimePicker()
                 }
@@ -515,6 +517,7 @@ struct EditorView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(model.editingID == nil ? Text("시간 추가") : Text("시간 수정"))
+                .accessibilityShowsLargeContentViewer { Image(systemName: "plus") }
             }
             .padding(.horizontal, 20)
             DatePicker("시간", selection: $time, displayedComponents: .hourAndMinute)
@@ -731,5 +734,39 @@ struct LiftGesture: UIGestureRecognizerRepresentable {
         default:
             break
         }
+    }
+}
+
+/// The editor's date capsule ("2026.11.25 ⌄", UX v0.6 §3). It takes the width its row gives it:
+/// short of room it gives up its side padding (18 → 8) and then the ⌄. Its text is a bar's, so it
+/// keeps the design size at every system text size.
+struct EditorDateCapsule: View {
+    static let tightPadding: CGFloat = 8
+    private static let chevronGap: CGFloat = 6
+    private static let chevronWidth: CGFloat = 12
+
+    /// The date alone with the tight padding: the narrowest the capsule gets on the buttons' row.
+    static func minWidth(for date: String, scaling: BrandFont.Scaling = .fixed) -> CGFloat {
+        ceil((date as NSString).size(withAttributes: [.font: BrandFont.uiFont(15, scaling: scaling)]).width) + 2 * tightPadding
+    }
+
+    let date: String
+    @Environment(\.barTextScaling) private var barScaling
+
+    private var label: some View {
+        Text(verbatim: date).brandFont(15, scaling: barScaling).lineLimit(1).fixedSize()
+    }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Self.chevronGap) {
+                label
+                Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold)).frame(width: Self.chevronWidth)
+            }
+            .padding(.horizontal, Self.tightPadding)
+            label.padding(.horizontal, Self.tightPadding)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: ScreenChrome.dateCapsuleHeight)
     }
 }

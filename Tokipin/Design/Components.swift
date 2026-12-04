@@ -13,15 +13,19 @@ struct CircleIconButton<Label: View>: View {
     }
 }
 
-/// Plain 44pt icon used in the explore header (search, view menu).
+/// Plain 44pt icon used in the explore header (search, view menu). In a row short of room the
+/// slot gets narrower, down to 36, before the tools take a second row (UX v0.6 §4); the height and
+/// the icon stay.
 struct HeaderIcon: View {
+    static let minWidth: CGFloat = 36
     let systemName: String
     var body: some View {
         Image(systemName: systemName)
             .font(.system(size: 19, weight: .regular))
             .foregroundStyle(Palette.primary)
-            .frame(width: 44, height: 44)
+            .frame(minWidth: Self.minWidth, idealWidth: 44, maxWidth: 44, minHeight: 44, maxHeight: 44)
             .contentShape(Rectangle())
+            .accessibilityShowsLargeContentViewer { Image(systemName: systemName) }
     }
 }
 
@@ -50,7 +54,7 @@ struct UndoToast: View {
     var body: some View {
         HStack(spacing: 12) {
             Text(message)
-                .font(.brand(14))
+                .brandFont(14)
                 .foregroundStyle(Palette.primary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -71,7 +75,7 @@ struct FloatingCapsuleButton: View {
     let action: () -> Void
 
     var body: some View {
-        GlassCapsuleButton(title: title, action: action)
+        GlassCapsuleButton(title: title, bar: true, action: action)
     }
 }
 

@@ -179,9 +179,9 @@ struct RecoveryView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("기록을 불러오지 못했어요")
-                .font(.brand(22, .semibold))
+                .brandFont(22, .semibold, scaling: .full)
             Text("기기에 저장된 기록을 읽을 수 없어요.\n잠시 후 다시 시도해 주세요.")
-                .font(.brand(15))
+                .brandFont(15, scaling: .full)
                 .foregroundStyle(Palette.secondary)
             OutlineCapsuleButton(title: "다시 시도", action: retry)
                 .padding(.top, 8)

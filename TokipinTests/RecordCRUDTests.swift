@@ -239,25 +239,47 @@ final class RecordCRUDTests: XCTestCase {
 
     // MARK: Editor header in a narrow pane
 
-    /// Review of PR 11: under 334 wide the 150 capsule ran under ⋯ (the day pane of a 600–667
-    /// wide window, a 320 wide screen). The shared cases start at 360 and are unchanged.
+    /// v0.6: on the first row the capsule keeps 8 from back and from ⋯ / ✓ and is never narrower
+    /// than its measured content; when that cannot be, it sits centred on a second row (the day
+    /// pane of a 600–667 wide window, a 320 wide screen).
     func testEditorHeaderNeverOverlapsItsButtons() {
-        let back = ScreenChrome.edgeInset + ScreenChrome.buttonSize
+        let gap = ScreenChrome.editorActionGap
+        let back = ScreenChrome.edgeInset + ScreenChrome.buttonSize + gap
         for width in stride(from: CGFloat(280), through: 700, by: 0.5) {
             for selectable in [true, false] {
-                let layout = ScreenChrome.editorHeader(width: width, hasSelectableItems: selectable)
-                let limit = layout.more ?? layout.check
-                XCTAssertGreaterThanOrEqual(layout.dateCapsuleX, back, "\(width)")
-                XCTAssertLessThanOrEqual(layout.dateCapsuleX + layout.dateCapsuleWidth, limit, "\(width) \(selectable)")
-                if width >= 334 { XCTAssertEqual(layout.dateCapsuleWidth, ScreenChrome.dateCapsuleWidth, "\(width)") }
+                for (ideal, least) in [(CGFloat(150), CGFloat(150)), (150, 126), (195, 164), (240, 210)] {
+                    let layout = ScreenChrome.editorHeader(width: width, hasSelectableItems: selectable,
+                                                           capsuleWidth: ideal, capsuleMinWidth: least)
+                    let limit = (layout.more ?? layout.check) - gap
+                    let at = "\(width) \(selectable) \(ideal)/\(least)"
+                    XCTAssertLessThanOrEqual(layout.dateCapsuleWidth, ideal, at)
+                    if layout.dateCapsuleRow == 1 {
+                        XCTAssertGreaterThanOrEqual(layout.dateCapsuleX, back, at)
+                        XCTAssertLessThanOrEqual(layout.dateCapsuleX + layout.dateCapsuleWidth, limit, at)
+                        XCTAssertGreaterThanOrEqual(layout.dateCapsuleWidth, least, at)
+                    } else {
+                        XCTAssertEqual(layout.dateCapsuleRow, 2, at)
+                        XCTAssertEqual(layout.dateCapsuleCenterX, width / 2, accuracy: 0.001, at)
+                        XCTAssertLessThan(limit - back, least, "\(at) left the first row with room to spare")
+                        XCTAssertGreaterThanOrEqual(layout.dateCapsuleX, ScreenChrome.edgeInset, at)
+                    }
+                }
             }
         }
-        let narrow = ScreenChrome.editorHeader(width: 300, hasSelectableItems: true)
-        XCTAssertEqual(narrow.dateCapsuleX, 64)
-        XCTAssertEqual(narrow.dateCapsuleWidth, 116)
-        // The shared 360 and 390 cases.
-        XCTAssertEqual(ScreenChrome.editorHeader(width: 360, hasSelectableItems: true).dateCapsuleX, 90)
-        XCTAssertEqual(ScreenChrome.editorHeader(width: 390, hasSelectableItems: true).dateCapsuleX, 120)
+        // A 300 wide pane with ⋯: nothing fits between back and ⋯, so the capsule goes below.
+        let narrow = ScreenChrome.editorHeader(width: 300, hasSelectableItems: true, capsuleMinWidth: 126)
+        XCTAssertEqual(narrow.dateCapsuleRow, 2)
+        XCTAssertEqual(narrow.dateCapsuleX, 75)
+        XCTAssertEqual(narrow.dateCapsuleWidth, 150)
+        // Narrowed to its measured content before it leaves the row.
+        let narrowed = ScreenChrome.editorHeader(width: 334, hasSelectableItems: true, capsuleMinWidth: 126)
+        XCTAssertEqual(narrowed.dateCapsuleRow, 1)
+        XCTAssertEqual(narrowed.dateCapsuleX, 72)
+        XCTAssertEqual(narrowed.dateCapsuleWidth, 134)
+        XCTAssertTrue(narrowed.narrowed)
+        // The shared 360 and 390 cases: 8 clear of ⋯.
+        XCTAssertEqual(ScreenChrome.editorHeader(width: 360, hasSelectableItems: true).dateCapsuleX, 82)
+        XCTAssertEqual(ScreenChrome.editorHeader(width: 390, hasSelectableItems: true).dateCapsuleX, 112)
     }
 
     // MARK: Editor deletes
@@ -357,9 +379,15 @@ final class RecordCRUDTests: XCTestCase {
         let wide = ScreenChrome.editorHeader(width: 475.5, hasSelectableItems: true, capsuleWidth: 210)
         XCTAssertEqual(wide.dateCapsuleWidth, 210)
         XCTAssertEqual(wide.dateCapsuleCenterX, 237.75, accuracy: 0.001)
-        let phone = ScreenChrome.editorHeader(width: 390, hasSelectableItems: true, capsuleWidth: 260)
-        // Grown, it keeps 8 from back and from ⋯.
+        let phone = ScreenChrome.editorHeader(width: 390, hasSelectableItems: true, capsuleWidth: 260, capsuleMinWidth: 180)
+        // Grown, it keeps 8 from back and from ⋯, and takes only the room there is.
+        XCTAssertEqual(phone.dateCapsuleRow, 1)
         XCTAssertEqual(phone.dateCapsuleX, 72)
         XCTAssertEqual(phone.dateCapsuleX + phone.dateCapsuleWidth, try XCTUnwrap(phone.more) - 8)
+        // When its text needs more than that room, it goes under the buttons at the width it asked for.
+        let tight = ScreenChrome.editorHeader(width: 390, hasSelectableItems: true, capsuleWidth: 260, capsuleMinWidth: 230)
+        XCTAssertEqual(tight.dateCapsuleRow, 2)
+        XCTAssertEqual(tight.dateCapsuleWidth, 260)
+        XCTAssertEqual(tight.dateCapsuleCenterX, 195, accuracy: 0.001)
     }
 }

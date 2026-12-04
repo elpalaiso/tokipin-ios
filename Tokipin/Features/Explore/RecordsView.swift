@@ -127,7 +127,7 @@ struct RecordCard: View {
         let items = store.items(on: day)
         VStack(alignment: .leading, spacing: 4) {
             Text(verbatim: String(localized: "\(day.day) / \(day.weekdaySymbol)"))
-                .font(.brand(12))
+                .brandFont(12)
                 .foregroundStyle(Palette.secondary)
                 .frame(height: 17, alignment: .leading)
             ItemFlow {
@@ -173,13 +173,13 @@ private struct ItemChunk: View {
                     .padding(.trailing, 2)
             }
             Text(verbatim: item.displayValue)
-                .font(.brand(15))
+                .brandFont(15, scaling: .full)
                 .foregroundStyle(Palette.primary)
                 .lineLimit(nil)
             if !last {
                 // Separator box: 9 wide, 4 on each side of the dot.
                 Text(verbatim: "·")
-                    .font(.brand(15))
+                    .brandFont(15, scaling: .full)
                     .foregroundStyle(Palette.secondary)
                     .frame(width: 9)
             }
@@ -313,7 +313,8 @@ struct MonthRail: View {
     let onSelect: (MonthKey) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .body) private var slot: CGFloat = 60
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var slot: CGFloat { BrandFont.limitedValue(60, for: typeSize) }
     @State private var position = ScrollPosition(idType: MonthKey.self)
     @State private var centerOffset: CGFloat = 0
     @State private var userScrolling = false
@@ -396,14 +397,14 @@ struct MonthRail: View {
             VStack(spacing: 0) {
                 // Reserved line: the hint never moves the number's baseline or the capsule.
                 Text(verbatim: hint ?? " ")
-                    .font(.brand(10))
+                    .brandFont(10)
                     .foregroundStyle(Palette.secondary)
                     .opacity(hint == nil ? 0 : 1)
                     .animation(reduceMotion ? nil : .easeOut(duration: InteractionRules.commitDuration), value: hint)
                     .frame(height: 14)
                 // Figma 202:2305 "선택된 월 / 유리 캡슐": the centred month in a focus-tinted capsule.
                 Text("\(month.month)")
-                    .font(.brand(isCentre ? 21 : 18, isCentre ? .bold : .medium))
+                    .brandFont(isCentre ? 21 : 18, isCentre ? .bold : .medium)
                     .foregroundStyle(isCentre ? Color(hex: 0xD5E4F7) : Palette.secondary)
                     .frame(width: 48, height: 34)
                     .background {

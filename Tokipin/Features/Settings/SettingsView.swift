@@ -17,13 +17,13 @@ struct SettingsView: View {
                 // (사용 환경 · 기록 · 도움말 및 정보). No × (design review 2026-12-03):
                 // the sheet closes by its handle, a scrim tap or a swipe down.
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("설정").font(.brand(24, .semibold)).accessibilityAddTraits(.isHeader)
+                    Text("설정").brandFont(24, .semibold, scaling: .full).accessibilityAddTraits(.isHeader)
                         .frame(minHeight: 44, alignment: .leading)
                         .padding(.top, 24)
                         .padding(.bottom, 10)
 
                     section("사용 환경") {
-                        Toggle(isOn: $hapticsEnabled) { Text("진동").font(.brand(16)) }
+                        Toggle(isOn: $hapticsEnabled) { Text("진동").brandFont(16, scaling: .full) }
                             .tint(Palette.focus)
                             .padding(.leading, 8).padding(.trailing, 2)
                             .padding(.vertical, 8)
@@ -31,7 +31,7 @@ struct SettingsView: View {
                             .accessibilityHint(Text("날짜를 넘기거나 보기를 바꿀 때 가볍게 진동해요."))
                         divider
                         Toggle(isOn: Binding(get: { usage.isEnabled }, set: { usage.setEnabled($0) })) {
-                            Text("앱 사용 통계 공유").font(.brand(16))
+                            Text("앱 사용 통계 공유").brandFont(16, scaling: .full)
                         }
                         .tint(Palette.focus)
                         .padding(.leading, 8).padding(.trailing, 2)
@@ -48,7 +48,7 @@ struct SettingsView: View {
                             .accessibilityHint(Text("저장한 기록을 JSON 파일로 내려받아요."))
                         if let exportMessage {
                             Text(exportMessage)
-                                .font(.brand(13))
+                                .brandFont(13, scaling: .full)
                                 .foregroundStyle(Palette.focus)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.leading, 8)
@@ -90,7 +90,7 @@ struct SettingsView: View {
 
     private func linkRow(_ title: LocalizedStringKey) -> some View {
         HStack {
-            Text(title).font(.brand(16))
+            Text(title).brandFont(16, scaling: .full)
             Spacer()
             Image(systemName: "chevron.right").font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.secondary)
         }
@@ -107,7 +107,7 @@ struct SettingsView: View {
     private func section<Rows: View>(_ title: LocalizedStringKey, @ViewBuilder rows: () -> Rows) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(title)
-                .font(.brand(13, .medium))
+                .brandFont(13, .medium, scaling: .full)
                 .foregroundStyle(Palette.secondary)
                 .padding(.top, 15)
                 .padding(.bottom, 6)
@@ -155,11 +155,11 @@ struct DebugSampleSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(verbatim: "개발용 테스트 데이터")
-                .font(.brand(15, .medium))
+                .brandFont(15, .medium, scaling: .full)
                 .padding(.top, 8)
             VStack(spacing: 0) {
                 Button { replay = SampleTour() } label: {
-                    Text("온보딩 다시 체험").font(.brand(16, .medium))
+                    Text("온보딩 다시 체험").brandFont(16, .medium, scaling: .full)
                         .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
                         .contentShape(Rectangle())
                 }
@@ -180,7 +180,7 @@ struct DebugSampleSection: View {
             .padding(.horizontal, 18)
             .glassCard(cornerRadius: 18, fill: Color.white.opacity(0.05))
             if let message {
-                Text(verbatim: message).font(.brand(13)).foregroundStyle(Palette.focus)
+                Text(verbatim: message).brandFont(13, scaling: .full).foregroundStyle(Palette.focus)
             }
         }
         .fullScreenCover(item: $replay) { tour in
@@ -196,8 +196,8 @@ struct DebugSampleSection: View {
 
     private func row(_ title: String, detail: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: title).font(.brand(16, .medium))
-            Text(verbatim: detail).font(.brand(13)).foregroundStyle(Palette.secondary)
+            Text(verbatim: title).brandFont(16, .medium, scaling: .full)
+            Text(verbatim: detail).brandFont(13, scaling: .full).foregroundStyle(Palette.secondary)
         }
         .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
         .contentShape(Rectangle())

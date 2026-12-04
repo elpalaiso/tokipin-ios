@@ -171,10 +171,10 @@ struct WeekRail: View {
                 Button { app.selectInDay(day, listedMonths: RecordedMonths.visible(recordedMonths: store.recordedMonths, today: app.today), dayHasRecords: !store.items(on: day).isEmpty) } label: {
                     VStack(spacing: 8) {
                         Text(symbols[offset])
-                            .font(.brand(12))
+                            .brandFont(12)
                             .foregroundStyle(Palette.secondary)
                         Text("\(day.day)")
-                            .font(.brand(17, selected ? .semibold : .regular))
+                            .brandFont(17, selected ? .semibold : .regular)
                             .foregroundStyle(selected ? Palette.onFocus : Palette.primary)
                             .frame(width: 34, height: 34)
                             .background(selected ? Palette.focus : .clear, in: Circle())
@@ -268,7 +268,7 @@ struct DayBody: View {
             HStack(spacing: 12) {
                 if item.kind == .place || item.kind == .time { KindIcon(kind: item.kind, size: 17) }
                 Text(item.displayValue)
-                    .font(.brand(item.kind == .emoji ? 26 : 21))
+                    .brandFont(item.kind == .emoji ? 26 : 21, scaling: .full)
                     .foregroundStyle(Palette.primary)
                 Spacer()
             }
