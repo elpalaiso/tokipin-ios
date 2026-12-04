@@ -42,12 +42,12 @@ final class SampleTour: Identifiable {
     var notice: String?
 
     init(today: DayKey = .today) {
-        let words = SampleGenerator.localizedWords
-        store = RecordStore(sample: SampleGenerator.archive(today: today, vocabulary: words))
+        let pack = SampleGenerator.localized
+        store = RecordStore(sample: SampleGenerator.archive(today: today, pack: pack))
         app.today = today
         app.navigate(to: today, level: .day, haptic: false)
         if store.items(on: today).isEmpty {
-            let starter = SampleGenerator.items(for: today, vocabulary: words, starter: true)
+            let starter = SampleGenerator.items(for: today, pack: pack, starter: true)
             store.updateDraft(Draft(day: today, items: starter, kind: .word, raw: "", changed: false), for: today)
         }
         app.openEditor(for: today, keyboard: false)

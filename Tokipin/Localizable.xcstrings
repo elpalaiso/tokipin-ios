@@ -4031,7 +4031,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ช่วงเวลาที่นำเข้า: %lld"
+            "value" : "โมเมนต์ที่นำเข้า: %lld"
           }
         },
         "tr" : {
@@ -6363,7 +6363,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "บันทึกเดิมยังอยู่ เพิ่มเฉพาะช่วงเวลาใหม่"
+            "value" : "บันทึกเดิมยังอยู่ เพิ่มเฉพาะโมเมนต์ใหม่"
           }
         },
         "tr" : {
@@ -8036,7 +8036,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一緒にトキピンをもっと使いやすくしませんか？"
+            "value" : "一緒にTokipinをもっと使いやすくしませんか？"
           }
         },
         "ko" : {
@@ -9863,7 +9863,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ไม่มีช่วงเวลาใหม่ให้นำเข้า"
+            "value" : "ไม่มีโมเมนต์ใหม่ให้นำเข้า"
           }
         },
         "tr" : {
@@ -10076,7 +10076,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ลบช่วงเวลาที่เลือก"
+            "value" : "ลบโมเมนต์ที่เลือก"
           }
         },
         "tr" : {
@@ -13801,7 +13801,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ลบ %lld ช่วงเวลาของวันนี้"
+            "value" : "ลบ %lld โมเมนต์ของวันที่เลือก"
           }
         },
         "tr" : {
@@ -14027,7 +14027,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ลบ %lld ช่วงเวลาของวันนี้แล้ว"
+            "value" : "ลบ %lld โมเมนต์ของวันที่เลือกแล้ว"
           }
         },
         "tr" : {
@@ -15651,7 +15651,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ช่วงเวลาที่บันทึกไว้แล้ว: %lld"
+            "value" : "โมเมนต์ที่บันทึกไว้แล้ว: %lld"
           }
         },
         "tr" : {
@@ -18547,7 +18547,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เลือกช่วงเวลา"
+            "value" : "เลือกโมเมนต์"
           }
         },
         "tr" : {
@@ -18759,7 +18759,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แก้ไขช่วงเวลาแล้ว"
+            "value" : "แก้ไขโมเมนต์แล้ว"
           }
         },
         "tr" : {
@@ -18865,7 +18865,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ลบช่วงเวลาแล้ว"
+            "value" : "ลบโมเมนต์แล้ว"
           }
         },
         "tr" : {
@@ -18971,7 +18971,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เพิ่มช่วงเวลาแล้ว"
+            "value" : "เพิ่มโมเมนต์แล้ว"
           }
         },
         "tr" : {
@@ -19825,7 +19825,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ช่วงเวลาที่ข้ามเพราะมีฉบับร่าง: %lld"
+            "value" : "โมเมนต์ที่ข้ามเพราะมีฉบับร่าง: %lld"
           }
         },
         "tr" : {
@@ -19937,7 +19937,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ช่วงเวลาที่จะเพิ่ม: %lld"
+            "value" : "โมเมนต์ที่จะเพิ่ม: %lld"
           }
         },
         "tr" : {
@@ -21123,19 +21123,19 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我願意"
+            "value" : "同意分享"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我愿意"
+            "value" : "同意分享"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我願意"
+            "value" : "同意分享"
           }
         }
       }
