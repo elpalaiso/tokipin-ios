@@ -1,7 +1,8 @@
 import CoreGraphics
 
-/// Port of native-spec/v0.10/theme.cjs (`themePick`, `themePicker`; `themeStored` is
-/// `ThemeKey.stored`, `rabbitStyle` is `RabbitStyle`). Pinned by `ThemeSpecTests`.
+/// Port of native-spec/v0.11/theme.cjs (`themePick`, `themePicker`, `startThemeDots`,
+/// `startThemePick`, `startThemeStart`; `themeStored` is `ThemeKey.stored`, `rabbitStyle` is
+/// `RabbitStyle`). Pinned by `ThemeSpecTests`.
 enum ThemeRules {
     /// Colours cross-fade for this long when the theme changes; at once with Reduce Motion.
     static let crossfadeMs = 200
@@ -53,4 +54,45 @@ enum ThemeRules {
     }
 
     private static func round3(_ value: CGFloat) -> CGFloat { (value * 1000).rounded() / 1000 }
+
+    /// The theme dots in the '내 기록 시작' sheet (UX v0.11 `theme.startSheet`, Figma 740:685).
+    /// Sizes do not follow the text size; only the text around them grows.
+    enum StartSheet {
+        static let dotSize: CGFloat = 48
+        static let dotGap: CGFloat = 16
+        static let accentDot: CGFloat = 16
+        static let dotBorder: CGFloat = 1
+        static let ringSize: CGFloat = 58
+        static let ringWidth: CGFloat = 2
+        static let titleToDots: CGFloat = 31
+        static let dotsToHint: CGFloat = 20
+        static let hintToStart: CGFloat = 24
+    }
+
+    struct StartDots: Equatable {
+        let dots: [ThemeKey]
+        let ringed: ThemeKey
+    }
+
+    /// `startThemeDots`: the four themes in order, the ring on the theme in use.
+    static func startDots(stored: Any?) -> StartDots {
+        StartDots(dots: ThemeKey.allCases, ringed: ThemeKey.stored(stored))
+    }
+
+    struct StartPick: Equatable {
+        let pick: Pick
+        /// The key written to the theme setting, or nil when nothing changed.
+        let saved: ThemeKey?
+        /// Only 시작 closes the sheet.
+        let sheetOpen: Bool
+    }
+
+    /// `startThemePick`: a dot tap is a settings picker tap that saves at once and keeps the sheet.
+    static func startPick(current: ThemeKey, tapped: ThemeKey, haptics: Bool, reduceMotion: Bool) -> StartPick {
+        let pick = pick(current: current, tapped: tapped, haptics: haptics, reduceMotion: reduceMotion)
+        return StartPick(pick: pick, saved: pick.changed ? pick.theme : nil, sheetOpen: true)
+    }
+
+    /// `startThemeStart`: 시작 keeps the theme in use and closes the sheet.
+    static func start(current: ThemeKey) -> (theme: ThemeKey, sheetOpen: Bool) { (current, false) }
 }

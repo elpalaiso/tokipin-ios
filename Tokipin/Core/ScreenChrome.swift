@@ -230,22 +230,25 @@ enum ScreenChrome {
 
     enum Sheet { case settings, tourGuideClose, startOwnRecords }
     enum Dismiss: String { case handle, scrimTap, swipeDown, systemBack }
+    enum Action: String { case themeDots, start }
 
     struct SheetRules: Equatable {
         var closeButton: Bool
         var handle: Bool
         var dismiss: [Dismiss]
+        var actions: [Action] = []
         var canDismiss: Bool { !dismiss.isEmpty }
     }
 
     /// No sheet has a × any more. Settings and the tour's guide sheet close by the handle, the scrim,
-    /// a swipe or system back; '내 기록 시작' has only 시작 and cannot be dismissed.
+    /// a swipe or system back; '내 기록 시작' holds the theme dots and 시작 (UX v0.11) and cannot be
+    /// dismissed.
     static func sheet(_ sheet: Sheet) -> SheetRules {
         switch sheet {
         case .settings, .tourGuideClose:
             SheetRules(closeButton: false, handle: true, dismiss: [.handle, .scrimTap, .swipeDown, .systemBack])
         case .startOwnRecords:
-            SheetRules(closeButton: false, handle: false, dismiss: [])
+            SheetRules(closeButton: false, handle: false, dismiss: [], actions: [.themeDots, .start])
         }
     }
 }
