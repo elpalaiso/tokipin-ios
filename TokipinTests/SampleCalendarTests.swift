@@ -99,21 +99,15 @@ final class SampleCalendarTests: XCTestCase {
         return nil
     }
 
-    func testNativeGeneratorUsesWebVocabularyForAllLanguages() throws {
-        let url = try XCTUnwrap(Bundle.main.url(forResource: "SampleVocabulary", withExtension: "json"))
-        let packs = try JSONDecoder().decode([String: [String: String]].self, from: Data(contentsOf: url))
-        XCTAssertEqual(Set(packs.keys), Set(LocalizationTests.languages))
-        let tokens = Set(try XCTUnwrap(packs["ko"]).keys)
-        XCTAssertEqual(tokens.count, 111)
-        XCTAssertTrue(Set(SampleGenerator.words.keys).isSubset(of: tokens))
-        for pack in packs.values { XCTAssertEqual(Set(pack.keys), tokens) }
+    func testNativeGeneratorUsesEachLanguagesSceneSet() throws {
+        XCTAssertEqual(Set(SampleGenerator.packs.keys), Set(LocalizationTests.languages))
         let day = try XCTUnwrap(DayKey(string: "2026-11-27"))
-        let ko = SampleGenerator.items(for: day, vocabulary: try XCTUnwrap(packs["ko"]), starter: true)
-        let en = SampleGenerator.items(for: day, vocabulary: try XCTUnwrap(packs["en"]), starter: true)
+        let ko = SampleGenerator.items(for: day, pack: SampleGenerator.pack(for: "ko"), starter: true)
+        let en = SampleGenerator.items(for: day, pack: SampleGenerator.pack(for: "en"), starter: true)
         XCTAssertEqual(ko.map(\.kind), [.word, .emoji, .place, .time])
         XCTAssertEqual(ko.map(\.id), en.map(\.id))
         XCTAssertNotEqual(ko.first?.value, en.first?.value)
-        XCTAssertEqual(ko.last?.value, en.last?.value)
+        XCTAssertEqual(SampleGenerator.pack(for: "xx").firstWord, SampleGenerator.pack(for: "en").firstWord)
     }
 
     func testRealNavigationAdvancesTheGuideWithoutSkippingSteps() {

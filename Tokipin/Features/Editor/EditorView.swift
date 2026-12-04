@@ -592,8 +592,8 @@ struct EditorView: View {
             if model.raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 switch model.kind {
                 case .emoji: model.raw = "🌱"
-                case .word: model.raw = SampleGenerator.localizedWords["walk"] ?? "산책"
-                case .place: model.raw = SampleGenerator.localizedWords["park"] ?? "공원"
+                case .word: model.raw = SampleGenerator.localized.firstWord
+                case .place: model.raw = SampleGenerator.localized.searchPlace
                 case .time: model.raw = TimeRules.canonical(from: time)
                 }
             }

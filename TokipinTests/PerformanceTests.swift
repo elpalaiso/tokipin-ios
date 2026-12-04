@@ -41,6 +41,10 @@ final class PerformanceTests: XCTestCase {
         Self.report("PERF seed: \(archive.days.count) days, \(items) items, first \(archive.days.first!.date.string)")
         XCTAssertEqual(archive.days.first?.date.string, "2016-11-27")
         XCTAssertGreaterThan(archive.days.count, 3000)
+        // Same counts as the Android port of the scene sets (tokipin-android PR 25).
+        let korean = SampleGenerator.archive(today: Self.today, years: 10, pack: SampleGenerator.pack(for: "ko"))
+        XCTAssertEqual(korean.days.reduce(0) { $0 + $1.items.count }, 9989)
+        XCTAssertEqual(korean.days.filter { $0.story != nil }.count, 612)
     }
 
     func testTimings() async throws {
