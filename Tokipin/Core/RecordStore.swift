@@ -283,7 +283,7 @@ final class RecordStore {
     private func reindex() {
         var index: [MonthKey: [DayKey]] = [:]
         for day in records.keys { index[day.monthKey, default: []].append(day) }
-        for key in index.keys { index[key]!.sort(by: >) }
+        for key in index.keys { index[key]!.sort() }
         monthIndex = index
         recordedMonths = Set(index.keys)
         recordedYears = Set(index.keys.map(\.year))
@@ -293,11 +293,11 @@ final class RecordStore {
 
     /// One month changed (a day saved or removed).
     private func reindex(month: MonthKey) {
-        let days = records.keys.filter { $0.monthKey == month }.sorted(by: >)
+        let days = records.keys.filter { $0.monthKey == month }.sorted()
         monthIndex[month] = days.isEmpty ? nil : days
         if days.isEmpty { recordedMonths.remove(month) } else { recordedMonths.insert(month) }
         recordedYears = Set(recordedMonths.map(\.year))
-        earliestDay = monthIndex[recordedMonths.min() ?? month]?.last
+        earliestDay = monthIndex[recordedMonths.min() ?? month]?.first
         searchIndex = nil
     }
 
@@ -391,13 +391,17 @@ final class RecordStore {
 
     var isEmpty: Bool { records.isEmpty }
 
-    /// Newest first.
-    var sortedDays: [DayKey] { monthIndex.keys.sorted(by: >).flatMap { monthIndex[$0]! } }
+    /// Newest first (search results keep this order).
+    var sortedDays: [DayKey] { monthIndex.keys.sorted(by: >).flatMap { monthIndex[$0]!.reversed() } }
 
     func items(on day: DayKey) -> [RecordItem] { records[day] ?? [] }
 
-    /// Newest first, from the month index.
+    /// Oldest first, from the month index: 기록한 날 reads a month from the 1st down (UX v0.7 §2).
     func days(in month: MonthKey) -> [DayKey] { monthIndex[month] ?? [] }
+
+    /// The month's most recent recorded day: the day a month stands for when the selection is
+    /// elsewhere (pinch, wheel, year view, tour). Unchanged by the card order.
+    func latestDay(in month: MonthKey) -> DayKey? { monthIndex[month]?.last }
 
     /// Matches item text, a kind name ("장소"), or a date ("11.25", "2026.11").
     func search(_ query: String, locale: Locale = TimeRules.displayLocale,

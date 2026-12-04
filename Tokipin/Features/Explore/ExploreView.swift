@@ -478,7 +478,7 @@ struct ExploreView: View {
             day = anchored
         case .month(let month):
             day = month == app.selectedDay.monthKey ? app.selectedDay
-                : store.days(in: month).first ?? (month == DayKey.today.monthKey ? .today : month.firstDay)
+                : store.latestDay(in: month) ?? (month == DayKey.today.monthKey ? .today : month.firstDay)
         case nil:
             break
         }
@@ -544,7 +544,7 @@ struct ExploreView: View {
         switch app.pinchTarget(at: point, in: shown, visibleIn: contentFrame)?.target {
         case .day(let anchored): day = anchored
         case .month(let month):
-            day = month == app.selectedDay.monthKey ? app.selectedDay : store.days(in: month).first ?? month.firstDay
+            day = month == app.selectedDay.monthKey ? app.selectedDay : store.latestDay(in: month) ?? month.firstDay
         case nil: break
         }
         app.searchHighlight = nil
@@ -581,7 +581,7 @@ struct ExploreView: View {
             }
         case .month(let month):
             Button(month.dotted) {
-                let day = month == app.selectedDay.monthKey ? app.selectedDay : store.days(in: month).first ?? month.firstDay
+                let day = month == app.selectedDay.monthKey ? app.selectedDay : store.latestDay(in: month) ?? month.firstDay
                 app.navigate(to: day, level: .month)
                 app.requestReveal(day)
             }

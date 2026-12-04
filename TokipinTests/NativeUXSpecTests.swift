@@ -2,25 +2,26 @@ import CryptoKit
 import XCTest
 @testable import Tokipin
 
-/// Runs the shared cases of "Tokipin Native UX v0.6" against the iOS rules: the 109 kept from v0.3
-/// and the 11 chrome cases of v0.6 here, the 85 wide-screen cases in `AdaptiveSpecTests`.
+/// Runs the shared cases of "Tokipin Native UX v0.7" against the iOS rules: the 109 kept from v0.3,
+/// the chrome cases of v0.5–v0.6 and the 14 journal start cases of v0.7 here, the 85 wide-screen
+/// cases in `AdaptiveSpecTests`.
 ///
-/// The spec has a single copy, shared with Android, at `../tokipin/native-spec/v0.6/`
+/// The spec has a single copy, shared with Android, at `../tokipin/native-spec/v0.7/`
 /// next to this repository (or `TOKIPIN_SPEC_DIR`, e.g. `TEST_RUNNER_TOKIPIN_SPEC_DIR=… xcodebuild test`).
 /// It is pinned by SHA-256 so both apps test the same version.
 @MainActor
 final class NativeUXSpecTests: XCTestCase {
-    static let pinnedSHA256 = "6021e6b2fe44b663c745cdfa66ab855e34c2f91ad7d84932dce3843fac754fc8"
+    static let pinnedSHA256 = "9342da324282afb77141801c9205ccb6d23bd38c610ef3598642c3752823d5d3"
 
     static var specURL: URL {
         if let dir = ProcessInfo.processInfo.environment["TOKIPIN_SPEC_DIR"], !dir.isEmpty {
-            return URL(fileURLWithPath: dir).appendingPathComponent("Tokipin-Native-UX-v0.6.json")
+            return URL(fileURLWithPath: dir).appendingPathComponent("Tokipin-Native-UX-v0.7.json")
         }
         return URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()      // TokipinTests
             .deletingLastPathComponent()      // tokipin-ios
             .deletingLastPathComponent()      // parent folder
-            .appendingPathComponent("tokipin/native-spec/v0.6/Tokipin-Native-UX-v0.6.json")
+            .appendingPathComponent("tokipin/native-spec/v0.7/Tokipin-Native-UX-v0.7.json")
     }
 
     private static var cachedCases: [[String: Any]]?
@@ -29,7 +30,8 @@ final class NativeUXSpecTests: XCTestCase {
         "swipe", "pinch", "pinchAnchor", "calendar", "emojiCommit", "emojiComposition", "emojiSelection",
         "emojiEdit", "migration", "capability", "timeDisplay", "timeEdit", "haptic", "recordedMonths",
         "visibleMonthIndex", "monthYearHints", "dateHeaders", "editorHeader", "sheetChrome", "deleteDaySheet",
-        "fitRow", "dateHeaderRow", "selectionHeader", "barTextScale"
+        "fitRow", "dateHeaderRow", "selectionHeader", "barTextScale",
+        "launch", "recordedDaysOrder", "recordedDaysEntry"
     ]).union(AdaptiveSpecTests.groups)
 
     private func cases(_ group: String) throws -> [[String: Any]] {
@@ -63,12 +65,12 @@ final class NativeUXSpecTests: XCTestCase {
 
     // MARK: Coverage
 
-    /// Every case in the pinned file belongs to a group with a runner (244 cases: 159 here, 147 on
-    /// iOS, and 85 in AdaptiveSpecTests).
+    /// Every case in the pinned file belongs to a group with a runner (258 cases: 85 of them in
+    /// AdaptiveSpecTests).
     func testEveryCaseHasARunner() throws {
         _ = try cases("swipe")
         let all = Self.cachedCases!
-        XCTAssertEqual(all.count, 244)
+        XCTAssertEqual(all.count, 258)
         XCTAssertEqual(all.filter { AdaptiveSpecTests.groups.contains($0["group"] as? String ?? "") }.count, 85)
         let groups = Set(all.compactMap { $0["group"] as? String })
         XCTAssertEqual(groups.subtracting(Self.handledGroups), [], "Unhandled groups")
@@ -85,6 +87,53 @@ final class NativeUXSpecTests: XCTestCase {
         XCTAssertEqual(all.filter { $0["group"] as? String == "barTextScale" }.count, 7)
         XCTAssertEqual(all.filter { $0["group"] as? String == "sheetChrome" }.count, 3)
         XCTAssertEqual(all.filter { $0["group"] as? String == "deleteDaySheet" }.count, 2)
+        XCTAssertEqual(all.filter { $0["group"] as? String == "launch" }.count, 4)
+        XCTAssertEqual(all.filter { $0["group"] as? String == "recordedDaysOrder" }.count, 2)
+        XCTAssertEqual(all.filter { $0["group"] as? String == "recordedDaysEntry" }.count, 8)
+    }
+
+    // MARK: Journal start (v0.7)
+
+    /// `launch`: the rule, then the same start applied to a real AppModel the way RootView does.
+    func testLaunchCases() throws {
+        for test in try cases("launch") {
+            let g = given(test), e = expected(test), name = id(test)
+            let start = JournalStart.launch(today: day(g["today"]), draftDay: g["draftDay"].map(day),
+                                            firstLaunchEmpty: g["firstLaunchEmpty"] as? Bool ?? false)
+            XCTAssertEqual(start.level, level(e["level"] as? String), name)
+            XCTAssertEqual(start.selectedDay, day(e["selectedDay"]), name)
+            XCTAssertEqual(start.focusedMonth.id, e["focusedMonth"] as? String, name)
+            XCTAssertEqual(start.revealDay, day(e["revealDay"]), name)
+            XCTAssertEqual(start.editorDay?.string, e["editorDay"] as? String, name)
+
+            // After the sample tour the app may stand anywhere; a fresh model starts on 월간 too.
+            let app = g["after"] as? String == "sampleTourStart" ? AppModel.forTesting(level: .day, day: .today) : AppModel()
+            app.hapticSink = { XCTFail("\(name): no tick on launch") }
+            app.navigate(to: start.selectedDay, level: start.level, haptic: false)
+            XCTAssertEqual(app.level, .month, name)
+            XCTAssertEqual(app.selectedDay, start.selectedDay, name)
+        }
+    }
+
+    func testRecordedDaysOrderCases() async throws {
+        for test in try cases("recordedDaysOrder") {
+            let g = given(test), e = expected(test), name = id(test)
+            let dates = g["days"] as? [String] ?? []
+            let data = try await store(with: dates)
+            let month = day(dates.first).monthKey
+            XCTAssertEqual(data.days(in: month).map(\.string), e["cards"] as? [String], name)
+            XCTAssertEqual(data.latestDay(in: month)?.string, (e["cards"] as? [String])?.last, "\(name): latest day unchanged")
+        }
+    }
+
+    func testRecordedDaysEntryCases() throws {
+        for test in try cases("recordedDaysEntry") {
+            let g = given(test), e = expected(test), name = id(test)
+            let card = JournalStart.entryCard(month: month(g["month"]), today: day(g["today"]),
+                                              selectedDay: day(g["selectedDay"]),
+                                              days: (g["days"] as? [String] ?? []).map(day))
+            XCTAssertEqual(card?.string, e["scrollTo"] as? String, name)
+        }
     }
 
     // MARK: Constants

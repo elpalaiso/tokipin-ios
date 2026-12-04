@@ -129,18 +129,21 @@ struct RootView: View {
         routeToJournal()
     }
 
+    /// The journal opens on 월간 달력 with today selected (UX v0.7 §1, `JournalStart.launch`). An
+    /// interrupted entry comes back in the editor on top; the very first launch opens today's editor.
     private func routeToJournal() {
         let offer = usage.claimInvitation()
-        if let draft = store.latestDraft {
-            // The app was interrupted mid-entry: bring the draft back.
+        let today = DayKey.today
+        app.today = today
+        let start = JournalStart.launch(today: today, draftDay: store.latestDraft?.day,
+                                        firstLaunchEmpty: store.isFirstLaunch && store.isEmpty)
+        app.navigate(to: start.selectedDay, level: start.level, haptic: false)
+        app.focusedMonth = start.focusedMonth
+        app.requestReveal(start.revealDay)
+        if let editorDay = start.editorDay {
             inviteFromEditor = offer
             delayEditorKeyboard = offer
-            app.select(draft.day, haptic: false)
-            app.openEditor(for: draft.day)
-        } else if store.isFirstLaunch && store.isEmpty {
-            inviteFromEditor = offer
-            delayEditorKeyboard = offer
-            app.openEditor(for: .today)
+            app.openEditor(for: editorDay)
         } else {
             inviteFromExplore = offer
         }
