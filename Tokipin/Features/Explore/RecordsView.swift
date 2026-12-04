@@ -130,7 +130,7 @@ struct RecordCard: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(verbatim: String(localized: "\(day.day) / \(day.weekdaySymbol)"))
                 .brandFont(12)
-                .foregroundStyle(Palette.secondary)
+                .foregroundStyle(Palette.textSecondary)
                 .frame(minHeight: 17, alignment: .leading)
             ItemFlow {
                 ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
@@ -145,7 +145,7 @@ struct RecordCard: View {
         .padding(.top, 10)
         .padding(.bottom, 11)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .glassCard(cornerRadius: 14, fill: Palette.surface.opacity(0.88))
+        .glassCard(cornerRadius: 14, fill: Palette.surfaceCard.opacity(0.88))
         .contentShape(RoundedRectangle(cornerRadius: 14))
         .pinchTarget(.day(day), in: .records)
         .id(day)
@@ -174,18 +174,18 @@ private struct ItemChunk: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: 13 * scale, height: 13 * scale)
-                    .foregroundStyle(Palette.secondary)
+                    .foregroundStyle(Palette.textSecondary)
                     .padding(.trailing, 2)
             }
             Text(verbatim: item.displayValue)
                 .brandFont(15, scaling: .full)
-                .foregroundStyle(Palette.primary)
+                .foregroundStyle(Palette.textPrimary)
                 .lineLimit(nil)
             if !last {
                 // Separator box: 9 wide, 4 on each side of the dot.
                 Text(verbatim: "·")
                     .brandFont(15, scaling: .full)
-                    .foregroundStyle(Palette.secondary)
+                    .foregroundStyle(Palette.textSecondary)
                     .frame(width: 9 * scale)
             }
         }
@@ -235,7 +235,7 @@ private struct ItemFlow: Layout {
 private struct EmptyBento: View {
     var body: some View {
         RoundedRectangle(cornerRadius: 14)
-            .fill(Color.white.opacity(0.10))
+            .fill(Palette.surfaceEmpty)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
@@ -407,19 +407,19 @@ struct MonthRail: View {
                 // Reserved line: the hint never moves the number's baseline or the capsule.
                 Text(verbatim: hint ?? " ")
                     .brandFont(10)
-                    .foregroundStyle(Palette.secondary)
+                    .foregroundStyle(Palette.textSecondary)
                     .opacity(hint == nil ? 0 : 1)
                     .animation(reduceMotion ? nil : .easeOut(duration: InteractionRules.commitDuration), value: hint)
                     .frame(height: metrics.band)
                 // Figma 202:2305 "선택된 월 / 유리 캡슐": the centred month in a focus-tinted capsule.
                 Text("\(month.month)")
                     .brandFont(isCentre ? 21 : 18, isCentre ? .bold : .medium)
-                    .foregroundStyle(isCentre ? Color(hex: 0xD5E4F7) : Palette.secondary)
+                    .foregroundStyle(isCentre ? Palette.accentFill : Palette.textSecondary)
                     .frame(width: metrics.capsule.width, height: metrics.capsule.height)
                     .background {
                         if isCentre {
-                            RoundedRectangle(cornerRadius: 18).fill(Palette.focus.opacity(0.14))
-                            RoundedRectangle(cornerRadius: 18).strokeBorder(Palette.focus.opacity(0.42), lineWidth: 1)
+                            RoundedRectangle(cornerRadius: 18).fill(Palette.accentFill.opacity(0.14))
+                            RoundedRectangle(cornerRadius: 18).strokeBorder(Palette.accentFill.opacity(0.42), lineWidth: 1)
                         }
                     }
                     .frame(height: metrics.capsule.height + 6)

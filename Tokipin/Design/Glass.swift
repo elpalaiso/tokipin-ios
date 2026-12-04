@@ -7,32 +7,25 @@ import SwiftUI
 enum GlassTone {
     /// Dark glass with light text: header tools, 오늘, +, sheets' buttons.
     case regular
-    /// Sage fill with dark text: the one confirming action of a screen (첫 기록 남기기, 메일로 보내기).
+    /// Accent fill with dark text: the one confirming action of a screen (첫 기록 남기기, 메일로 보내기).
     case accent
     /// Dark glass with warning-coloured text: 삭제.
     case destructive
 
     var foreground: Color {
         switch self {
-        case .regular: Palette.primary
-        case .accent: Color(hex: 0x24382F)
+        case .regular: Palette.textPrimary
+        case .accent: Palette.accentOn
         case .destructive: Palette.dangerText
         }
     }
 
     fileprivate var tint: Color {
         switch self {
-        case .regular, .destructive: Color(hex: 0x3B4542, opacity: 0.45)
-        case .accent: Color(hex: 0xC1DDC3)
+        case .regular, .destructive: Palette.glassFill
+        case .accent: Palette.accentFill
         }
     }
-}
-
-extension Palette {
-    /// Warning text on dark glass (삭제, Figma 570:7605); 4.5:1 or more on the glass.
-    static let dangerText = Color(hex: ScreenChrome.destructiveTone)
-    /// The quiet answer beside a warning (취소 in the delete sheet, Figma 570:7605).
-    static let quietText = Color(hex: ScreenChrome.cancelTone)
 }
 
 private struct GlassSurface<S: InsettableShape>: ViewModifier {
@@ -48,34 +41,35 @@ private struct GlassSurface<S: InsettableShape>: ViewModifier {
             content
                 .background(fallbackFill, in: shape)
                 .overlay(shape.strokeBorder(edge, lineWidth: 1))
-                .shadow(color: Color(hex: 0x0F1A14, opacity: 0.12), radius: 5, y: 2)
+                .shadow(color: .black.opacity(0.12), radius: 5, y: 2)
         }
     }
 
-    /// Figma `dark` / `accent` / `opaque` materials.
+    /// Figma `dark` / `accent` / `opaque` materials in the theme's roles (UX v0.10 §1): the
+    /// sheet surface under `glass.fill`, lighter at the top left like the system glass.
     private var fallbackFill: AnyShapeStyle {
         if reduceTransparency {
-            return AnyShapeStyle(tone == .accent ? Color(hex: 0xC1DDC3) : Color(hex: 0x46514B))
+            return AnyShapeStyle(tone == .accent ? Palette.accentFill : Palette.surfaceSheetRow)
         }
         switch tone {
         case .accent:
-            return AnyShapeStyle(Color(hex: 0xC1DDC3))
+            return AnyShapeStyle(Palette.accentFill)
         case .regular, .destructive:
             return AnyShapeStyle(LinearGradient(stops: [
-                .init(color: Color(hex: 0x919D98, opacity: 0.56), location: 0),
-                .init(color: Color(hex: 0x687570, opacity: 0.64), location: 0.24),
-                .init(color: Color(hex: 0x3B4542, opacity: 0.65), location: 0.78),
-                .init(color: Color(hex: 0x727B77, opacity: 0.53), location: 1)
+                .init(color: Palette.surfaceSheetRow.opacity(0.85), location: 0),
+                .init(color: Palette.surfaceSheet.opacity(0.75), location: 0.6),
+                .init(color: Palette.surfaceSheetRow.opacity(0.7), location: 1)
             ], startPoint: .topLeading, endPoint: .bottomTrailing))
         }
     }
 
+    /// `glass.border` at the light corners, fading in between.
     private var edge: LinearGradient {
         LinearGradient(stops: [
-            .init(color: Color(hex: 0xD2DAD1, opacity: 0.63), location: 0),
-            .init(color: Color(hex: 0x839187, opacity: 0.58), location: 0.38),
-            .init(color: Color(hex: 0x6B776E, opacity: 0.53), location: 0.75),
-            .init(color: Color(hex: 0xB6C1B8, opacity: 0.63), location: 1)
+            .init(color: Palette.glassBorder, location: 0),
+            .init(color: Palette.glassBorder.opacity(0.45), location: 0.38),
+            .init(color: Palette.glassBorder.opacity(0.3), location: 0.75),
+            .init(color: Palette.glassBorder.opacity(0.85), location: 1)
         ], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 }
@@ -158,9 +152,9 @@ struct GlassCircleButton<Label: View>: View {
         Button(action: action) {
             label()
                 .frame(width: size * 0.45, height: size * 0.45)
-                .foregroundStyle(highlighted ? Palette.onFocus : tone.foreground)
+                .foregroundStyle(highlighted ? Palette.accentOn : tone.foreground)
                 .frame(width: size, height: size)
-                .background { if highlighted { Circle().fill(Palette.focus) } }
+                .background { if highlighted { Circle().fill(Palette.accentFill) } }
                 .contentShape(Circle())
                 .glassSurface(tone, in: Circle())
         }

@@ -21,7 +21,7 @@ struct SearchView: View {
                     HStack(spacing: 8) {
                         Image(systemName: "magnifyingglass")
                             .font(.system(size: 15))
-                            .foregroundStyle(Palette.secondary)
+                            .foregroundStyle(Palette.textSecondary)
                         // Vertical so a larger text size wraps the prompt and the query instead of
                         // cutting them off (UX v0.6 stage 2); Return still only ends typing.
                         TextField("", text: Binding(get: { app.searchQuery }, set: { value in
@@ -31,18 +31,18 @@ struct SearchView: View {
                             } else {
                                 app.searchQuery = value
                             }
-                        }), prompt: Text("단어, 장소, 날짜 검색").foregroundStyle(Palette.secondary.opacity(0.7)), axis: .vertical)
+                        }), prompt: Text("단어, 장소, 날짜 검색").foregroundStyle(Palette.textSecondary.opacity(0.7)), axis: .vertical)
                             .lineLimit(1...4)
                             .padding(.vertical, 8)
                             .brandFont(16)
-                            .foregroundStyle(Palette.primary)
+                            .foregroundStyle(Palette.textPrimary)
                             .focused($focused)
                             .submitLabel(.search)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
                         if !app.searchQuery.isEmpty {
                             Button { app.searchQuery = "" } label: {
-                                Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.secondary)
+                                Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.textSecondary)
                                     .frame(width: 32, height: 44)
                             }
                             .accessibilityLabel("검색어 지우기")
@@ -73,7 +73,7 @@ struct SearchView: View {
         } else if found.isEmpty {
             Text("검색 결과가 없어요.")
                 .brandFont(15)
-                .foregroundStyle(Palette.secondary)
+                .foregroundStyle(Palette.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 24)
                 .padding(.top, 24)
@@ -97,27 +97,27 @@ struct SearchView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(result.day.label)
                 .brandFont(13, scaling: .full)
-                .foregroundStyle(Palette.secondary)
+                .foregroundStyle(Palette.textSecondary)
             HStack(spacing: 10) {
                 if let item = result.item {
                     KindIcon(kind: item.kind, size: 16)
                     Text(item.displayValue)
                         .brandFont(18, scaling: .full)
-                        .foregroundStyle(Palette.primary)
+                        .foregroundStyle(Palette.textPrimary)
                 } else {
                     // A story: no kind icon, one line around the match (UX v0.8 §6).
                     Text(verbatim: result.story ?? "")
                         .brandFont(16, scaling: .full)
-                        .foregroundStyle(Palette.primary.opacity(DayStory.storyOpacity))
+                        .foregroundStyle(Palette.textPrimary.opacity(DayStory.storyOpacity))
                         .lineLimit(1)
                         .truncationMode(.tail)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13))
-                    .foregroundStyle(Palette.secondary)
+                    .foregroundStyle(Palette.textSecondary)
             }
-            Rectangle().fill(Palette.line).frame(height: 1)
+            Rectangle().fill(Palette.lineDivider).frame(height: 1)
         }
         .padding(.top, 18)
         .contentShape(Rectangle())

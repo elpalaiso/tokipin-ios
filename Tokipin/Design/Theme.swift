@@ -2,24 +2,60 @@ import SwiftUI
 import UIKit
 import CoreText
 
-/// 세이지 차콜 palette from the Figma "Tone & manner" page.
-enum Palette {
-    static let canvas = Color(hex: 0x39453D)
-    static let surface = Color(hex: 0x252C29)
-    static let primary = Color(hex: 0xF3F3EC)
-    static let secondary = Color(hex: 0xC3CDC5)
-    static let focus = Color(hex: 0xBBD2F2)
-    static let onFocus = Color(hex: 0x263746)
-    static let muted = Color(hex: 0xC3CDC5).opacity(0.62)
-    static let line = Color.white.opacity(0.09)
-    static let danger = Color(hex: 0x8A4B45)
-    /// Mascot green used for the peek rabbit on the empty home.
-    static let rabbit = Color(hex: 0x9DB18F)
+/// The applied colour theme (UX v0.10). Saved on the device under `storageKey`, like the
+/// haptics setting; never in the records export. `Palette` reads it, so a view that uses a
+/// `Palette` colour in its body is redrawn when the theme changes.
+@Observable
+final class ThemeState {
+    static let storageKey = "theme"
+    static let shared = ThemeState()
 
-    // Background gradient: slate at the top, warm charcoal at the bottom. (Sampled from Figma screens.)
-    static let backgroundTop = Color(hex: 0x3D4A50)
-    static let backgroundMid = Color(hex: 0x333D37)
-    static let backgroundBottom = Color(hex: 0x473F3B)
+    private(set) var key: ThemeKey
+    @ObservationIgnored private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        key = ThemeKey.stored(defaults.object(forKey: Self.storageKey))
+    }
+
+    var colors: ThemeColors { key.colors }
+
+    /// UX v0.10 `themePick`: applies `theme` at once. Returns false (and does nothing) when it is
+    /// already applied. The caller animates the change (`ThemePick.crossfade`) and plays the haptic.
+    @discardableResult
+    func apply(_ theme: ThemeKey) -> Bool {
+        guard theme != key else { return false }
+        key = theme
+        defaults.set(theme.rawValue, forKey: Self.storageKey)
+        return true
+    }
+}
+
+/// The colour roles of UX v0.10 §1, in the applied theme. Screens use these names, never values.
+/// Black scrims and shadows are the only colours outside the roles (they darken whatever is under).
+enum Palette {
+    static var backgroundTop: Color { ThemeState.shared.colors.backgroundTop }
+    static var backgroundMiddle: Color { ThemeState.shared.colors.backgroundMiddle }
+    static var backgroundBottom: Color { ThemeState.shared.colors.backgroundBottom }
+    static var surfaceCard: Color { ThemeState.shared.colors.surfaceCard }
+    static var surfaceSheet: Color { ThemeState.shared.colors.surfaceSheet }
+    static var surfaceSheetRow: Color { ThemeState.shared.colors.surfaceSheetRow }
+    static var surfaceEmpty: Color { ThemeState.shared.colors.surfaceEmpty }
+    static var glassFill: Color { ThemeState.shared.colors.glassFill }
+    static var glassBorder: Color { ThemeState.shared.colors.glassBorder }
+    static var textPrimary: Color { ThemeState.shared.colors.textPrimary }
+    static var textSecondary: Color { ThemeState.shared.colors.textSecondary }
+    static var textMuted: Color { ThemeState.shared.colors.textMuted }
+    static var accentFill: Color { ThemeState.shared.colors.accentFill }
+    static var accentOn: Color { ThemeState.shared.colors.accentOn }
+    static var lineDivider: Color { ThemeState.shared.colors.lineDivider }
+    static var lineCardBorder: Color { ThemeState.shared.colors.lineCardBorder }
+    static var dangerFill: Color { ThemeState.shared.colors.dangerFill }
+    static var dangerSoft: Color { ThemeState.shared.colors.dangerSoft }
+    static var dangerText: Color { ThemeState.shared.colors.dangerText }
+    static var rabbitLight: Color { ThemeState.shared.colors.rabbitLight }
+    static var rabbitDark: Color { ThemeState.shared.colors.rabbitDark }
+    static var rabbitEye: Color { ThemeState.shared.colors.rabbitEye }
 }
 
 extension Color {
@@ -211,7 +247,7 @@ struct BrandBackground: View {
     var body: some View {
         LinearGradient(stops: [
             .init(color: Palette.backgroundTop, location: 0),
-            .init(color: Palette.backgroundMid, location: 0.45),
+            .init(color: Palette.backgroundMiddle, location: 0.45),
             .init(color: Palette.backgroundBottom, location: 1)
         ], startPoint: .topTrailing, endPoint: .bottomLeading)
         .ignoresSafeArea()
@@ -221,21 +257,21 @@ struct BrandBackground: View {
 /// "유리에는 얇은 빛을": calm surface cards with a thin light edge.
 struct GlassCard: ViewModifier {
     var cornerRadius: CGFloat = 18
-    var fill: Color = Palette.surface.opacity(0.82)
+    var fill: Color = Palette.surfaceCard.opacity(0.82)
 
     func body(content: Content) -> some View {
         content
             .background(fill, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(LinearGradient(colors: [.white.opacity(0.16), .white.opacity(0.04)],
+                    .strokeBorder(LinearGradient(colors: [Palette.lineCardBorder, Palette.lineCardBorder.opacity(0.25)],
                                                  startPoint: .top, endPoint: .bottom), lineWidth: 1)
             )
     }
 }
 
 extension View {
-    func glassCard(cornerRadius: CGFloat = 18, fill: Color = Palette.surface.opacity(0.82)) -> some View {
+    func glassCard(cornerRadius: CGFloat = 18, fill: Color = Palette.surfaceCard.opacity(0.82)) -> some View {
         modifier(GlassCard(cornerRadius: cornerRadius, fill: fill))
     }
 }

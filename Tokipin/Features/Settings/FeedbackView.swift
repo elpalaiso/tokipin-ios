@@ -58,7 +58,7 @@ struct FeedbackView: View {
                     VStack(spacing: 12) {
                         Text("메일 앱을 열 수 없어요. 아래 주소로 보내주세요.")
                             .brandFont(13, scaling: .full)
-                            .foregroundStyle(Palette.secondary)
+                            .foregroundStyle(Palette.textSecondary)
                         Text(verbatim: address)
                             .brandFont(16, .medium, scaling: .full)
                             .textSelection(.enabled)
@@ -74,8 +74,8 @@ struct FeedbackView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .foregroundStyle(Palette.primary)
-        .background(Color(hex: 0x2E3832).ignoresSafeArea())
+        .foregroundStyle(Palette.textPrimary)
+        .background(Palette.surfaceSheet.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $composing) {
             MailComposer(recipient: address) { composing = false }

@@ -38,7 +38,7 @@ struct TokipinApp: App {
                 .environment(app)
                 .environment(usage)
                 .preferredColorScheme(.dark)
-                .tint(Palette.focus)
+                .tint(Palette.accentFill)
         }
     }
 }

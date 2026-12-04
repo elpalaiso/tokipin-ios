@@ -168,7 +168,7 @@ struct LoadingSkeleton: View {
             }
             Spacer()
         }
-        .foregroundStyle(Color.white.opacity(0.07))
+        .foregroundStyle(Palette.surfaceEmpty)
         .padding(.horizontal, 20)
         .padding(.top, 12)
         .accessibilityElement()
@@ -185,12 +185,12 @@ struct RecoveryView: View {
                 .brandFont(22, .semibold, scaling: .full)
             Text("기기에 저장된 기록을 읽을 수 없어요.\n잠시 후 다시 시도해 주세요.")
                 .brandFont(15, scaling: .full)
-                .foregroundStyle(Palette.secondary)
+                .foregroundStyle(Palette.textSecondary)
             OutlineCapsuleButton(title: "다시 시도", action: retry)
                 .padding(.top, 8)
             Spacer()
         }
-        .foregroundStyle(Palette.primary)
+        .foregroundStyle(Palette.textPrimary)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 24)
         .padding(.top, 60)

@@ -32,13 +32,13 @@ struct PolicyView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
-            Rectangle().fill(Palette.line).frame(height: 1).padding(.horizontal, 20)
+            Rectangle().fill(Palette.lineDivider).frame(height: 1).padding(.horizontal, 20)
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(document.blocks.indices, id: \.self) { index in
                         switch document.blocks[index] {
                         case let .status(text):
-                            Text(text).brandFont(13, scaling: .full).foregroundStyle(Palette.focus)
+                            Text(text).brandFont(13, scaling: .full).foregroundStyle(Palette.accentFill)
                         case let .lead(text):
                             Text(text).brandFont(17, .medium, scaling: .full)
                         case let .heading(text):
@@ -46,11 +46,11 @@ struct PolicyView: View {
                                 .padding(.top, 12)
                                 .accessibilityAddTraits(.isHeader)
                         case let .paragraph(text):
-                            Text(text).brandFont(15, scaling: .full).foregroundStyle(Palette.secondary).lineSpacing(4)
+                            Text(text).brandFont(15, scaling: .full).foregroundStyle(Palette.textSecondary).lineSpacing(4)
                         case let .link(text, url):
                             Link(destination: url) { Text(text).underline() }
                                 .brandFont(15, scaling: .full)
-                                .foregroundStyle(Palette.focus)
+                                .foregroundStyle(Palette.accentFill)
                         }
                     }
                 }
@@ -58,8 +58,8 @@ struct PolicyView: View {
                 .padding(.vertical, 20)
             }
         }
-        .foregroundStyle(Palette.primary)
-        .background(Color(hex: 0x2E3832).ignoresSafeArea())
+        .foregroundStyle(Palette.textPrimary)
+        .background(Palette.surfaceSheet.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
     }
 }

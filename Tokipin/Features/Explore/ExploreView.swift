@@ -149,7 +149,7 @@ struct ExploreView: View {
         }
         .overlay(alignment: .bottom) {
             if let tour, let notice = tour.notice {
-                Text(verbatim: notice).brandFont(14).foregroundStyle(Palette.primary)
+                Text(verbatim: notice).brandFont(14).foregroundStyle(Palette.textPrimary)
                     .padding(10).glassCard(cornerRadius: 14).padding(.bottom, 76)
                     .allowsHitTesting(false)
                     .task(id: notice) {
@@ -176,7 +176,7 @@ struct ExploreView: View {
             SettingsView()
                 .presentationDetents([.fraction(0.84), .large])
                 .presentationDragIndicator(.visible)
-                .presentationBackground(Color(hex: 0x2E3832))
+                .presentationBackground(Palette.surfaceSheet)
                 .presentationCornerRadius(28)
         }
         .confirmationDialog(contextTitle, isPresented: Binding(
@@ -234,7 +234,7 @@ struct ExploreView: View {
                             .lineLimit(1)
                     }
                 }
-                .foregroundStyle(Palette.primary)
+                .foregroundStyle(Palette.textPrimary)
                 .padding(.leading, 14)
                 .padding(.trailing, headerTitle == nil ? 14 : 18)
                 .frame(minWidth: 44, minHeight: 44)
@@ -250,7 +250,7 @@ struct ExploreView: View {
         } else if let title = headerTitle {
             Text(verbatim: title)
                 .brandFont(19, .medium, relativeTo: .title3, scaling: barScaling)
-                .foregroundStyle(Palette.primary)
+                .foregroundStyle(Palette.textPrimary)
                 .lineLimit(1)
                 .accessibilityShowsLargeContentViewer()
                 .accessibilityLabel(Text(verbatim: headerSpokenTitle ?? title))
@@ -717,13 +717,13 @@ struct DeleteDaySheet: View {
         VStack(alignment: .leading, spacing: 14) {
             Text(verbatim: DateHeader.editor(day))
                 .brandFont(19, .semibold, relativeTo: .title3)
-                .foregroundStyle(Palette.primary)
+                .foregroundStyle(Palette.textPrimary)
                 .accessibilityLabel(Text(verbatim: day.spokenLabel))
                 .accessibilityAddTraits(.isHeader)
             // v0.5 §5: 삭제 52 high with the trash and the count, 취소 48 below it.
             GlassCapsuleButton(title: title, systemImage: "trash", tone: .destructive, fullWidth: true,
                                minHeight: ScreenChrome.deleteButtonHeight, action: delete)
-            GlassCapsuleButton(title: "취소", fullWidth: true, foreground: Palette.quietText,
+            GlassCapsuleButton(title: "취소", fullWidth: true, foreground: Palette.textSecondary,
                                minHeight: ScreenChrome.cancelButtonHeight, action: cancel)
                 .accessibilityFocused($cancelFocused)
         }
@@ -735,7 +735,7 @@ struct DeleteDaySheet: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .presentationDetents([.height(height)])
-        .presentationBackground(Color(hex: 0x24302A))
+        .presentationBackground(Palette.surfaceCard)
         .presentationCornerRadius(28)
         .onAppear { cancelFocused = true }
     }
@@ -749,7 +749,7 @@ struct EmptyHome: View {
         VStack(alignment: .leading, spacing: 18) {
             Text("아직 남긴 기록이 없어요.")
                 .brandFont(19, .medium, scaling: .full)
-                .foregroundStyle(Palette.primary)
+                .foregroundStyle(Palette.textPrimary)
             OutlineCapsuleButton(title: "첫 기록 남기기", systemImage: "plus", tone: .accent) {
                 app.openEditor(for: .today)
             }
@@ -772,12 +772,8 @@ struct EmptyHomeRabbit: View {
     var body: some View {
         GeometryReader { geometry in
             let size = min(max(geometry.size.width * 0.52, 170), 300)
-            Image("PeekRabbit")
-                .renderingMode(.template)
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(Palette.rabbit)
-                .frame(width: size, height: size)
+            GlassRabbit()
+                .frame(width: size, height: size * GlassRabbit.designSize.height / GlassRabbit.designSize.width)
                 .offset(x: size * 0.06 + shift.width, y: shift.height)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
         }

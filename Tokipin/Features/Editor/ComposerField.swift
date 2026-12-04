@@ -19,8 +19,6 @@ struct ComposerField: UIViewRepresentable {
     func makeUIView(context: Context) -> InputField {
         let field = InputField()
         field.delegate = context.coordinator
-        field.textColor = UIColor(Palette.primary)
-        field.tintColor = UIColor(Palette.focus)
         field.returnKeyType = .default
         field.autocorrectionType = .no
         field.spellCheckingType = .no
@@ -35,9 +33,12 @@ struct ComposerField: UIViewRepresentable {
         context.coordinator.parent = self
         if field.text != text && field.markedTextRange == nil { field.text = text }
         field.font = font
+        // Read here, not in makeUIView, so a theme change reaches the field (UX v0.10).
+        field.textColor = UIColor(Palette.textPrimary)
+        field.tintColor = UIColor(Palette.accentFill)
         field.accessibilityLabel = accessibilityLabel
         field.attributedPlaceholder = NSAttributedString(string: placeholder, attributes: [
-            .foregroundColor: UIColor(Palette.secondary.opacity(0.5)), .font: font
+            .foregroundColor: UIColor(Palette.textMuted), .font: font
         ])
         if field.preferEmoji != preferEmoji {
             field.preferEmoji = preferEmoji

@@ -20,7 +20,7 @@ struct DayView: View {
                 WeekRail(center: app.selectedDay.adding(days: page * step), metrics: metrics)
             }
             .frame(height: metrics.height)
-            Rectangle().fill(Palette.line).frame(height: 1).padding(.horizontal, 20)
+            Rectangle().fill(Palette.lineDivider).frame(height: 1).padding(.horizontal, 20)
             SwipePager(region: .dayBody, canMove: { canReach(app.selectedDay.adding(days: $0)) }, onCommit: move) { page in
                 DayPage(day: app.selectedDay.adding(days: page), onUndo: onUndo, onError: onError)
             }
@@ -180,12 +180,12 @@ struct WeekRail: View {
                     VStack(spacing: 8) {
                         Text(symbols[day.weekday])
                             .brandFont(12)
-                            .foregroundStyle(Palette.secondary)
+                            .foregroundStyle(Palette.textSecondary)
                         Text("\(day.day)")
                             .brandFont(17, selected ? .semibold : .regular)
-                            .foregroundStyle(selected ? Palette.onFocus : Palette.primary)
+                            .foregroundStyle(selected ? Palette.accentOn : Palette.textPrimary)
                             .frame(width: circle, height: circle)
-                            .background(selected ? Palette.focus : .clear, in: Circle())
+                            .background(selected ? Palette.accentFill : .clear, in: Circle())
                     }
                     .frame(maxWidth: .infinity, minHeight: 64)
                     .contentShape(Rectangle())
@@ -291,9 +291,9 @@ struct DayBody: View {
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: story == nil ? .leading : .topLeading)
                 .padding(.leading, 6)
                 .padding(.vertical, highlighted ? 6 : 0)
-                .background(highlighted ? Color.white.opacity(0.08) : .clear)
+                .background(highlighted ? Palette.textPrimary.opacity(0.08) : .clear)
                 .overlay(alignment: .leading) {
-                    if highlighted { Rectangle().fill(Palette.secondary).frame(width: 2) }
+                    if highlighted { Rectangle().fill(Palette.textSecondary).frame(width: 2) }
                 }
                 .contentShape(Rectangle())
             }
@@ -311,20 +311,20 @@ struct DayBody: View {
                 if item.kind == .place || item.kind == .time { KindIcon(kind: item.kind, size: 17) }
                 Text(item.displayValue)
                     .brandFont(item.kind == .emoji ? 26 : 21, scaling: .full)
-                    .foregroundStyle(Palette.primary)
+                    .foregroundStyle(Palette.textPrimary)
                 Spacer()
             }
             .padding(.leading, 6)
             // A value that wraps keeps clear of the lines above and below; one line is still 66.
             .padding(.vertical, 10)
             .frame(minHeight: 66)
-            .background(app.searchHighlight == item.id ? Color.white.opacity(0.08) : .clear)
+            .background(app.searchHighlight == item.id ? Palette.textPrimary.opacity(0.08) : .clear)
             .overlay(alignment: .leading) {
                 if app.searchHighlight == item.id {
-                    Rectangle().fill(Palette.secondary).frame(width: 2)
+                    Rectangle().fill(Palette.textSecondary).frame(width: 2)
                 }
             }
-            Rectangle().fill(Palette.line).frame(height: 1)
+            Rectangle().fill(Palette.lineDivider).frame(height: 1)
         }
         .accessibilityElement(children: .combine)
     }
@@ -342,7 +342,7 @@ private struct StoryText: View {
         Text(verbatim: text)
             .brandFont(DayStory.textSize, scaling: .full)
             .lineSpacing(max(0, DayStory.lineHeight * font.pointSize / DayStory.textSize - font.lineHeight))
-            .foregroundStyle(Palette.primary.opacity(opacity))
+            .foregroundStyle(Palette.textPrimary.opacity(opacity))
             .fixedSize(horizontal: false, vertical: true)
             .multilineTextAlignment(.leading)
     }

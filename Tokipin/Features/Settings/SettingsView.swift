@@ -23,8 +23,14 @@ struct SettingsView: View {
                         .padding(.bottom, 10)
 
                     section("사용 환경") {
+                        // UX v0.10 §2: 테마 first, with the applied theme's name.
+                        NavigationLink { ThemePickerView() } label: {
+                            linkRow("테마", value: ThemeState.shared.key.displayName)
+                        }
+                        .accessibilityIdentifier("settings.theme")
+                        divider
                         Toggle(isOn: $hapticsEnabled) { Text("진동").brandFont(16, scaling: .full) }
-                            .tint(Palette.focus)
+                            .tint(Palette.accentFill)
                             .padding(.leading, 8).padding(.trailing, 2)
                             .padding(.vertical, 8)
                             .frame(minHeight: 52)
@@ -33,7 +39,7 @@ struct SettingsView: View {
                         Toggle(isOn: Binding(get: { usage.isEnabled }, set: { usage.setEnabled($0) })) {
                             Text("앱 사용 통계 공유").brandFont(16, scaling: .full)
                         }
-                        .tint(Palette.focus)
+                        .tint(Palette.accentFill)
                         .padding(.leading, 8).padding(.trailing, 2)
                         .disabled(!usage.isAvailable)
                         // A label that wraps (most languages) keeps clear of the lines; one line is still 52.
@@ -49,7 +55,7 @@ struct SettingsView: View {
                         if let exportMessage {
                             Text(exportMessage)
                                 .brandFont(13, scaling: .full)
-                                .foregroundStyle(Palette.focus)
+                                .foregroundStyle(Palette.accentFill)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.leading, 8)
                                 .padding(.bottom, 10)
@@ -75,7 +81,7 @@ struct SettingsView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 30)
             }
-            .foregroundStyle(Palette.primary)
+            .foregroundStyle(Palette.textPrimary)
             .toolbar(.hidden, for: .navigationBar)
         }
         .fileExporter(
@@ -88,27 +94,31 @@ struct SettingsView: View {
         }
     }
 
-    private func linkRow(_ title: LocalizedStringKey) -> some View {
-        HStack {
+    private func linkRow(_ title: LocalizedStringKey, value: String? = nil) -> some View {
+        HStack(spacing: 10) {
             Text(title).brandFont(16, scaling: .full)
-            Spacer()
-            Image(systemName: "chevron.right").font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.secondary)
+            Spacer(minLength: 8)
+            if let value {
+                Text(verbatim: value).brandFont(15, scaling: .full).foregroundStyle(Palette.textSecondary)
+                    .multilineTextAlignment(.trailing)
+            }
+            Image(systemName: "chevron.right").font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.textSecondary)
         }
         .padding(.leading, 8).padding(.trailing, 3)
         .padding(.vertical, 8)
-        .foregroundStyle(Palette.primary)
+        .foregroundStyle(Palette.textPrimary)
         .frame(minHeight: 52)
         .contentShape(Rectangle())
     }
 
-    private var divider: some View { Rectangle().fill(Palette.line).frame(height: 1) }
+    private var divider: some View { Rectangle().fill(Palette.lineDivider).frame(height: 1) }
 
     /// A small group title over a line, then its rows.
     private func section<Rows: View>(_ title: LocalizedStringKey, @ViewBuilder rows: () -> Rows) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(title)
                 .brandFont(13, .medium, scaling: .full)
-                .foregroundStyle(Palette.secondary)
+                .foregroundStyle(Palette.textSecondary)
                 .padding(.top, 15)
                 .padding(.bottom, 6)
                 .accessibilityAddTraits(.isHeader)
@@ -163,24 +173,24 @@ struct DebugSampleSection: View {
                         .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
                         .contentShape(Rectangle())
                 }
-                Rectangle().fill(Palette.line).frame(height: 1)
+                Rectangle().fill(Palette.lineDivider).frame(height: 1)
                 Button { load() } label: { row("예시 기록 넣기", detail: "기존 기록을 지우고 홈페이지 체험과 같은 3년치 기록을 넣어요.") }
-                Rectangle().fill(Palette.line).frame(height: 1)
+                Rectangle().fill(Palette.lineDivider).frame(height: 1)
                 Button { load(years: 10) } label: {
                     row("대용량 예시 넣기 (10년)", detail: "같은 생성 규칙으로 10년치를 넣어 속도를 확인해요. 기존 기록을 교체해요.")
                 }
-                Rectangle().fill(Palette.line).frame(height: 1)
+                Rectangle().fill(Palette.lineDivider).frame(height: 1)
                 Button { confirmingRangeSamples = true } label: {
                     row("달력 범위 예시 넣기", detail: "2026.11.26 기준의 빈 달과 빈 해를 확인해요. 기존 기록과 초안을 교체해요.")
                 }
-                Rectangle().fill(Palette.line).frame(height: 1)
+                Rectangle().fill(Palette.lineDivider).frame(height: 1)
                 Button(role: .destructive) { clear() } label: { row("모든 기록 지우기", detail: "빈 홈 화면을 확인할 때 써요.") }
             }
             .buttonStyle(.plain)
             .padding(.horizontal, 18)
-            .glassCard(cornerRadius: 18, fill: Color.white.opacity(0.05))
+            .glassCard(cornerRadius: 18, fill: Palette.textPrimary.opacity(0.05))
             if let message {
-                Text(verbatim: message).brandFont(13, scaling: .full).foregroundStyle(Palette.focus)
+                Text(verbatim: message).brandFont(13, scaling: .full).foregroundStyle(Palette.accentFill)
             }
         }
         .fullScreenCover(item: $replay) { tour in
@@ -197,7 +207,7 @@ struct DebugSampleSection: View {
     private func row(_ title: String, detail: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(verbatim: title).brandFont(16, .medium, scaling: .full)
-            Text(verbatim: detail).brandFont(13, scaling: .full).foregroundStyle(Palette.secondary)
+            Text(verbatim: detail).brandFont(13, scaling: .full).foregroundStyle(Palette.textSecondary)
         }
         .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
         .contentShape(Rectangle())
@@ -253,7 +263,7 @@ private struct DebugTourReplay: View {
                     Image(systemName: "xmark")
                         .frame(width: 44, height: 44).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).foregroundStyle(Palette.primary)
+                .buttonStyle(.plain).foregroundStyle(Palette.textPrimary)
                 .padding(.leading, 10).padding(.vertical, 2)
                 .accessibilityLabel("닫기")
                 .accessibilityIdentifier("debugReplay.close")
