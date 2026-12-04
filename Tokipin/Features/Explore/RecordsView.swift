@@ -162,15 +162,18 @@ struct RecordCard: View {
 private struct ItemChunk: View {
     let item: RecordItem
     let last: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        // The separator box, the icons and the line height grow with the moment's text (v0.9 §6).
+        let scale = CalendarText.font(15, .regular, typeSize).pointSize / 15
         HStack(spacing: 0) {
             if item.kind == .place || item.kind == .time {
                 Image(item.kind == .place ? "KindPlace" : "KindTime")
                     .renderingMode(.template)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 13, height: 13)
+                    .frame(width: 13 * scale, height: 13 * scale)
                     .foregroundStyle(Palette.secondary)
                     .padding(.trailing, 2)
             }
@@ -183,10 +186,10 @@ private struct ItemChunk: View {
                 Text(verbatim: "·")
                     .brandFont(15, scaling: .full)
                     .foregroundStyle(Palette.secondary)
-                    .frame(width: 9)
+                    .frame(width: 9 * scale)
             }
         }
-        .frame(minHeight: 24)
+        .frame(minHeight: 24 * scale)
     }
 }
 
@@ -403,14 +406,14 @@ struct MonthRail: View {
             VStack(spacing: 0) {
                 // Reserved line: the hint never moves the number's baseline or the capsule.
                 Text(verbatim: hint ?? " ")
-                    .brandFont(10, scaling: .limited)
+                    .brandFont(10)
                     .foregroundStyle(Palette.secondary)
                     .opacity(hint == nil ? 0 : 1)
                     .animation(reduceMotion ? nil : .easeOut(duration: InteractionRules.commitDuration), value: hint)
                     .frame(height: metrics.band)
                 // Figma 202:2305 "선택된 월 / 유리 캡슐": the centred month in a focus-tinted capsule.
                 Text("\(month.month)")
-                    .brandFont(isCentre ? 21 : 18, isCentre ? .bold : .medium, scaling: .limited)
+                    .brandFont(isCentre ? 21 : 18, isCentre ? .bold : .medium)
                     .foregroundStyle(isCentre ? Color(hex: 0xD5E4F7) : Palette.secondary)
                     .frame(width: metrics.capsule.width, height: metrics.capsule.height)
                     .background {
@@ -432,7 +435,7 @@ struct MonthRail: View {
     }
 }
 
-/// Sizes of the month rail measured from its text (UX v0.6 stage 2, calendar-large-text R-A): the
+/// Sizes of the month rail measured from its text (UX v0.6 stage 2, v0.9 §5 `monthRail`): the
 /// year line and the capsule grow with the month number instead of holding 14 and 48×34, and a
 /// slot is the capsule plus 12, at most a third of the rail so the neighbouring months stay in
 /// view. At the default text size this is the design's 14 + 40 + 12 = 66 high, 60 wide slots.
@@ -443,14 +446,13 @@ struct MonthRailMetrics {
     var height: CGFloat { band + capsule.height + 6 + 12 }
 
     init(typeSize: DynamicTypeSize, railWidth: CGFloat = 0) {
-        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
-        let hint = BrandFont.uiFont(10, scaling: .limited, compatibleWith: traits)
-        let number = BrandFont.uiFont(21, .bold, scaling: .limited, compatibleWith: traits)
-        let widest = ["10", "11", "12"].map { ($0 as NSString).size(withAttributes: [.font: number]).width }.max() ?? 0
+        let hint = CalendarText.font(10, .regular, typeSize)
+        let number = CalendarText.font(21, .bold, typeSize)
         band = max(14, ceil(hint.lineHeight))
-        let base = ScreenChrome.monthRailCapsule
-        capsule = CGSize(width: max(base.width, ceil(widest) + 24), height: max(base.height, ceil(number.lineHeight) + 6))
-        let wanted = capsule.width + 12
-        slot = railWidth > 0 ? max(min(wanted, floor(railWidth / 3)), capsule.width) : wanted
+        let rail = CalendarText.monthRail(railWidth: railWidth > 0 ? railWidth : .infinity,
+                                          numberWidth: CalendarText.widest(["10", "11", "12"], number),
+                                          numberHeight: number.lineHeight)
+        capsule = rail.capsule
+        slot = rail.slot
     }
 }

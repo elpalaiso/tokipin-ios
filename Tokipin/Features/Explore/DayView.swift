@@ -8,14 +8,18 @@ struct DayView: View {
     let onUndo: (PendingUndo) -> Void
     let onError: (Error) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var width: CGFloat = 0
 
     var body: some View {
+        let metrics = WeekRailMetrics(typeSize: typeSize, paneWidth: width)
+        let step = metrics.layout(selected: app.selectedDay).step
         VStack(spacing: 0) {
-            SwipePager(region: .weekRail, canMove: { canReach(app.selectedDay.adding(days: $0 * 7).weekStart()) },
-                       onCommit: move) { page in
-                WeekRail(center: app.selectedDay.adding(days: page * 7))
+            // A page is as many days as the rail shows (UX v0.9 §4): a week, 5 or 3 days.
+            SwipePager(region: .weekRail, canMove: { canReach(metrics.layout(selected: app.selectedDay.adding(days: $0 * step)).first) },
+                       onCommit: { move($0 / InteractionRules.SwipeRegion.weekRail.step * step) }) { page in
+                WeekRail(center: app.selectedDay.adding(days: page * step), metrics: metrics)
             }
-            .frame(height: WeekRailMetrics(typeSize: typeSize).height)
+            .frame(height: metrics.height)
             Rectangle().fill(Palette.line).frame(height: 1).padding(.horizontal, 20)
             SwipePager(region: .dayBody, canMove: { canReach(app.selectedDay.adding(days: $0)) }, onCommit: move) { page in
                 DayPage(day: app.selectedDay.adding(days: page), onUndo: onUndo, onError: onError)
@@ -23,6 +27,7 @@ struct DayView: View {
         }
         .accessibilityAction(named: "다음 날") { if canReach(app.selectedDay.adding(days: 1)) { move(1) } }
         .accessibilityAction(named: "이전 날") { move(-1) }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }
 
     /// Days run up to the last day of this month (the newest a record can go).
@@ -161,23 +166,23 @@ struct WeekRail: View {
     @Environment(AppModel.self) private var app
     @Environment(RecordStore.self) private var store
     let center: DayKey
-    @Environment(\.dynamicTypeSize) private var typeSize
+    let metrics: WeekRailMetrics
 
     var body: some View {
-        let circle = WeekRailMetrics(typeSize: typeSize).circle
-        let start = center.weekStart()
-        let symbols = DayKey.orderedWeekdaySymbols()
+        let layout = metrics.layout(selected: center)
+        let circle = layout.circle
+        let symbols = DayKey.weekdaySymbols
         HStack(spacing: 0) {
-            ForEach(0..<7, id: \.self) { offset in
-                let day = start.adding(days: offset)
+            ForEach(0..<layout.visible, id: \.self) { offset in
+                let day = layout.first.adding(days: offset)
                 let selected = day == center
                 Button { app.selectInDay(day, listedMonths: RecordedMonths.visible(recordedMonths: store.recordedMonths, today: app.today), dayHasRecords: !store.items(on: day).isEmpty) } label: {
                     VStack(spacing: 8) {
-                        Text(symbols[offset])
-                            .brandFont(12, scaling: .limited)
+                        Text(symbols[day.weekday])
+                            .brandFont(12)
                             .foregroundStyle(Palette.secondary)
                         Text("\(day.day)")
-                            .brandFont(17, selected ? .semibold : .regular, scaling: .limited)
+                            .brandFont(17, selected ? .semibold : .regular)
                             .foregroundStyle(selected ? Palette.onFocus : Palette.primary)
                             .frame(width: circle, height: circle)
                             .background(selected ? Palette.focus : .clear, in: Circle())
@@ -190,7 +195,7 @@ struct WeekRail: View {
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, WeekRailMetrics.sidePadding)
     }
 }
 
@@ -343,19 +348,29 @@ private struct StoryText: View {
     }
 }
 
-/// Sizes of the week rail measured from its text (UX v0.6 stage 2): the day circle holds its
-/// number and the rail holds the weekday line, 8, the circle and 5 above and below, so neither
-/// stays at the design's 34 and 74 when the text is larger. The rail's text is still limited
-/// (calendar-large-text W-B, stage 3, lifts it).
+/// Sizes of the week rail measured from its text (UX v0.6 stage 2, v0.9 §4): the day circle
+/// holds its number and the rail holds the weekday line, 8, the circle and 5 above and below.
+/// The rail shows 7, 5 or 3 days, as many as fit the pane (`CalendarText.weekRail`).
 struct WeekRailMetrics {
+    static let sidePadding: CGFloat = 12
     let circle: CGFloat
     let height: CGFloat
+    private let railWidth: CGFloat
+    private let numberHeight: CGFloat
+    private let weekdayWidth: CGFloat
 
-    init(typeSize: DynamicTypeSize) {
-        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
-        let weekday = BrandFont.uiFont(12, scaling: .limited, compatibleWith: traits)
-        let number = BrandFont.uiFont(17, .semibold, scaling: .limited, compatibleWith: traits)
-        circle = max(34, ceil(number.lineHeight) + 6)
+    init(typeSize: DynamicTypeSize, paneWidth: CGFloat = 0) {
+        let weekday = CalendarText.font(12, .regular, typeSize)
+        let number = CalendarText.font(17, .semibold, typeSize)
+        numberHeight = number.lineHeight
+        weekdayWidth = CalendarText.widest(DayKey.weekdaySymbols, weekday)
+        railWidth = paneWidth > 0 ? paneWidth - 2 * Self.sidePadding : .infinity
+        circle = max(CalendarText.weekRailCircleMin, ceil(numberHeight) + CalendarText.weekRailCirclePadding)
         height = max(74, ceil(weekday.lineHeight) + 8 + circle + 10)
+    }
+
+    func layout(selected: DayKey) -> CalendarText.WeekRail {
+        CalendarText.weekRail(railWidth: railWidth, numberHeight: numberHeight, weekdayWidth: weekdayWidth,
+                              selected: selected, weekStart: selected.weekStart())
     }
 }

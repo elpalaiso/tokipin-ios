@@ -11,17 +11,12 @@ struct MonthView: View {
     @State private var gestureOrigin: CGFloat?
     @State private var visibleMonth: MonthKey?
     @State private var didInitialScroll = false
+    @State private var width: CGFloat = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                ForEach(DayKey.orderedWeekdaySymbols(), id: \.self) { symbol in
-                    Text(symbol)
-                        .brandFont(12, scaling: .limited)
-                        .foregroundStyle(Palette.secondary)
-                        .frame(maxWidth: .infinity)
-                }
-            }
+            weekdays
             .padding(.horizontal, 16)
             .padding(.bottom, 6)
             .accessibilityHidden(true)
@@ -86,6 +81,32 @@ struct MonthView: View {
         .onChange(of: visibleMonth) { _, month in
             // Scrolling only changes the visible period; the selected day stays (UX v0.1 §2).
             if let month, (shownLevel ?? app.level) == .month { app.focusedMonth = month }
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+    }
+
+    /// The weekday row (UX v0.9 §3): the short names while they fit a column, then the shortest,
+    /// which shrink only if even they do not fit.
+    private var weekdays: some View {
+        let column = max(0, width - 32) / 7
+        let font = CalendarText.font(12, .regular, typeSize)
+        let short = DayKey.orderedWeekdaySymbols()
+        let veryShort = DayKey.orderedVeryShortWeekdaySymbols()
+        let rule = CalendarText.monthWeekdays(columnWidth: column, shortWidth: CalendarText.widest(short, font),
+                                              veryShortWidth: CalendarText.widest(veryShort, font))
+        let names = rule.names == .short ? short : veryShort
+        return HStack(spacing: 0) {
+            ForEach(Array(names.enumerated()), id: \.offset) { _, symbol in
+                Group {
+                    if rule.scale < 1 {
+                        Text(symbol).brandFont(font.pointSize * rule.scale, scaling: .fixed)
+                    } else {
+                        Text(symbol).brandFont(12)
+                    }
+                }
+                .foregroundStyle(Palette.secondary)
+                .frame(maxWidth: .infinity)
+            }
         }
     }
 
@@ -167,35 +188,45 @@ struct MonthGrid: View {
     @Environment(RecordStore.self) private var store
     @Environment(AppModel.self) private var app
     let month: MonthKey
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var width: CGFloat = 0
+
+    /// What every cell of this month measures against (UX v0.9 §3), measured once per month.
+    private struct Measure {
+        var column: CGFloat
+        var number: UIFont
+        var numberWidth: CGFloat
+        var preview: UIFont
+        var previewWidth: CGFloat
+    }
 
     var body: some View {
         let firstColumn = month.firstDay.column()
+        let column = width / 7
+        let number = CalendarText.font(14, .semibold, typeSize)
+        let preview = CalendarText.font(9.5, .regular, typeSize)
+        let measure = Measure(column: column, number: number, numberWidth: CalendarText.widestDayNumber(number),
+                              preview: preview, previewWidth: CalendarText.width(CalendarText.previewSample, preview))
+        let title = CalendarText.font(20, .medium, typeSize)
+        let titleWidth = CalendarText.width("\(month.month)", title).rounded(.up)
         VStack(alignment: .leading, spacing: 6) {
-            // Month number above the weekday column of the 1st, outside the card.
-            HStack(spacing: 0) {
-                ForEach(0..<7, id: \.self) { column in
-                    Group {
-                        if column == firstColumn {
-                            Text("\(month.month)")
-                                .brandFont(20, .medium, scaling: .limited)
-                                .foregroundStyle(Palette.primary)
-                                .fixedSize()
-                                .accessibilityLabel(Text(verbatim: month.spokenLabel))
-                                .accessibilityAddTraits(.isHeader)
-                        } else {
-                            Color.clear.frame(height: 1)
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-            }
+            // Month number above the weekday column of the 1st, outside the card; a number wider
+            // than its column moves in so it stays inside the row.
+            Text("\(month.month)")
+                .brandFont(20, .medium)
+                .foregroundStyle(Palette.primary)
+                .fixedSize()
+                .padding(.leading, min(max(0, column * (CGFloat(firstColumn) + 0.5) - titleWidth / 2), max(0, width - titleWidth)))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityLabel(Text(verbatim: month.spokenLabel))
+                .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
                 ForEach(Array(month.weeks().enumerated()), id: \.offset) { index, week in
                     if index > 0 { Rectangle().fill(Palette.line).frame(height: 1).padding(.horizontal, 8) }
                     HStack(spacing: 0) {
                         ForEach(Array(week.enumerated()), id: \.offset) { _, day in
                             if let day {
-                                cell(DayKey(year: month.year, month: month.month, day: day))
+                                cell(DayKey(year: month.year, month: month.month, day: day), measure)
                             } else {
                                 Color.clear.frame(maxWidth: .infinity, minHeight: 96)
                             }
@@ -205,32 +236,62 @@ struct MonthGrid: View {
             }
             .padding(.vertical, 6)
             .glassCard(cornerRadius: 22, fill: Palette.surface.opacity(0.78))
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         }
     }
 
-    private func cell(_ day: DayKey) -> some View {
+    private func cell(_ day: DayKey, _ measure: Measure) -> some View {
         let items = store.items(on: day)
         let preview = MonthCellPreview.fragments(items)
         let selected = day == app.selectedDay
+        let count = "\(items.count)"
+        let rule = CalendarText.monthCell(columnWidth: measure.column, numberWidth: measure.numberWidth,
+                                          previewWidth: measure.previewWidth, itemCount: items.count,
+                                          countWidth: CalendarText.width(count, measure.preview) + 0.8 * measure.preview.pointSize)
+        let weight: Font.Weight = items.isEmpty ? .regular : .semibold
         return Button {
             if let tour { tour.openCalendarDay(day) } else { app.openDay(day) }
         } label: {
             VStack(spacing: 3) {
-                Text("\(day.day)")
-                    .brandFont(14, items.isEmpty ? .regular : .semibold, scaling: .limited)
-                    .foregroundStyle(selected ? Palette.focus : Palette.primary)
-                    .padding(.top, 8)
-                ForEach(preview.shown) { item in
-                    Text(item.displayValue)
-                        .brandFont(item.kind == .emoji ? 11 : 9.5, scaling: .limited)
-                        .foregroundStyle(Palette.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                Group {
+                    // The number grows only as far as its cell (numberScale).
+                    if rule.numberScale < 1 {
+                        Text("\(day.day)").brandFont(measure.number.pointSize * rule.numberScale, weight, scaling: .fixed)
+                    } else {
+                        Text("\(day.day)").brandFont(14, weight)
+                    }
                 }
-                if let overflow = preview.overflow {
-                    Text(overflow)
-                        .brandFont(9.5, scaling: .limited)
-                        .foregroundStyle(Palette.secondary)
+                .foregroundStyle(selected ? Palette.focus : Palette.primary)
+                .padding(.top, 8)
+                switch rule.content {
+                case .none:
+                    EmptyView()
+                case .preview:
+                    ForEach(preview.shown) { item in
+                        Text(item.displayValue)
+                            .brandFont(item.kind == .emoji ? 11 : 9.5)
+                            .foregroundStyle(Palette.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    if let overflow = preview.overflow {
+                        Text(overflow)
+                            .brandFont(9.5)
+                            .foregroundStyle(Palette.secondary)
+                    }
+                case .count:
+                    // How many moments, where two characters of a preview no longer fit.
+                    let scale = rule.countScale ?? 1
+                    Group {
+                        if scale < 1 {
+                            Text(verbatim: count).brandFont(measure.preview.pointSize * scale, scaling: .fixed)
+                        } else {
+                            Text(verbatim: count).brandFont(9.5)
+                        }
+                    }
+                    .foregroundStyle(Color(hex: 0xD5E4F7))
+                    .padding(.horizontal, 0.4 * measure.preview.pointSize * scale)
+                    .background(Palette.focus.opacity(0.14), in: Capsule())
                 }
                 Spacer(minLength: 0)
             }
