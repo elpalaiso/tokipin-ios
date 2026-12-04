@@ -184,12 +184,12 @@ final class RecordCRUDUITests: XCTestCase {
 
     func testSelectingEveryPieceAndSavingDeletesTheDay() {
         openEditor()
-        onScreen("항목 선택").tap()
+        onScreen("조각 선택").tap()
         for value in ["사과", "연남동", "바나나"] {
             onScreen(NSPredicate(format: "label CONTAINS %@", value)).tap()
         }
         XCTAssertTrue(text("3개 선택").waitForExistence(timeout: 3))
-        onScreen("선택한 항목 삭제").tap()
+        onScreen("선택한 조각 삭제").tap()
         XCTAssertTrue(waitGone(text("바나나")))
         save()
         XCTAssertTrue(onScreen("기록 추가").waitForExistence(timeout: 5), "the last piece gone: an empty day")

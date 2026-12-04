@@ -99,11 +99,20 @@ struct SearchView: View {
                 .brandFont(13, scaling: .full)
                 .foregroundStyle(Palette.secondary)
             HStack(spacing: 10) {
-                KindIcon(kind: result.item.kind, size: 16)
-                Text(result.item.displayValue)
-                    .brandFont(18, scaling: .full)
-                    .foregroundStyle(Palette.primary)
-                Spacer()
+                if let item = result.item {
+                    KindIcon(kind: item.kind, size: 16)
+                    Text(item.displayValue)
+                        .brandFont(18, scaling: .full)
+                        .foregroundStyle(Palette.primary)
+                } else {
+                    // A story: no kind icon, one line around the match (UX v0.8 §6).
+                    Text(verbatim: result.story ?? "")
+                        .brandFont(16, scaling: .full)
+                        .foregroundStyle(Palette.primary.opacity(DayStory.storyOpacity))
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+                Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13))
                     .foregroundStyle(Palette.secondary)
@@ -113,12 +122,17 @@ struct SearchView: View {
         .padding(.top, 18)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(result.day.label), \(result.item.kind.label) \(result.item.displayValue)")
+        .accessibilityLabel(label(result))
+    }
+
+    private func label(_ result: SearchResult) -> String {
+        if let item = result.item { return "\(result.day.label), \(item.kind.label) \(item.displayValue)" }
+        return String(localized: "이야기, \(result.day.label), \(result.story ?? "")")
     }
 
     private func open(_ result: SearchResult) {
         focused = false
-        app.searchHighlight = result.item.id
+        app.searchHighlight = result.item?.id ?? DayStory.searchHighlightID
         app.openDay(result.day)
         app.requestReveal(result.day)
         app.isSearching = false

@@ -128,7 +128,16 @@ struct PaneContainer: View {
                 }
             }
             // Same place in the tree in every layout, so the editor is never rebuilt.
-            if let editorDay = app.editorDay {
+            if let editorDay = app.editorDay, app.editorIsStory {
+                StoryEditorView(day: editorDay)
+                    .id("story" + editorDay.string)
+                    .environment(\.barTextScaling, BrandFont.barScaling(paneWidth: day.width))
+                    .environment(\.drawsOwnBackground, !panes && !foldSide)
+                    .safeAreaPadding(paneInsets(day))
+                    .frame(width: day.width, height: day.height)
+                    .offset(x: day.minX, y: day.minY)
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom))
+            } else if let editorDay = app.editorDay {
                 EditorView(day: editorDay, focusItem: app.editorFocusItem, startsWithKeyboard: app.editorStartsWithKeyboard,
                            allowsKeyboard: editorAllowsKeyboard)
                     .id(editorDay)

@@ -13,10 +13,13 @@ struct SettingsImportRow: View {
         let counts: RecordImportSummary
 
         var message: String {
-            [counts.added == 0 ? String(localized: "새로 가져올 조각이 없어요.") : String(localized: "기존 기록을 유지하고 새 조각만 추가해요."),
-             String(localized: "추가할 조각: \(counts.added)"),
-             String(localized: "이미 있는 조각: \(counts.existing)"),
-             String(localized: "초안이 있어 건너뛴 조각: \(counts.draft)")].joined(separator: "\n")
+            var lines = [counts.addsSomething ? String(localized: "기존 기록을 유지하고 새 조각만 추가해요.") : String(localized: "새로 가져올 조각이 없어요."),
+                         String(localized: "추가할 조각: \(counts.added)")]
+            // UX v0.8 §7: shown only when stories come in.
+            if counts.stories > 0 { lines.append(String(localized: "이야기 \(counts.stories)개")) }
+            lines += [String(localized: "이미 있는 조각: \(counts.existing)"),
+                      String(localized: "초안이 있어 건너뛴 조각: \(counts.draft)")]
+            return lines.joined(separator: "\n")
         }
     }
 
@@ -52,7 +55,7 @@ struct SettingsImportRow: View {
             }
         }
         .alert("기록 가져오기", isPresented: Binding(get: { preview != nil }, set: { if !$0 { preview = nil } }), presenting: preview) { pending in
-            if pending.counts.added > 0 {
+            if pending.counts.addsSomething {
                 Button("취소", role: .cancel) {}
                 Button("가져오기") { commit(pending.file) }
             } else {
@@ -94,7 +97,11 @@ struct SettingsImportRow: View {
     private func commit(_ file: RecordImport) {
         do {
             let counts = try store.importRecords(file, commit: true)
-            show(counts.added > 0 ? String(localized: "가져온 조각: \(counts.added)") : String(localized: "새로 가져올 조각이 없어요."))
+            if counts.stories > 0 {
+                show(String(localized: "가져온 조각: \(counts.added)") + "\n" + String(localized: "이야기 \(counts.stories)개"))
+            } else {
+                show(counts.added > 0 ? String(localized: "가져온 조각: \(counts.added)") : String(localized: "새로 가져올 조각이 없어요."))
+            }
         } catch {
             show(String(localized: "저장하지 못했어요"))
         }

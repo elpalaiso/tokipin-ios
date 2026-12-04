@@ -82,7 +82,7 @@ final class RecordStoreTests: XCTestCase {
 
         // Korean names and dates whatever language the test host runs in.
         let korean: (ItemKind) -> String = { ["word": "단어", "emoji": "이모지", "place": "장소", "time": "시간"][$0.rawValue]! }
-        XCTAssertEqual(store.search("장소", locale: Locale(identifier: "ko"), kindLabel: korean).map(\.item.value), ["연남동"])
+        XCTAssertEqual(store.search("장소", locale: Locale(identifier: "ko"), kindLabel: korean).map(\.item?.value), ["연남동"])
         XCTAssertEqual(store.search("11.25").count, 2)
         XCTAssertEqual(store.search("남극").count, 0)
 

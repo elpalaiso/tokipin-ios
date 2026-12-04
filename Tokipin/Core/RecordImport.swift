@@ -40,4 +40,8 @@ struct RecordImportSummary: Equatable {
     var added = 0
     var existing = 0
     var draft = 0
+    /// Stories that come in (UX v0.8 §7); alone they make the import worth confirming.
+    var stories = 0
+
+    var addsSomething: Bool { added + stories > 0 }
 }

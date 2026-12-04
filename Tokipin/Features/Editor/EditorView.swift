@@ -32,6 +32,8 @@ struct EditorView: View {
     @State private var finished = false
     /// Date picker from the centre date.
     @State private var picking = false
+    /// ✓ would remove the last moment of a day with a story (UX v0.8 §5): the count it removes.
+    @State private var lastMomentCount: Int?
     @State private var keyboardBeforePicking = false
     /// Opened with the pencil: the saved day as a whole is being edited.
     @State private var wholeDay: Bool
@@ -101,6 +103,14 @@ struct EditorView: View {
             .presentationBackground(Color(hex: 0x2E3832))
             .presentationCornerRadius(28)
         }
+        .sheet(item: Binding(get: { lastMomentCount.map { LastMoment(count: $0) } }, set: { lastMomentCount = $0?.count })) { target in
+            DeleteDaySheet(day: model.day, count: target.count, label: .momentsAndStory) {
+                lastMomentCount = nil
+                deleteLastMoment()
+            } cancel: {
+                lastMomentCount = nil
+            }
+        }
         .onChange(of: model.draft) { _, draft in
             // After ✓ the saved record is the truth; a late model change must not resurrect the draft.
             guard !finished else { return }
@@ -147,7 +157,7 @@ struct EditorView: View {
                 // Figma 537:3207: 삭제 is a capsule, dimmed until something is chosen.
                 GlassCapsuleButton(title: "삭제", tone: .destructive, bar: true, action: deleteSelected)
                     .fixedSize()
-                    .accessibilityLabel("선택한 항목 삭제")
+                    .accessibilityLabel("선택한 조각 삭제")
                     .disabled(selection.isEmpty)
                     .opacity(selection.isEmpty ? 0.45 : 1)
                     .headerRow(.trailing)
@@ -170,7 +180,7 @@ struct EditorView: View {
                 .headerRow(.leading)
                 HStack(spacing: ScreenChrome.editorActionGap) {
                     if !model.items.isEmpty {
-                        CircleIconButton(accessibilityLabel: "항목 선택", size: ScreenChrome.buttonSize, action: { model.beginSelection(); keyboardWanted = false }) {
+                        CircleIconButton(accessibilityLabel: "조각 선택", size: ScreenChrome.buttonSize, action: { model.beginSelection(); keyboardWanted = false }) {
                             Image(systemName: "ellipsis").resizable().scaledToFit().padding(.horizontal, 1)
                         }
                     }
@@ -422,7 +432,7 @@ struct EditorView: View {
     private var bottomControls: some View {
         VStack(spacing: 10) {
             if undoID != nil {
-                UndoToast(message: String(localized: "항목을 삭제했어요.")) {
+                UndoToast(message: String(localized: "조각을 삭제했어요.")) {
                     model.undoDelete()
                     undoID = nil
                 }
@@ -606,7 +616,7 @@ struct EditorView: View {
         guard model.commitRaw() else { return }
         if tour != nil { committedTrialItem = !model.items.isEmpty }
         if model.kind == .time { keyboardWanted = false }
-        UIAccessibility.post(notification: .announcement, argument: wasEditing ? String(localized: "항목을 수정했어요.") : String(localized: "항목을 추가했어요."))
+        UIAccessibility.post(notification: .announcement, argument: wasEditing ? String(localized: "조각을 고쳤어요.") : String(localized: "조각을 추가했어요."))
     }
 
     private func delete(_ ids: Set<UUID>) {
@@ -658,6 +668,13 @@ struct EditorView: View {
         finished = true
         guard let items = model.itemsForSaving() else { finished = false; return }
         let existing = store.items(on: model.day)
+        // The day would be left without moments, and its story with them: ask first.
+        if items.isEmpty, !existing.isEmpty,
+           DayStory.lastMomentAsks(story: store.story(on: model.day), draft: store.storyDraft(for: model.day)) {
+            finished = false
+            lastMomentCount = existing.count
+            return
+        }
         if items == existing {
             store.updateDraft(nil, for: model.day)
             tour?.didSave(items)
@@ -672,6 +689,22 @@ struct EditorView: View {
             tour?.didSave(items)
             // The last item gone: 일간 shows the same day's empty screen.
             leave(to: items.isEmpty && app.level != .day ? nil : model.day)
+        } catch {
+            finished = false
+            model.saveFailed = true
+        }
+    }
+
+    /// The sheet's 삭제: the moments, the story and its draft go; one 실행 취소 brings them back.
+    private func deleteLastMoment() {
+        finished = true
+        store.updateDraft(nil, for: model.day)
+        do {
+            let deleted = try store.deleteDay(model.day)
+            app.showUndo(PendingUndo(message: String(localized: "조각 \(deleted.items.count)개와 이야기를 삭제했어요.")) { [store] in
+                try? store.restoreDay(deleted)
+            })
+            leave(to: app.level != .day ? nil : model.day)
         } catch {
             finished = false
             model.saveFailed = true
@@ -702,6 +735,11 @@ struct EditorView: View {
         app.editorDay = nil
         if tour == nil { dismiss() }
     }
+}
+
+private struct LastMoment: Identifiable {
+    let count: Int
+    var id: Int { count }
 }
 
 private extension View {
@@ -758,6 +796,8 @@ struct EditorDateCapsule: View {
     }
 
     let date: String
+    /// False on the story's writing screen: the date is shown, not picked (UX v0.8 §3), so no ⌄.
+    var picker = true
     @Environment(\.barTextScaling) private var barScaling
 
     private var label: some View {
@@ -766,11 +806,13 @@ struct EditorDateCapsule: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: Self.chevronGap) {
-                label
-                Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold)).frame(width: Self.chevronWidth)
+            if picker {
+                HStack(spacing: Self.chevronGap) {
+                    label
+                    Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold)).frame(width: Self.chevronWidth)
+                }
+                .padding(.horizontal, Self.tightPadding)
             }
-            .padding(.horizontal, Self.tightPadding)
             label.padding(.horizontal, Self.tightPadding)
         }
         .frame(maxWidth: .infinity)

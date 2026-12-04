@@ -210,7 +210,7 @@ final class LayoutAuditTests: XCTestCase {
             return VStack(spacing: 12) {
                 Spacer()
                 TourHint(title: "아래 도구에서 이모지를 골라 보세요.", editor: true) {}
-                UndoToast(message: String(localized: "항목을 삭제했어요.")) {}
+                UndoToast(message: String(localized: "조각을 삭제했어요.")) {}
             }
         }
     }

@@ -53,18 +53,37 @@ final class LocalizationTests: XCTestCase {
 
     func testPluralsAt0_1_2_5_21() throws {
         let key = "이날 기록 %lld개를 삭제했어요."
-        XCTAssertEqual(try text(key, "en", 1), "Deleted 1 item from this day.")
-        XCTAssertEqual(try text(key, "en", 2), "Deleted 2 items from this day.")
-        XCTAssertEqual(try text(key, "ru", 1), "Удалён 1 элемент за этот день.")
-        XCTAssertEqual(try text(key, "ru", 2), "Удалено 2 элемента за этот день.")
-        XCTAssertEqual(try text(key, "ru", 5), "Удалено 5 элементов за этот день.")
-        XCTAssertEqual(try text(key, "ru", 21), "Удалён 21 элемент за этот день.")
-        XCTAssertEqual(try text(key, "ja", 5), "この日の記録5件を削除しました。")
+        XCTAssertEqual(try text(key, "en", 1), "Deleted 1 moment from this day.")
+        XCTAssertEqual(try text(key, "en", 2), "Deleted 2 moments from this day.")
+        XCTAssertEqual(try text(key, "ru", 1), "Удалён 1 момент этого дня.")
+        XCTAssertEqual(try text(key, "ru", 2), "Удалено 2 момента этого дня.")
+        XCTAssertEqual(try text(key, "ru", 5), "Удалено 5 моментов этого дня.")
+        XCTAssertEqual(try text(key, "ru", 21), "Удалён 21 момент этого дня.")
+        XCTAssertEqual(try text(key, "ja", 5), "この日のひとこま5件を削除しました。")
         for language in Self.languages {
             for count in [0, 1, 2, 5, 21] {
                 let value = try text(key, language, count)
                 XCTAssertTrue(value.contains("\(count)"), "\(language) \(count): \(value)")
                 XCTAssertFalse(value.contains("⚠︎") || value.contains("%"), "\(language) \(count): \(value)")
+            }
+        }
+    }
+
+    /// UX v0.8: the story strings follow the count, and the counter keeps its two numbers in order.
+    func testStoryStringsFollowTheCount() throws {
+        let key = "조각 %lld개와 이야기를 삭제했어요."
+        XCTAssertEqual(try text(key, "en", 1), "Deleted 1 moment and the story.")
+        XCTAssertEqual(try text(key, "en", 3), "Deleted 3 moments and the story.")
+        XCTAssertEqual(try text(key, "ru", 5), "Удалены 5 моментов и история.")
+        XCTAssertEqual(try text("%lld자, 최대 %lld자", "en", 962, 1000), "962 of 1,000 characters")
+        XCTAssertEqual(try text("%lld자, 최대 %lld자", "ko", 962, 1000), "962자, 최대 1,000자")
+        for language in Self.languages {
+            for count in [0, 1, 2, 5, 21] {
+                for key in ["이날 기록 %lld개와 이야기 삭제", "조각 %lld개와 이야기 삭제", "이날 기록 %lld개와 이야기를 삭제했어요."] {
+                    let value = try text(key, language, count)
+                    XCTAssertTrue(value.contains("\(count)"), "\(language) \(count): \(value)")
+                    XCTAssertFalse(value.contains("⚠︎") || value.contains("%"), "\(language) \(count): \(value)")
+                }
             }
         }
     }
@@ -122,7 +141,7 @@ final class LocalizationRuntimeTests: XCTestCase {
         XCTAssertEqual(resolved("\("11월"), 기록한 날 \(count)일", "ko"), "11월, 기록한 날 2일")
         XCTAssertEqual(resolved("\("2017년 6월")부터 \("2023년 3월")까지 기록 없는 \(70)개월", "ko"),
                        "2017년 6월부터 2023년 3월까지 기록 없는 70개월")
-        XCTAssertEqual(resolved("이날 기록 \(count)개를 삭제했어요.", "en"), "Deleted 2 items from this day.")
+        XCTAssertEqual(resolved("이날 기록 \(count)개를 삭제했어요.", "en"), "Deleted 2 moments from this day.")
         // A language the app does not ship falls back to English.
         XCTAssertEqual(resolved("진동", "it"), "Vibration")
     }
@@ -150,20 +169,20 @@ final class LocalizationRuntimeTests: XCTestCase {
         let english: (ItemKind) -> String = { ["word": "Word", "emoji": "Emoji", "place": "Place", "time": "Time"][$0.rawValue]! }
         let german: (ItemKind) -> String = { ["word": "Wort", "emoji": "Emoji", "place": "Ort", "time": "Uhrzeit"][$0.rawValue]! }
         let en = Locale(identifier: "en_US"), de = Locale(identifier: "de_DE")
-        XCTAssertEqual(store.search("Place", locale: en, kindLabel: english).map(\.item.value), ["Paris"])
-        XCTAssertEqual(store.search("place", locale: en, kindLabel: english).map(\.item.value), ["Paris"])
-        XCTAssertEqual(store.search("ort", locale: de, kindLabel: german).map(\.item.value), ["Paris"])
+        XCTAssertEqual(store.search("Place", locale: en, kindLabel: english).map(\.item?.value), ["Paris"])
+        XCTAssertEqual(store.search("place", locale: en, kindLabel: english).map(\.item?.value), ["Paris"])
+        XCTAssertEqual(store.search("ort", locale: de, kindLabel: german).map(\.item?.value), ["Paris"])
         XCTAssertEqual(store.search("Paris", locale: en, kindLabel: english).count, 1)
     }
 
     func testSearchByDisplayedDate() async throws {
         let store = try await store()
         let en = Locale(identifier: "en_US"), gb = Locale(identifier: "en_GB")
-        XCTAssertEqual(store.search("2026-11-25", locale: en).map(\.item.value), ["Paris"])
-        XCTAssertEqual(store.search("Wed, Nov 25, 2026", locale: en).map(\.item.value), ["Paris"])
-        XCTAssertEqual(store.search("Wed, 25 Nov 2026", locale: gb).map(\.item.value), ["Paris"])
-        XCTAssertEqual(store.search("2026.11.25(수)", locale: Locale(identifier: "ko")).map(\.item.value), ["Paris"])
-        XCTAssertEqual(store.search("11.24", locale: en).map(\.item.value), ["Tea"])
+        XCTAssertEqual(store.search("2026-11-25", locale: en).map(\.item?.value), ["Paris"])
+        XCTAssertEqual(store.search("Wed, Nov 25, 2026", locale: en).map(\.item?.value), ["Paris"])
+        XCTAssertEqual(store.search("Wed, 25 Nov 2026", locale: gb).map(\.item?.value), ["Paris"])
+        XCTAssertEqual(store.search("2026.11.25(수)", locale: Locale(identifier: "ko")).map(\.item?.value), ["Paris"])
+        XCTAssertEqual(store.search("11.24", locale: en).map(\.item?.value), ["Tea"])
     }
 
     func testSpokenDateAndDisplayedTime() async throws {
@@ -203,11 +222,11 @@ final class LocalizationRuntimeTests: XCTestCase {
                                                                            RecordItem(kind: .word, value: "Çay")])
         let tr = Locale(identifier: "tr_TR")
         let turkish: (ItemKind) -> String = { ["word": "Kelime", "emoji": "Emoji", "place": "Yer", "time": "Saat"][$0.rawValue]! }
-        XCTAssertEqual(store.search("İstanbul", locale: tr, kindLabel: turkish).map(\.item.value), ["İstanbul"])
-        XCTAssertEqual(store.search("istanbul", locale: tr, kindLabel: turkish).map(\.item.value), ["İstanbul"])
-        XCTAssertEqual(store.search("İSTANBUL", locale: tr, kindLabel: turkish).map(\.item.value), ["İstanbul"])
-        XCTAssertEqual(store.search("Kelime", locale: tr, kindLabel: turkish).map(\.item.value), ["Çay"])
-        XCTAssertEqual(store.search("KELİME", locale: tr, kindLabel: turkish).map(\.item.value), ["Çay"])
+        XCTAssertEqual(store.search("İstanbul", locale: tr, kindLabel: turkish).map(\.item?.value), ["İstanbul"])
+        XCTAssertEqual(store.search("istanbul", locale: tr, kindLabel: turkish).map(\.item?.value), ["İstanbul"])
+        XCTAssertEqual(store.search("İSTANBUL", locale: tr, kindLabel: turkish).map(\.item?.value), ["İstanbul"])
+        XCTAssertEqual(store.search("Kelime", locale: tr, kindLabel: turkish).map(\.item?.value), ["Çay"])
+        XCTAssertEqual(store.search("KELİME", locale: tr, kindLabel: turkish).map(\.item?.value), ["Çay"])
     }
 
     func testThaiDeleteWordingNamesTheChosenDay() {

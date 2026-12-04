@@ -23,6 +23,8 @@ demo = {os.path.basename(f)[:-5]: json.load(open(f)) for f in glob.glob(WEB + '/
 site = {os.path.basename(f)[:-5]: json.load(open(f)) for f in glob.glob(WEB + '/site/*.json')}
 weekdays = json.load(open(os.path.join(HERE, 'weekdays.json')))
 NATIVE.update(json.load(open(os.path.join(HERE, 'onboarding.json'))))
+# UX v0.8: 이야기 and the 조각 / moment wording; these win over the web dictionaries.
+NATIVE.update({k: v for k, v in json.load(open(os.path.join(HERE, 'day_story.json'))).items() if not k.startswith('_')})
 keys = set(json.load(open(os.path.join(HERE, 'keys.json'))))
 policies, policy_keys = policy_documents(os.path.join(WEB, '..'))
 
@@ -76,7 +78,8 @@ WEEKDAY = {"weekday.sun": 0, "weekday.mon": 1, "weekday.tue": 2, "weekday.wed": 
 KO_DEFAULT = {"kind.word": "단어", "kind.emoji": "이모지", "kind.place": "장소", "kind.time": "시간",
               "level.day": "일간", "level.records": "기록한 날", "level.month": "월간 달력", "level.year": "연간",
               "weekday.sun": "일", "weekday.mon": "월", "weekday.tue": "화", "weekday.wed": "수",
-              "weekday.thu": "목", "weekday.fri": "금", "weekday.sat": "토"}
+              "weekday.thu": "목", "weekday.fri": "금", "weekday.sat": "토",
+              "story.name": "이야기"}
 
 SPEC = re.compile(r'%(?:\d+\$)?(@|lld|d)')
 

@@ -9,22 +9,12 @@
   "",
   null
  ],
- "선택한 항목 삭제": [
-  "EditorView.stringsdata",
-  "",
-  null
- ],
  "두 번 탭해 날짜를 바꿔요.": [
   "EditorView.stringsdata",
   "",
   null
  ],
  "홈으로, 초안 보관": [
-  "EditorView.stringsdata",
-  "",
-  null
- ],
- "항목 선택": [
   "EditorView.stringsdata",
   "",
   null
@@ -70,21 +60,6 @@
   null
  ],
  "%@ %@": [
-  "EditorView.stringsdata",
-  "",
-  null
- ],
- "항목을 수정했어요.": [
-  "EditorView.stringsdata",
-  "",
-  null
- ],
- "항목을 추가했어요.": [
-  "EditorView.stringsdata",
-  "",
-  null
- ],
- "항목을 삭제했어요.": [
   "EditorView.stringsdata",
   "",
   null
@@ -796,6 +771,111 @@
  ],
  "이 파일을 가져올 수 없어요. 토키핀에서 내보낸 JSON 파일을 선택해 주세요.": [
   "SettingsImportRow.stringsdata",
+  "",
+  null
+ ],
+ "선택한 조각 삭제": [
+  "EditorView.stringsdata",
+  "",
+  null
+ ],
+ "조각 선택": [
+  "EditorView.stringsdata",
+  "",
+  null
+ ],
+ "조각을 삭제했어요.": [
+  "EditorView.stringsdata",
+  "",
+  null
+ ],
+ "조각을 고쳤어요.": [
+  "EditorView.stringsdata",
+  "",
+  null
+ ],
+ "조각을 추가했어요.": [
+  "EditorView.stringsdata",
+  "",
+  null
+ ],
+ "story.name": [
+  "RecordStore.stringsdata",
+  "",
+  null
+ ],
+ "이야기": [
+  "StoryEditorView.stringsdata",
+  "",
+  null
+ ],
+ "이날의 이야기 쓰기": [
+  "DayView.stringsdata",
+  "",
+  null
+ ],
+ "이날의 이야기": [
+  "StoryEditorView.stringsdata",
+  "",
+  null
+ ],
+ "이야기, %@": [
+  "DayView.stringsdata",
+  "",
+  null
+ ],
+ "이야기, %@, %@": [
+  "SearchView.stringsdata",
+  "",
+  null
+ ],
+ "편집하려면 두 번 탭": [
+  "DayView.stringsdata",
+  "",
+  null
+ ],
+ "%lld자, 최대 %lld자": [
+  "StoryEditorView.stringsdata",
+  "",
+  null
+ ],
+ "이날 기록 %lld개와 이야기 삭제": [
+  "ExploreView.stringsdata",
+  "",
+  null
+ ],
+ "조각 %lld개와 이야기 삭제": [
+  "ExploreView.stringsdata",
+  "",
+  null
+ ],
+ "이날 기록 %lld개와 이야기를 삭제했어요.": [
+  "ExploreView.stringsdata",
+  "",
+  null
+ ],
+ "조각 %lld개와 이야기를 삭제했어요.": [
+  "EditorView.stringsdata",
+  "",
+  null
+ ],
+ "이야기 %lld개": [
+  "SettingsImportRow.stringsdata",
+  "",
+  null
+ ],
+ "이야기 닫기, 초안 보관": [
+  "StoryEditorView.stringsdata",
+  "",
+  null
+ ],
+ "이야기 저장": [
+  "StoryEditorView.stringsdata",
+  "",
+  null
+ ],
+ "저장하지 못했어요. 저장 공간을 확인해 주세요.": [
+  "StoryEditorView.stringsdata",
   "",
   null
  ]
