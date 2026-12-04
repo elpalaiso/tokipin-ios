@@ -7,15 +7,19 @@ struct RecordArchive: Codable, Sendable {
         var date: DayKey
         var items: [RecordItem]
         var updatedAt: String
+        /// 이야기 (UX v0.8 §7): written only when the day has one. Absent or null reads as none; any
+        /// other non-string refuses the whole file (the decoder throws).
+        var story: String?
 
-        init(date: DayKey, items: [RecordItem], updatedAt: String) {
+        init(date: DayKey, items: [RecordItem], updatedAt: String, story: String? = nil) {
             self.date = date
             self.items = items
             self.updatedAt = updatedAt
+            self.story = story
         }
 
-        init(date: DayKey, items: [RecordItem], updatedAt: Date) {
-            self.init(date: date, items: items, updatedAt: updatedAt.ISO8601Format())
+        init(date: DayKey, items: [RecordItem], updatedAt: Date, story: String? = nil) {
+            self.init(date: date, items: items, updatedAt: updatedAt.ISO8601Format(), story: story)
         }
 
         init(from decoder: Decoder) throws {
@@ -23,6 +27,7 @@ struct RecordArchive: Codable, Sendable {
             date = try values.decode(DayKey.self, forKey: .date)
             items = try values.decode([RecordItem].self, forKey: .items)
             updatedAt = try values.decode(String.self, forKey: .updatedAt)
+            story = try values.decodeIfPresent(String.self, forKey: .story)
             guard RecordImport.instant(updatedAt) != nil else {
                 throw DecodingError.dataCorruptedError(forKey: .updatedAt, in: values, debugDescription: "Invalid record timestamp")
             }
@@ -33,10 +38,12 @@ struct RecordArchive: Codable, Sendable {
     var days: [Day]
 }
 
+/// A moment that matched, or the day's story (`item` nil, `story` the result line before it is cut).
 struct SearchResult: Identifiable, Hashable {
     let day: DayKey
-    let item: RecordItem
-    var id: String { day.string + item.id.uuidString }
+    let item: RecordItem?
+    var story: String? = nil
+    var id: String { day.string + (item?.id.uuidString ?? "story") }
 }
 
 enum StoreError: Error {
@@ -55,6 +62,10 @@ final class RecordStore {
     private(set) var state: LoadState = .idle
     private(set) var records: [DayKey: [RecordItem]] = [:]
     private(set) var updatedAt: [DayKey: String] = [:]
+    /// 이야기 per day (UX v0.8): only on days with moments, trimmed, line breaks "\n".
+    private(set) var stories: [DayKey: String] = [:]
+    /// Unsaved story text per day, kept apart from the moments' drafts.
+    private(set) var storyDrafts: [DayKey: String] = [:]
     /// Derived from `records`, kept in step on every write so views never scan all days per
     /// frame: days per month (newest first), recorded months and years, earliest day.
     private(set) var monthIndex: [MonthKey: [DayKey]] = [:]
@@ -62,7 +73,7 @@ final class RecordStore {
     private(set) var recordedYears: Set<Int> = []
     private(set) var earliestDay: DayKey?
     /// Lower-cased search text, built on the first search after a change.
-    @ObservationIgnored private var searchIndex: [(day: DayKey, item: RecordItem, text: NSString, date: NSString, label: NSString)]?
+    @ObservationIgnored private var searchIndex: [(day: DayKey, item: RecordItem?, story: String?, text: NSString, date: NSString, label: NSString)]?
     @ObservationIgnored private var searchIndexLocale = ""
     /// Encoded JSON per saved day (see `write`).
     @ObservationIgnored private var dayJSON: [DayKey: Data] = [:]
@@ -78,6 +89,7 @@ final class RecordStore {
         var recordsURL: URL { directory.appendingPathComponent("records.json") }
         var draftURL: URL { directory.appendingPathComponent("draft.json") }
         var draftsURL: URL { directory.appendingPathComponent("drafts.json") }
+        var storyDraftsURL: URL { directory.appendingPathComponent("story-drafts.json") }
     }
     @ObservationIgnored private let files: Files?
     @ObservationIgnored private let defaults: UserDefaults?
@@ -102,6 +114,7 @@ final class RecordStore {
         for day in sample.days where !day.items.isEmpty {
             records[day.date] = day.items
             updatedAt[day.date] = day.updatedAt
+            if let story = day.story.map(DayStory.clean), !story.isEmpty { stories[day.date] = story }
         }
         reindex()
         state = .loaded
@@ -115,7 +128,8 @@ final class RecordStore {
         let recordsURL = files.recordsURL
         let draftURL = files.draftURL
         let draftsURL = files.draftsURL
-        let result: Result<(RecordArchive?, [Draft]), Error> = await Task.detached(priority: .userInitiated) {
+        let storyDraftsURL = files.storyDraftsURL
+        let result: Result<(RecordArchive?, [Draft], [String: String]), Error> = await Task.detached(priority: .userInitiated) {
             do {
                 var archive: RecordArchive?
                 if FileManager.default.fileExists(atPath: recordsURL.path) {
@@ -127,22 +141,31 @@ final class RecordStore {
                 if drafts.isEmpty, let old = (try? Data(contentsOf: draftURL)).flatMap({ try? JSONDecoder.tokipin.decode(Draft.self, from: $0) }) {
                     drafts = [old]
                 }
-                return .success((archive, drafts))
+                let storyDrafts = (try? Data(contentsOf: storyDraftsURL)).flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
+                return .success((archive, drafts, storyDrafts))
             } catch {
                 return .failure(error)
             }
         }.value
 
         switch result {
-        case .success(let (archive, drafts)):
+        case .success(let (archive, drafts, storyDrafts)):
             var records: [DayKey: [RecordItem]] = [:]
             var updated: [DayKey: String] = [:]
+            var stories: [DayKey: String] = [:]
             for day in archive?.days ?? [] where !day.items.isEmpty {
                 records[day.date] = day.items
                 updated[day.date] = day.updatedAt
+                // Kept as written (an imported story may be longer than the limit).
+                if let story = day.story, !story.isEmpty { stories[day.date] = story }
             }
             self.records = records
             self.updatedAt = updated
+            self.stories = stories
+            // A story draft only belongs to a day with moments.
+            self.storyDrafts = Dictionary(uniqueKeysWithValues: storyDrafts.compactMap { key, text in
+                DayKey(string: key).flatMap { records[$0] != nil ? ($0, text) : nil }
+            })
             reindex()
             primeDayJSON()
             // A draft identical to what is saved holds nothing to resume.
@@ -172,22 +195,42 @@ final class RecordStore {
 
     // MARK: Writing
 
-    /// Saves the full item list for a day. An empty list removes the day.
+    /// Saves the full item list for a day. An empty list removes the day, its story and its
+    /// story draft (a story needs at least one moment; the editor asks first, UX v0.8 §5).
     func save(day: DayKey, items: [RecordItem]) throws {
+        try save(day: day, items: items, story: items.isEmpty ? nil : stories[day])
+    }
+
+    /// Saves a day's moments and story together, in one write.
+    private func save(day: DayKey, items: [RecordItem], story: String?) throws {
         guard state == .loaded else { throw StoreError.notLoaded }
         var next = records
         var nextUpdated = updatedAt
+        var nextStories = stories
         if items.isEmpty {
             next[day] = nil
             nextUpdated[day] = nil
+            nextStories[day] = nil
         } else {
             next[day] = items
             nextUpdated[day] = Date().ISO8601Format()
+            nextStories[day] = story
         }
-        try write(next, updated: nextUpdated, changed: [day])
+        try write(next, updated: nextUpdated, stories: nextStories, changed: [day])
         records = next
         updatedAt = nextUpdated
+        stories = nextStories
+        if items.isEmpty, storyDrafts[day] != nil { updateStoryDraft(nil, for: day) }
         reindex(month: day.monthKey)
+    }
+
+    /// Saves or removes (nil) the day's story; the day's updatedAt changes. A day without moments
+    /// takes no story.
+    func saveStory(_ story: String?, for day: DayKey) throws {
+        guard state == .loaded else { throw StoreError.notLoaded }
+        let items = records[day] ?? []
+        guard !items.isEmpty, stories[day] != story else { return }
+        try save(day: day, items: items, story: story)
     }
 
     /// What a whole-day delete removed, kept for 실행 취소.
@@ -198,6 +241,9 @@ final class RecordStore {
         let draft: Draft?
         /// The draft left after the delete; undo only restores `draft` while this is unchanged.
         let draftAfter: Draft?
+        /// The day's story and story draft, which go with its moments (UX v0.8 §5).
+        var story: String? = nil
+        var storyDraft: String? = nil
     }
 
     /// Deletes the day's saved items (Figma 04 "삭제 범위": saved items only; the draft being
@@ -207,6 +253,7 @@ final class RecordStore {
     @discardableResult
     func deleteDay(_ day: DayKey) throws -> DeletedDay {
         let items = records[day] ?? []
+        let story = stories[day], storyDraft = storyDrafts[day]
         try save(day: day, items: [])
         let before = drafts[day]
         let after = before.flatMap { Self.draft($0, without: Set(items.map(\.id))) }
@@ -214,7 +261,7 @@ final class RecordStore {
             drafts[day] = after
             writeDrafts()
         }
-        return DeletedDay(day: day, items: items, draft: before, draftAfter: after)
+        return DeletedDay(day: day, items: items, draft: before, draftAfter: after, story: story, storyDraft: storyDraft)
     }
 
     /// Undo of `deleteDay`: the items, and the draft as it was if nothing has been written in it
@@ -226,7 +273,10 @@ final class RecordStore {
     func restoreDay(_ deleted: DeletedDay) throws {
         // Anything saved on the day since the delete stays, after the restored items.
         let restored = Set(deleted.items.map(\.id))
-        try save(day: deleted.day, items: deleted.items + (records[deleted.day] ?? []).filter { !restored.contains($0.id) })
+        // A story saved on the day since the delete stays; otherwise the deleted one comes back.
+        try save(day: deleted.day, items: deleted.items + (records[deleted.day] ?? []).filter { !restored.contains($0.id) },
+                 story: stories[deleted.day] ?? deleted.story)
+        if storyDrafts[deleted.day] == nil, let storyDraft = deleted.storyDraft { updateStoryDraft(storyDraft, for: deleted.day) }
         let current = drafts[deleted.day]
         func content(_ draft: Draft?) -> Draft? {
             var draft = draft
@@ -264,12 +314,12 @@ final class RecordStore {
     /// Fills the per-day JSON cache off the main thread after loading, so even the first save
     /// re-encodes only the day that changed.
     private func primeDayJSON() {
-        let snapshot = records, updated = updatedAt, version = recordsVersion
+        let snapshot = records, updated = updatedAt, stories = stories, version = recordsVersion
         Task.detached(priority: .utility) {
             let encoder = JSONEncoder()
             var cache: [DayKey: Data] = [:]
             for (day, items) in snapshot {
-                cache[day] = try? encoder.encode(RecordArchive.Day(date: day, items: items, updatedAt: updated[day] ?? Date().ISO8601Format()))
+                cache[day] = try? encoder.encode(RecordArchive.Day(date: day, items: items, updatedAt: updated[day] ?? Date().ISO8601Format(), story: stories[day]))
             }
             await MainActor.run { [cache] in
                 if self.recordsVersion == version && self.dayJSON.isEmpty { self.dayJSON = cache }
@@ -303,7 +353,7 @@ final class RecordStore {
 
     /// Writes the whole archive atomically. Each day's JSON is cached, so saving one day
     /// re-encodes only that day (`changed`; nil = everything) and joins the rest.
-    private func write(_ records: [DayKey: [RecordItem]], updated: [DayKey: String], changed: Set<DayKey>?) throws {
+    private func write(_ records: [DayKey: [RecordItem]], updated: [DayKey: String], stories: [DayKey: String], changed: Set<DayKey>?) throws {
         guard let files else { return }
         if simulateWriteFailure { throw CocoaError(.fileWriteOutOfSpace) }
         try FileManager.default.createDirectory(at: files.directory, withIntermediateDirectories: true)
@@ -315,7 +365,7 @@ final class RecordStore {
             if let cached = cache[day], changed?.contains(day) == false {
                 chunk = cached
             } else {
-                chunk = try encoder.encode(RecordArchive.Day(date: day, items: records[day]!, updatedAt: updated[day] ?? Date().ISO8601Format()))
+                chunk = try encoder.encode(RecordArchive.Day(date: day, items: records[day]!, updatedAt: updated[day] ?? Date().ISO8601Format(), story: stories[day]))
                 cache[day] = chunk
             }
             if index > 0 { data.append(UInt8(ascii: ",")) }
@@ -328,9 +378,9 @@ final class RecordStore {
         recordsVersion += 1
     }
 
-    private static func archive(_ records: [DayKey: [RecordItem]], updated: [DayKey: String]) -> RecordArchive {
+    private static func archive(_ records: [DayKey: [RecordItem]], updated: [DayKey: String], stories: [DayKey: String]) -> RecordArchive {
         RecordArchive(days: records.keys.sorted().map {
-            .init(date: $0, items: records[$0]!, updatedAt: updated[$0] ?? Date().ISO8601Format())
+            .init(date: $0, items: records[$0]!, updatedAt: updated[$0] ?? Date().ISO8601Format(), story: stories[$0])
         })
     }
 
@@ -339,16 +389,21 @@ final class RecordStore {
         guard state == .loaded else { throw StoreError.notLoaded }
         var next: [DayKey: [RecordItem]] = [:]
         var nextUpdated: [DayKey: String] = [:]
+        var nextStories: [DayKey: String] = [:]
         for day in archive.days where !day.items.isEmpty {
             next[day.date] = day.items
             nextUpdated[day.date] = day.updatedAt
+            if let story = day.story.map(DayStory.clean), !story.isEmpty { nextStories[day.date] = story }
         }
-        try write(next, updated: nextUpdated, changed: nil)
+        try write(next, updated: nextUpdated, stories: nextStories, changed: nil)
         records = next
         updatedAt = nextUpdated
+        stories = nextStories
         reindex()
         drafts = [:]
         writeDrafts()
+        storyDrafts = [:]
+        writeStoryDrafts()
     }
 
     // MARK: Draft
@@ -387,6 +442,32 @@ final class RecordStore {
         }
     }
 
+    // MARK: Story draft
+
+    func storyDraft(for day: DayKey) -> String? { storyDrafts[day] }
+
+    /// Stores (an empty text too: a cleared story not yet confirmed) or clears a day's story draft.
+    func updateStoryDraft(_ text: String?, for day: DayKey) {
+        guard storyDrafts[day] != text else { return }
+        storyDrafts[day] = text
+        writeStoryDrafts()
+    }
+
+    private func writeStoryDrafts() {
+        guard let files else { return }
+        do {
+            if storyDrafts.isEmpty {
+                try? FileManager.default.removeItem(at: files.storyDraftsURL)
+            } else {
+                try FileManager.default.createDirectory(at: files.directory, withIntermediateDirectories: true)
+                let byKey = Dictionary(uniqueKeysWithValues: storyDrafts.map { ($0.key.string, $0.value) })
+                try JSONEncoder.tokipin.encode(byKey).write(to: files.storyDraftsURL, options: .atomic)
+            }
+        } catch {
+            // Kept in memory; losing the on-disk copy is not fatal.
+        }
+    }
+
     // MARK: Queries
 
     var isEmpty: Bool { records.isEmpty }
@@ -396,6 +477,8 @@ final class RecordStore {
 
     func items(on day: DayKey) -> [RecordItem] { records[day] ?? [] }
 
+    func story(on day: DayKey) -> String? { stories[day] }
+
     /// Oldest first, from the month index: 기록한 날 reads a month from the 1st down (UX v0.7 §2).
     func days(in month: MonthKey) -> [DayKey] { monthIndex[month] ?? [] }
 
@@ -404,8 +487,11 @@ final class RecordStore {
     func latestDay(in month: MonthKey) -> DayKey? { monthIndex[month]?.last }
 
     /// Matches item text, a kind name ("장소"), or a date ("11.25", "2026.11").
+    /// Stories match like moments, after the day's moments (UX v0.8 §6); `storyLabel` is the story's
+    /// kind name ("이야기"), which lists every story.
     func search(_ query: String, locale: Locale = TimeRules.displayLocale,
-                kindLabel: (ItemKind) -> String = { $0.label }) -> [SearchResult] {
+                kindLabel: (ItemKind) -> String = { $0.label },
+                storyLabel: String = String(localized: "story.name", defaultValue: "이야기")) -> [SearchResult] {
         // One case rule for the query and everything indexed: the app locale's (Turkish İ/ı included).
         let q = Self.searchForm(query.trimmingCharacters(in: .whitespaces), locale: locale)
         guard !q.isEmpty else { return [] }
@@ -413,6 +499,7 @@ final class RecordStore {
         let kind = ItemKind.allCases.first {
             kindLabel($0).compare(q, options: .caseInsensitive, range: nil, locale: locale) == .orderedSame
         }
+        let storyKind = storyLabel.compare(q, options: .caseInsensitive, range: nil, locale: locale) == .orderedSame
         if searchIndex == nil || searchIndexLocale != locale.identifier {
             searchIndexLocale = locale.identifier
             let labeler = DayKey.labeler(locale: locale)
@@ -421,11 +508,15 @@ final class RecordStore {
                 let date = (day.dotted + " " + day.string) as NSString
                 // The date as the app shows and reads it ("Wed, 25 Nov 2026", "Wednesday 25 November 2026").
                 let label = Self.searchForm(labeler(day) + "\n" + spoken.string(from: day.date), locale: locale) as NSString
-                return (records[day] ?? []).map { item in
+                var entries = (records[day] ?? []).map { item in
                     // Times match as stored ("18:45") and as shown ("6:45 PM").
                     let text = item.kind == .time ? item.value + "\n" + item.displayValue : item.value
-                    return (day, item, Self.searchForm(text, locale: locale) as NSString, date, label)
+                    return (day, Optional(item), String?.none, Self.searchForm(text, locale: locale) as NSString, date, label)
                 }
+                if let story = stories[day] {
+                    entries.append((day, nil, story, Self.searchForm(story, locale: locale) as NSString, date, label))
+                }
+                return entries
             }
         }
         var results: [SearchResult] = []
@@ -435,8 +526,10 @@ final class RecordStore {
         for entry in searchIndex! {
             let dateMatch = (datelike && entry.date.range(of: q, options: .literal).location != NSNotFound)
                 || (labelLike && entry.label.range(of: q, options: .literal).location != NSNotFound)
-            if dateMatch || entry.item.kind == kind || entry.text.range(of: q, options: .literal).location != NSNotFound {
-                results.append(SearchResult(day: entry.day, item: entry.item))
+            let kindMatch = entry.item.map { $0.kind == kind } ?? storyKind
+            if dateMatch || kindMatch || entry.text.range(of: q, options: .literal).location != NSNotFound {
+                results.append(SearchResult(day: entry.day, item: entry.item,
+                                            story: entry.story.map { DayStory.snippet($0, query: query, locale: locale) }))
             }
         }
         return results
@@ -471,17 +564,29 @@ final class RecordStore {
         var stamps = updatedAt
         var changed = Set<DayKey>()
         var summary = RecordImportSummary()
+        var nextStories = stories
         for day in backup.days {
             let additions = day.items.filter { !existingIDs.contains($0.id) }
             summary.existing += day.items.count - additions.count
+            var gained = 0
             if drafts[day.date] != nil {
                 summary.draft += additions.count
-                continue
+            } else {
+                gained = additions.count
             }
-            guard !additions.isEmpty else { continue }
-            summary.added += additions.count
+            // UX v0.8 §7: the device's story and story draft win; a story needs a moment.
+            let story = day.story.map(DayStory.clean) ?? ""
+            var storyIn = false
+            if !story.isEmpty, stories[day.date] == nil, storyDrafts[day.date] == nil,
+               (records[day.date]?.count ?? 0) + gained > 0 {
+                summary.stories += 1
+                storyIn = true
+            }
+            guard gained > 0 || storyIn else { continue }
+            summary.added += gained
             guard commit else { continue }
-            next[day.date, default: []].append(contentsOf: additions)
+            if gained > 0 { next[day.date, default: []].append(contentsOf: additions) }
+            if storyIn { nextStories[day.date] = story }
             if let local = stamps[day.date], let localTime = RecordImport.instant(local),
                let importedTime = RecordImport.instant(day.updatedAt) {
                 stamps[day.date] = localTime >= importedTime ? local : day.updatedAt
@@ -491,9 +596,10 @@ final class RecordStore {
             changed.insert(day.date)
         }
         if !changed.isEmpty {
-            try write(next, updated: stamps, changed: changed)
+            try write(next, updated: stamps, stories: nextStories, changed: changed)
             records = next
             updatedAt = stamps
+            stories = nextStories
             reindex()
         }
         return summary
@@ -501,7 +607,7 @@ final class RecordStore {
 
     func exportData() throws -> Data {
         guard !isSample else { throw StoreError.sampleIsPrivate }
-        return try JSONEncoder.tokipin.encode(Self.archive(records, updated: updatedAt))
+        return try JSONEncoder.tokipin.encode(Self.archive(records, updated: updatedAt, stories: stories))
     }
 }
 

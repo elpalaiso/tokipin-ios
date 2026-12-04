@@ -185,7 +185,8 @@ struct ExploreView: View {
             contextActions(request.target)
         }
         .sheet(item: Binding(get: { dayToDelete.map(DayToDelete.init) }, set: { dayToDelete = $0?.day })) { target in
-            DeleteDaySheet(day: target.day, count: store.items(on: target.day).count) {
+            DeleteDaySheet(day: target.day, count: store.items(on: target.day).count,
+                           label: DayStory.deleteDayLabel(story: store.story(on: target.day))) {
                 dayToDelete = nil
                 deleteDay(target.day)
             } cancel: {
@@ -646,7 +647,10 @@ struct ExploreView: View {
     private func deleteDay(_ day: DayKey) {
         do {
             let deleted = try store.deleteDay(day)
-            showUndo(PendingUndo(message: String(localized: "이날 기록 \(deleted.items.count)개를 삭제했어요.")) {
+            let message = deleted.story != nil
+                ? String(localized: "이날 기록 \(deleted.items.count)개와 이야기를 삭제했어요.")
+                : String(localized: "이날 기록 \(deleted.items.count)개를 삭제했어요.")
+            showUndo(PendingUndo(message: message) {
                 do { try store.restoreDay(deleted) } catch { showError(error) }
             })
         } catch {
@@ -654,15 +658,7 @@ struct ExploreView: View {
         }
     }
 
-    private func showUndo(_ undo: PendingUndo) {
-        app.pendingUndo = undo
-        let id = undo.id
-        let app = app
-        Task {
-            try? await Task.sleep(for: .seconds(8))
-            if app.pendingUndo?.id == id { app.pendingUndo = nil }
-        }
-    }
+    private func showUndo(_ undo: PendingUndo) { app.showUndo(undo) }
 
     private func showError(_ error: Error) {
         errorMessage = String(localized: "저장 공간을 확인한 뒤 다시 시도해 주세요.")
@@ -692,16 +688,27 @@ struct DeleteDaySheet: View {
     let day: DayKey
     /// The count the sheet opened with: it does not fall to 0 while the sheet closes after the delete.
     @State private var count: Int
+    /// Fixed when the sheet opens, like the count (UX v0.8 §5).
+    @State private var label: DayStory.DeleteLabel
     let delete: () -> Void
     let cancel: () -> Void
     @AccessibilityFocusState private var cancelFocused: Bool
     @State private var height: CGFloat = 220
 
-    init(day: DayKey, count: Int, delete: @escaping () -> Void, cancel: @escaping () -> Void) {
+    init(day: DayKey, count: Int, label: DayStory.DeleteLabel = .day, delete: @escaping () -> Void, cancel: @escaping () -> Void) {
         self.day = day
         _count = State(initialValue: count)
+        _label = State(initialValue: label)
         self.delete = delete
         self.cancel = cancel
+    }
+
+    private var title: LocalizedStringKey {
+        switch label {
+        case .day: "이날 기록 \(count)개 삭제"
+        case .dayAndStory: "이날 기록 \(count)개와 이야기 삭제"
+        case .momentsAndStory: "조각 \(count)개와 이야기 삭제"
+        }
     }
 
     var body: some View {
@@ -714,7 +721,7 @@ struct DeleteDaySheet: View {
                 .accessibilityLabel(Text(verbatim: day.spokenLabel))
                 .accessibilityAddTraits(.isHeader)
             // v0.5 §5: 삭제 52 high with the trash and the count, 취소 48 below it.
-            GlassCapsuleButton(title: "이날 기록 \(count)개 삭제", systemImage: "trash", tone: .destructive, fullWidth: true,
+            GlassCapsuleButton(title: title, systemImage: "trash", tone: .destructive, fullWidth: true,
                                minHeight: ScreenChrome.deleteButtonHeight, action: delete)
             GlassCapsuleButton(title: "취소", fullWidth: true, foreground: Palette.quietText,
                                minHeight: ScreenChrome.cancelButtonHeight, action: cancel)

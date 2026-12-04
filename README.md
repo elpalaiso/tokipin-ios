@@ -102,7 +102,7 @@ day and item match. 모든 기록 지우기 clears everything for the empty home
 
 ## Data format
 
-Stored at `Application Support/Tokipin/records.json` (atomic writes); unsaved drafts sit next to it in `drafts.json`, one per day (a v0.1 `draft.json` is migrated on load). Export writes the same JSON:
+Stored at `Application Support/Tokipin/records.json` (atomic writes); unsaved drafts sit next to it in `drafts.json`, one per day (a v0.1 `draft.json` is migrated on load), and unsaved 이야기 text in `story-drafts.json` (date → text). Export writes the same JSON:
 
 ```json
 {
@@ -116,13 +116,14 @@ Stored at `Application Support/Tokipin/records.json` (atomic writes); unsaved dr
         { "id": "UUID", "kind": "place", "value": "연남동" },
         { "id": "UUID", "kind": "time", "value": "16:20" },
         { "id": "UUID", "kind": "emoji", "value": "🍊" }
-      ]
+      ],
+      "story": "오후 반차를 내고…"
     }
   ]
 }
 ```
 
-`kind` is one of `word`, `emoji`, `place`, `time`; times are `HH:mm` (24h). Keep this identical on Android so exports are interchangeable.
+`kind` is one of `word`, `emoji`, `place`, `time`; times are `HH:mm` (24h). `story` (UX v0.8 이야기) is optional and written only for days that have one; line breaks are `\n`. Keep this identical on Android so exports are interchangeable.
 
 Settings can import a version 1 JSON export from Tokipin on iOS, Android, or the web. The file is validated and previewed before saving. Existing UUIDs keep their local values. New items append in file order, except on days with unsaved drafts. A repeated import is a no-op, and a failed write preserves the previous journal. Drafts and preferences are kept on the device.
 

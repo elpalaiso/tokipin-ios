@@ -59,6 +59,8 @@ final class AppModel {
     /// Month/year currently in view. Scrolling changes only this, never the selection.
     var focusedMonth: MonthKey = DayKey.today.monthKey
     var editorDay: DayKey?
+    /// The open editor is the day's story, not its moments.
+    var editorIsStory = false
     var editorFocusItem: UUID?
     /// False when the editor is opened with the pencil: existing items show, keyboard stays down.
     var editorStartsWithKeyboard = true
@@ -265,6 +267,24 @@ final class AppModel {
     func openEditor(for day: DayKey, item: UUID? = nil, keyboard: Bool = true) {
         editorFocusItem = item
         editorStartsWithKeyboard = keyboard
+        editorIsStory = false
+        editorDay = day
+    }
+
+    /// Shows the 8 s 실행 취소 notice (whole-day delete, or the last moment with its story).
+    func showUndo(_ undo: PendingUndo) {
+        pendingUndo = undo
+        let id = undo.id
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(8))
+            if self?.pendingUndo?.id == id { self?.pendingUndo = nil }
+        }
+    }
+
+    /// The story's writing screen (UX v0.8 §3) takes the editor's place: same layer, same panes.
+    func openStory(for day: DayKey) {
+        editorFocusItem = nil
+        editorIsStory = true
         editorDay = day
     }
 }

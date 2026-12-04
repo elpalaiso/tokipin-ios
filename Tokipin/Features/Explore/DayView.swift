@@ -263,6 +263,40 @@ struct DayBody: View {
             ForEach(items) { item in
                 row(item)
             }
+            storyRow(itemCount: items.count)
+        }
+    }
+
+    /// 이야기 below the last moment (UX v0.8 §2): the dim "이날의 이야기 쓰기" or the whole story,
+    /// smaller than the moments, line breaks kept, never cut. Either opens the writing screen.
+    @ViewBuilder
+    private func storyRow(itemCount: Int) -> some View {
+        let story = store.story(on: day)
+        let entry = DayStory.entry(itemCount: itemCount, story: story, draft: store.storyDraft(for: day))
+        if entry.row != .none {
+            let highlighted = app.searchHighlight == DayStory.searchHighlightID
+            Button { app.openStory(for: day) } label: {
+                Group {
+                    if let story {
+                        StoryText(text: story, opacity: DayStory.storyOpacity)
+                    } else {
+                        StoryText(text: String(localized: "이날의 이야기 쓰기"), opacity: DayStory.promptOpacity)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: story == nil ? .leading : .topLeading)
+                .padding(.leading, 6)
+                .padding(.vertical, highlighted ? 6 : 0)
+                .background(highlighted ? Color.white.opacity(0.08) : .clear)
+                .overlay(alignment: .leading) {
+                    if highlighted { Rectangle().fill(Palette.secondary).frame(width: 2) }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.top, DayStory.gapAfterLastMoment - (story == nil ? 10 : 0))
+            .accessibilityLabel(story.map { Text("이야기, \($0)") } ?? Text("이날의 이야기 쓰기"))
+            .accessibilityHint(story == nil ? Text("") : Text("편집하려면 두 번 탭"))
+            .accessibilityIdentifier("day.story")
         }
     }
 
@@ -288,6 +322,24 @@ struct DayBody: View {
             Rectangle().fill(Palette.line).frame(height: 1)
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Story text at 16 with the design's 27 line height (scaled with the text size).
+private struct StoryText: View {
+    let text: String
+    let opacity: Double
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let font = BrandFont.uiFont(DayStory.textSize, scaling: .full,
+                                    compatibleWith: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize)))
+        Text(verbatim: text)
+            .brandFont(DayStory.textSize, scaling: .full)
+            .lineSpacing(max(0, DayStory.lineHeight * font.pointSize / DayStory.textSize - font.lineHeight))
+            .foregroundStyle(Palette.primary.opacity(opacity))
+            .fixedSize(horizontal: false, vertical: true)
+            .multilineTextAlignment(.leading)
     }
 }
 
