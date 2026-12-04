@@ -46,9 +46,9 @@ enum BrandFont {
 
     /// How far text follows the system text size.
     enum Scaling {
-        /// The calendars (year, month, the week rail, the date picker) and the month rail: grows up
-        /// to `limitCategory` and no further, so their fixed grids hold. A temporary guard that
-        /// stage 3 lifts (tokipin `native-spec/proposals/calendar-large-text.md`).
+        /// The editor's date picker sheet: grows up to `limitCategory` and no further, so its fixed
+        /// grid holds. The other calendars follow every size since UX v0.9 (large text stage 3);
+        /// the picker stays limited until it is checked on a device.
         case limited
         /// Everything else that is not a bar: records, sheets and their buttons, search, settings.
         /// Follows every system size; the automatic screen checks (`LayoutAuditTests`) cover it.
@@ -162,7 +162,7 @@ private struct BrandFontModifier: ViewModifier {
 
 extension View {
     /// The brand font at `size`. Text follows every system text size unless `scaling` says
-    /// otherwise; only the calendars and the month rail are `.limited` (UX v0.6 §1, stage 2).
+    /// otherwise; only the date picker's calendar is `.limited` (UX v0.9 §1).
     func brandFont(_ size: CGFloat, _ weight: Font.Weight = .regular, relativeTo style: UIFont.TextStyle = .body,
                    scaling: BrandFont.Scaling = .full, fileID: StaticString = #fileID, line: UInt = #line) -> some View {
         #if DEBUG

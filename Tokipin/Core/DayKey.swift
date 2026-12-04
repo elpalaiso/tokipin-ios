@@ -85,6 +85,19 @@ struct DayKey: Hashable, Comparable, Identifiable, Sendable {
         adding(days: -column(firstWeekday: firstWeekday))
     }
 
+    /// The shortest weekday names in the app language (one letter where it has them), Sunday
+    /// first: the month view's weekday row when the short names no longer fit (UX v0.9 §3).
+    static var veryShortWeekdaySymbols: [String] {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = TimeRules.displayLocale
+        return calendar.veryShortStandaloneWeekdaySymbols
+    }
+
+    static func orderedVeryShortWeekdaySymbols(firstWeekday: Int = DayKey.deviceFirstWeekday) -> [String] {
+        let symbols = veryShortWeekdaySymbols
+        return (0..<7).map { symbols[($0 + firstWeekday - 1) % 7] }
+    }
+
     /// Weekday names in display order for the given week start.
     static func orderedWeekdaySymbols(firstWeekday: Int = DayKey.deviceFirstWeekday) -> [String] {
         let symbols = weekdaySymbols

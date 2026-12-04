@@ -10,6 +10,7 @@ struct YearView: View {
     @State private var didInitialScroll = false
     /// Width of the pane (or column) the year view is drawn in.
     @State private var paneWidth: CGFloat = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         content.onGeometryChange(for: CGFloat.self) { $0.size.width } action: { paneWidth = $0 }
@@ -97,16 +98,17 @@ struct YearView: View {
             // the selected-month focus and the per-day dots below.
             HStack(alignment: .top, spacing: 5) {
                 Text(String(year))
-                    .brandFont(30, .medium, scaling: .limited)
+                    .brandFont(30, .medium)
                     .foregroundStyle(Palette.primary)
                 if recordedYears.contains(year) { SummaryDot(size: 6).padding(.top, 8) }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(recordedYears.contains(year) ? Text("\(MonthKey.spokenYear(year)), 기록 있음") : Text(verbatim: MonthKey.spokenYear(year)))
             .accessibilityAddTraits(.isHeader)
+            let days = miniDays
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: columns), spacing: 16) {
                 ForEach(1...12, id: \.self) { month in
-                    MiniMonth(month: MonthKey(year: year, month: month))
+                    MiniMonth(month: MonthKey(year: year, month: month), days: days.mode, cell: days.cell)
                 }
             }
         }
@@ -116,6 +118,17 @@ struct YearView: View {
 
     /// Four months a row from a 560pt pane, three below (v0.4 §2), whatever the size class.
     private var columns: Int { Adaptive.yearColumns(paneWidth: paneWidth) }
+
+    /// Numbers or dots for every small month (UX v0.9 §2): one day column of a tile against the
+    /// widest day number at the current text size. Pane padding 16 and card padding 14 each side,
+    /// 10 between tiles, 6 inside a tile.
+    private var miniDays: (mode: CalendarText.MiniDays, cell: CGFloat) {
+        let grid = max(0, paneWidth - 32 - 28)
+        let tile = (grid - 10 * CGFloat(columns - 1)) / CGFloat(columns)
+        let cell = max(0, tile - 12) / 7
+        let number = CalendarText.widestDayNumber(CalendarText.font(MiniMonth.daySize, .bold, typeSize))
+        return (CalendarText.miniMonthDays(cellWidth: cell, numberWidth: number), cell)
+    }
 }
 
 /// Small dot next to a year or month title meaning "has records".
@@ -130,6 +143,11 @@ struct MiniMonth: View {
     @Environment(RecordStore.self) private var store
     @Environment(AppModel.self) private var app
     let month: MonthKey
+    var days: CalendarText.MiniDays = .numbers
+    /// One day column, for the dots' square cells.
+    var cell: CGFloat = 0
+
+    static let daySize: CGFloat = 7
 
     var body: some View {
         let recorded = Set(store.days(in: month).map(\.day))
@@ -146,16 +164,22 @@ struct MiniMonth: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .top, spacing: 3) {
                     Text("\(month.month)")
-                        .brandFont(15, .medium, scaling: .limited)
+                        .brandFont(15, .medium)
                         .foregroundStyle(Palette.primary)
+                        // Last resort only: a name wider than its tile at the largest sizes.
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                     if !recorded.isEmpty { SummaryDot(size: 4).padding(.top, 5) }
                 }
+                if days == .dots {
+                    dots(recorded: recorded)
+                } else {
                 Grid(horizontalSpacing: 0, verticalSpacing: 1) {
                     ForEach(Array(month.weeks().enumerated()), id: \.offset) { _, week in
                         GridRow {
                             ForEach(Array(week.enumerated()), id: \.offset) { _, day in
                                 Text(day.map(String.init) ?? "")
-                                    .brandFont(7, day.map { recorded.contains($0) } == true ? .bold : .regular, scaling: .limited)
+                                    .brandFont(Self.daySize, day.map { recorded.contains($0) } == true ? .bold : .regular)
                                     .foregroundStyle(day.map { recorded.contains($0) } == true ? Palette.primary : Palette.secondary.opacity(0.75))
                                     .frame(maxWidth: .infinity)
                                     .overlay(alignment: .bottom) {
@@ -166,6 +190,7 @@ struct MiniMonth: View {
                             }
                         }
                     }
+                }
                 }
             }
             .padding(6)
@@ -186,6 +211,37 @@ struct MiniMonth: View {
         .modifier(PinchTargetIf(enabled: inRange, target: .month(month)))
         .accessibilityLabel(inRange ? Text("\(month.spokenLabel), 기록한 날 \(recorded.count)일") : Text("\(month.spokenLabel), 범위 밖"))
         .accessibilityAddTraits(isFocused ? .isSelected : [])
+    }
+}
+
+extension MiniMonth {
+    /// Y-C (UX v0.9 §2): each day a square of the column width with a dot in its middle, larger
+    /// and in Focus for a recorded day.
+    func dots(recorded: Set<Int>) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(month.weeks().enumerated()), id: \.offset) { _, week in
+                HStack(spacing: 0) {
+                    ForEach(Array(week.enumerated()), id: \.offset) { _, day in
+                        Group {
+                            if let day {
+                                if recorded.contains(day) {
+                                    Circle().fill(Palette.focus)
+                                        .frame(width: CalendarText.recordedDot, height: CalendarText.recordedDot)
+                                } else {
+                                    Circle().fill(Palette.secondary.opacity(CalendarText.otherDotOpacity))
+                                        .frame(width: CalendarText.otherDot, height: CalendarText.otherDot)
+                                }
+                            } else {
+                                Color.clear
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .frame(height: max(cell, CalendarText.recordedDot))
+                    }
+                }
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 
