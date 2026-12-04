@@ -266,7 +266,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "장소와 캘린더에 접근하나요?"
+            "value" : "기기의 위치 정보나 캘린더에 접근하나요?"
           }
         },
         "pt-BR" : {
@@ -315,6 +315,112 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "會存取我的位置或行事曆嗎？"
+          }
+        }
+      }
+    },
+    "Effective date · November 30, 2026" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gültig ab · 30. November 2026"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effective date · November 30, 2026"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fecha de entrada en vigor · 30 de noviembre de 2026"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fecha de entrada en vigor · 30 de noviembre de 2026"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date d’entrée en vigueur · 30 novembre 2026"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रभावी तिथि · 30 नवंबर 2026"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanggal berlaku · 30 November 2026"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "施行日 · 2026年11月30日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시행일 · 2026년 11월 30일"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data de vigência · 30 de novembro de 2026"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата вступления в силу · 30 ноября 2026 г."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "วันที่มีผลบังคับใช้ · 30 พฤศจิกายน 2569"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yürürlük tarihi · 30 Kasım 2026"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngày có hiệu lực · 30 tháng 11 năm 2026"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生效日期 · 2026年11月30日"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生效日期 · 2026年11月30日"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生效日期 · 2026年11月30日"
           }
         }
       }
@@ -531,72 +637,72 @@
         }
       }
     },
-    "Find a note in the calendar or through search. You can delete one item or everything you saved for that day. Your notes stay on your device until you delete them or clear the app’s data. Clearing app data removes both notes and drafts from that device." : {
+    "Find a note in the calendar or through search. You can delete one moment or everything you saved for that day. Your notes stay on your device until you delete them or clear the app’s data. Clearing app data removes both notes and drafts from that device." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Über den Kalender oder die Suche findest du deine Notizen. Du kannst ein einzelnes Element oder die ganze Notiz eines Tages löschen. Deine Notizen bleiben auf dem Gerät, bis du sie löschst oder die App-Daten entfernst. Wenn du die App-Daten löschst, werden auch alle Notizen und Entwürfe auf diesem Gerät gelöscht."
+            "value" : "Über den Kalender oder die Suche findest du deine Notizen. Du kannst einen einzelnen Moment oder die ganze Notiz eines Tages löschen. Deine Notizen bleiben auf dem Gerät, bis du sie löschst oder die App-Daten entfernst. Wenn du die App-Daten löschst, werden auch alle Notizen und Entwürfe auf diesem Gerät gelöscht."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Find a note in the calendar or through search. You can delete one item or everything you saved for that day. Your notes stay on your device until you delete them or clear the app’s data. Clearing app data removes both notes and drafts from that device."
+            "value" : "Find a note in the calendar or through search. You can delete one moment or everything you saved for that day. Your notes stay on your device until you delete them or clear the app’s data. Clearing app data removes both notes and drafts from that device."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puedes consultar tus notas en el calendario o buscarlas y borrar un elemento o todas las notas de un día. Se conservan hasta que las elimines o borres los datos de la app. Al borrar esos datos, también se eliminan las notas y los borradores de ese dispositivo."
+            "value" : "Puedes consultar tus notas en el calendario o buscarlas y borrar un momento o todas las notas de un día. Se conservan hasta que las elimines o borres los datos de la app. Al borrar esos datos, también se eliminan las notas y los borradores de ese dispositivo."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puedes consultar tus notas en el calendario o buscarlas y borrar un elemento o todas las notas de un día. Se conservan hasta que las elimines o borres los datos de la app. Al borrar esos datos, también se eliminan las notas y los borradores de ese dispositivo."
+            "value" : "Puedes consultar tus notas en el calendario o buscarlas y borrar un momento o todas las notas de un día. Se conservan hasta que las elimines o borres los datos de la app. Al borrar esos datos, también se eliminan las notas y los borradores de ese dispositivo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retrouvez une note dans le calendrier ou grâce à la recherche. Vous pouvez en supprimer un seul élément ou effacer toute la note du jour. Vos notes restent sur l’appareil jusqu’à ce que vous les supprimiez ou que vous effaciez les données de l’application. Effacer ces données supprime les notes et les brouillons de cet appareil."
+            "value" : "Retrouvez une note dans le calendrier ou grâce à la recherche. Vous pouvez en supprimer un seul moment ou effacer toute la note du jour. Vos notes restent sur l’appareil jusqu’à ce que vous les supprimiez ou que vous effaciez les données de l’application. Effacer ces données supprime les notes et les brouillons de cet appareil."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आप कैलेंडर या खोज से नोट देखकर एक चीज़ या पूरे दिन के नोट मिटा सकते हैं। जब तक आप नोट नहीं मिटाते या अपने डिवाइस से ऐप का डेटा साफ़ नहीं करते, वे सहेजे रहते हैं। ऐप का डेटा साफ़ करने पर उस डिवाइस के नोट और ड्राफ़्ट दोनों मिट जाते हैं।"
+            "value" : "आप कैलेंडर या खोज से नोट देखकर एक पल या पूरे दिन के नोट मिटा सकते हैं। जब तक आप नोट नहीं मिटाते या अपने डिवाइस से ऐप का डेटा साफ़ नहीं करते, वे सहेजे रहते हैं। ऐप का डेटा साफ़ करने पर उस डिवाइस के नोट और ड्राफ़्ट दोनों मिट जाते हैं।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kamu dapat menemukan catatan melalui kalender atau pencarian, lalu menghapus satu item atau semua catatan dalam satu hari. Catatan tersimpan hingga kamu menghapusnya atau menghapus data aplikasi dari perangkat. Menghapus data aplikasi akan menghapus catatan dan draf pada perangkat tersebut."
+            "value" : "Anda dapat menemukan catatan melalui kalender atau pencarian, lalu menghapus satu momen atau semua catatan dalam satu hari. Catatan tersimpan hingga Anda menghapusnya atau menghapus data aplikasi dari perangkat. Menghapus data aplikasi akan menghapus catatan dan draf pada perangkat tersebut."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "カレンダーや検索から記録を確認し、項目をひとつずつ、または1日分まとめて削除できます。記録は、ご自身で削除するか、端末でアプリのデータを消去するまで保存されます。アプリのデータを消去すると、その端末の記録と下書きが削除されます。"
+            "value" : "カレンダーや検索から記録を確認し、ひとこまずつ、または1日分まとめて削除できます。記録は、ご自身で削除するか、端末でアプリのデータを消去するまで保存されます。アプリのデータを消去すると、その端末の記録と下書きが削除されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "달력이나 검색에서 기록을 확인하고 항목 하나 또는 하루 전체를 지울 수 있어요. 직접 지우거나 기기에서 앱 데이터를 삭제할 때까지 기록을 보관해요. 앱 데이터를 삭제하면 그 기기의 기록과 초안이 함께 지워져요."
+            "value" : "달력이나 검색에서 기록을 확인하고 조각 하나 또는 하루 전체를 지울 수 있어요. 직접 지우거나 기기에서 앱 데이터를 삭제할 때까지 기록을 보관해요. 앱 데이터를 삭제하면 그 기기의 기록과 초안이 함께 지워져요."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você pode encontrar suas anotações no calendário ou pela busca e excluir um item ou todas as anotações de um dia. Elas ficam guardadas até você excluí-las ou limpar os dados do app. Ao limpar esses dados, você também apaga as anotações e os rascunhos daquele dispositivo."
+            "value" : "Você pode encontrar suas anotações no calendário ou pela busca e excluir um momento ou todas as anotações de um dia. Elas ficam guardadas até você excluí-las ou limpar os dados do app. Ao limpar esses dados, você também apaga as anotações e os rascunhos daquele dispositivo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Найдите запись в календаре или через поиск. Вы можете удалить один элемент или всё, что сохранили за день. Записи остаются на устройстве, пока вы сами не удалите их или не очистите данные приложения. При очистке данных удаляются и записи, и черновики на этом устройстве."
+            "value" : "Найдите запись в календаре или через поиск. Вы можете удалить один момент или всё, что сохранили за день. Записи остаются на устройстве, пока вы сами не удалите их или не очистите данные приложения. При очистке данных удаляются и записи, и черновики на этом устройстве."
           }
         },
         "th" : {
@@ -608,31 +714,31 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notlarını takvimde görebilir veya arayarak bulabilirsin. Tek bir öğeyi ya da bir güne ait tüm notları silebilirsin. Notların, onları silene veya uygulama verilerini temizleyene kadar cihazında kalır. Uygulama verilerini temizlediğinde o cihazdaki notların ve taslakların da silinir."
+            "value" : "Notlarınızı takvimde görebilir veya arayarak bulabilirsiniz. Tek bir anı ya da bir güne ait tüm notları silebilirsiniz. Notlarınız, siz onları silene veya uygulama verilerini temizleyene kadar cihazınızda kalır. Uygulama verilerini temizlediğinizde o cihazdaki notlarınız ve taslaklarınız da silinir."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bạn có thể tìm ghi chú qua lịch hoặc chức năng tìm kiếm rồi xóa từng mục hoặc cả ngày. Ghi chú được lưu cho đến khi bạn xóa chúng hoặc xóa dữ liệu ứng dụng trên thiết bị. Khi xóa dữ liệu ứng dụng, cả ghi chú lẫn bản nháp trên thiết bị đó đều bị xóa."
+            "value" : "Bạn có thể tìm ghi chú qua lịch hoặc chức năng tìm kiếm rồi xóa từng khoảnh khắc hoặc toàn bộ ghi chú của ngày đó. Ghi chú được lưu cho đến khi bạn xóa chúng hoặc xóa dữ liệu ứng dụng trên thiết bị. Khi xóa dữ liệu ứng dụng, cả ghi chú lẫn bản nháp trên thiết bị đó đều bị xóa."
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你可透過月曆或搜尋查看記錄，刪除單一項目或一整天的記錄。記錄會保留至你自行刪除，或清除裝置上的應用程式資料。清除應用程式資料會一併刪除該裝置上的記錄及草稿。"
+            "value" : "你可透過月曆或搜尋查看記錄，刪除單一片段或一整天的記錄。記錄會保留至你自行刪除，或清除裝置上的應用程式資料。清除應用程式資料會一併刪除該裝置上的記錄及草稿。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你可以通过日历或搜索查看记录，删除单个项目或一整天的记录。记录会一直保存到你主动删除或清除设备上的应用数据为止。清除应用数据会同时删除该设备上的记录和草稿。"
+            "value" : "你可以通过日历或搜索查看记录，删除单个片段或一整天的记录。记录会一直保存到你主动删除或清除设备上的应用数据为止。清除应用数据会同时删除该设备上的记录和草稿。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你可以透過月曆或搜尋查看紀錄，刪除單一項目或一整天的紀錄。紀錄會保留到你自行刪除，或清除裝置上的 App 資料為止。清除 App 資料會一併刪除該裝置上的紀錄與草稿。"
+            "value" : "你可以透過月曆或搜尋查看紀錄，刪除單一片段或一整天的紀錄。紀錄會保留到你自行刪除，或清除裝置上的 App 資料為止。清除 App 資料會一併刪除該裝置上的紀錄與草稿。"
           }
         }
       }
@@ -743,7 +849,7 @@
         }
       }
     },
-    "Google uses your IP address to determine an approximate location and discards the address before logging it. Statistics pass through a nearby collection center and may be processed on servers abroad. Turning sharing off stops future collection. Event data is retained for 2 months and data linked to the user identifier for 14 months after the last activity. These periods do not apply to standard aggregate reports." : {
+    "Google uses your IP address to estimate your general location, then discards the address without logging it. Statistics pass through a nearby collection center and may be processed on servers abroad. Turning sharing off stops future collection. Event data is retained for 2 months and data linked to the user identifier for 14 months after the last activity. These periods do not apply to standard aggregate reports." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -754,7 +860,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Google uses your IP address to determine an approximate location and discards the address before logging it. Statistics pass through a nearby collection center and may be processed on servers abroad. Turning sharing off stops future collection. Event data is retained for 2 months and data linked to the user identifier for 14 months after the last activity. These periods do not apply to standard aggregate reports."
+            "value" : "Google uses your IP address to estimate your general location, then discards the address without logging it. Statistics pass through a nearby collection center and may be processed on servers abroad. Turning sharing off stops future collection. Event data is retained for 2 months and data linked to the user identifier for 14 months after the last activity. These periods do not apply to standard aggregate reports."
           }
         },
         "es" : {
@@ -778,7 +884,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Google आपके IP पते से आपके क्षेत्र का अनुमान लगाता है और पता लॉग में दर्ज करने से पहले ही हटा देता है। आँकड़े पास के संग्रह केंद्र से होकर जाते हैं और विदेश में स्थित सर्वरों पर संसाधित किए जा सकते हैं। साझा करना बंद करने पर आगे आँकड़े इकट्ठे नहीं किए जाते। इवेंट का डेटा 2 महीने तक रखा जाता है। उपयोगकर्ता आईडी से जुड़ा डेटा आखिरी गतिविधि के बाद 14 महीने तक रखा जाता है। ये अवधि कुल आँकड़ों पर आधारित मानक रिपोर्टों पर लागू नहीं होती हैं।"
+            "value" : "Google आपके IP पते से आपके क्षेत्र का अनुमान लगाता है और पता लॉग में दर्ज करने से पहले ही हटा देता है। आँकड़े पास के संग्रह केंद्र से होकर जाते हैं और विदेश में स्थित सर्वरों पर संसाधित किए जा सकते हैं। साझा करना बंद करने पर आगे आँकड़े इकट्ठे नहीं किए जाते। इवेंट का डेटा 2 महीने तक रखा जाता है। उपयोगकर्ता आईडी से जुड़ा डेटा आखिरी गतिविधि के बाद 14 महीने तक रखा जाता है। ये अवधियाँ कुल आँकड़ों पर आधारित मानक रिपोर्टों पर लागू नहीं होतीं।"
           }
         },
         "id" : {
@@ -978,7 +1084,7 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Cómo se guardan y se borran las notas?"
+            "value" : "¿Cuánto tiempo se conservan mis notas y cómo puedo borrarlas?"
           }
         },
         "fr" : {
@@ -1020,7 +1126,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сколько хранятся записи и как их удалить?"
+            "value" : "Как долго хранятся записи и как их удалить?"
           }
         },
         "th" : {
@@ -1208,7 +1314,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di pengaturan, kamu bisa mengekspor catatan sebagai file JSON. File itu tetap ada meski catatannya dihapus dari aplikasi. Kamu bisa mengelolanya di tempat file itu disimpan. Tokipin tidak menyediakan sinkronisasi melalui akun. Apakah catatan disertakan saat perangkat dicadangkan atau dipulihkan bergantung pada sistem operasi dan pengaturan cadangan aplikasi."
+            "value" : "Di pengaturan, Anda dapat mengekspor catatan sebagai file JSON. File itu tetap ada meski catatannya dihapus dari aplikasi. Anda dapat mengelolanya di tempat file itu disimpan. Tokipin tidak menyediakan sinkronisasi melalui akun. Apakah catatan disertakan saat perangkat dicadangkan atau dipulihkan bergantung pada sistem operasi dan pengaturan cadangan aplikasi."
           }
         },
         "ja" : {
@@ -1244,7 +1350,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kaydettiğin notları ayarlardan JSON dosyası olarak dışa aktarabilirsin. Uygulamadaki notları silsen bile dosya kaydettiğin yerde kalır. Dosyayı oradan yönetebilirsin. Tokipin, notları bir hesap aracılığıyla eşitlemez. Notlarının cihaz yedeğine dahil edilip geri yüklenebilmesi, işletim sistemine ve uygulamanın yedekleme ayarlarına bağlıdır."
+            "value" : "Kaydettiğiniz notları ayarlardan JSON dosyası olarak dışa aktarabilirsiniz. Uygulamadaki notları silseniz bile dosya kaydettiğiniz yerde kalır. Dosyayı oradan yönetebilirsiniz. Tokipin, notları bir hesap aracılığıyla eşitlemez. Notlarınızın cihaz yedeğine dahil edilip geri yüklenebilmesi, işletim sistemine ve uygulamanın yedekleme ayarlarına bağlıdır."
           }
         },
         "vi" : {
@@ -1591,112 +1697,6 @@
         }
       }
     },
-    "Revised draft · November 27, 2026" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Überarbeiteter Entwurf · 27. November 2026"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revised draft · November 27, 2026"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Borrador revisado · 27 de noviembre de 2026"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Borrador revisado · 27 de noviembre de 2026"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projet révisé · 27 novembre 2026"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "संशोधित मसौदा · 27 नवंबर 2026"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Draf revisi · 27 November 2026"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "改定案 · 2026年11月27日"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "개정안 · 2026년 11월 27일"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Versão preliminar revisada · 27 de novembro de 2026"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Проект новой редакции · 27 ноября 2026 г."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ฉบับร่างที่ปรับปรุงแล้ว · 27 พฤศจิกายน 2569"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gözden geçirilmiş taslak · 27 Kasım 2026"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dự thảo sửa đổi · ngày 27 tháng 11 năm 2026"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "修訂草案 · 2026年11月27日"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "修订草案 · 2026年11月27日"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "修訂草案 · 2026年11月27日"
-          }
-        }
-      }
-    },
     "Rights to your notes" : {
       "localizations" : {
         "de" : {
@@ -1774,7 +1774,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notların üzerindeki hakların"
+            "value" : "Notlarınız üzerindeki haklarınız"
           }
         },
         "vi" : {
@@ -2050,7 +2050,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कोरिया गणराज्य में स्थित Stepzu, Tokipin ऐप और वेब डेमो का संचालन करता है। आपकी निजी डायरी आपके डिवाइस पर रहती है। इस नीति में बताया गया है कि हम आपके चुने हुए उपयोग के आँकड़ों और आपके भेजे ईमेल का इस्तेमाल कैसे करते हैं।"
+            "value" : "कोरिया गणराज्य में स्थित Stepzu, Tokipin ऐप और वेब डेमो का संचालन करता है। आपकी निजी डायरी आपके डिवाइस पर रहती है। इस नीति में बताया गया है कि हम आपके भेजे गए ईमेल और आपकी सहमति से साझा किए गए ऐप उपयोग के आँकड़ों को कैसे संभालते हैं।"
           }
         },
         "id" : {
@@ -2068,7 +2068,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "대한민국의 Stepzu가 Tokipin 앱과 웹 체험을 운영해요. 개인 기록은 기기에 보관해요. 선택한 사용 통계와 직접 보낸 문의 메일은 아래와 같이 처리해요."
+            "value" : "대한민국의 Stepzu가 Tokipin 앱과 웹 체험을 운영해요. 개인 기록은 기기에 보관해요. 공유를 켰을 때 수집하는 앱 사용 통계와 직접 보낸 문의 메일은 아래와 같이 처리해요."
           }
         },
         "pt-BR" : {
@@ -2728,7 +2728,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tokipin notlarını bir hesap aracılığıyla eşitlemez. Cihazını değiştirmeden veya uygulama verilerini temizlemeden önce, saklamak istediğin notları ayarlardan JSON dosyası olarak dışa aktar."
+            "value" : "Tokipin notlarınızı bir hesap aracılığıyla eşitlemez. Cihazınızı değiştirmeden veya uygulama verilerini temizlemeden önce, saklamak istediğiniz notları ayarlardan JSON dosyası olarak dışa aktarın."
           }
         },
         "vi" : {
@@ -2798,7 +2798,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aplikasi menyimpan kata, emoji, tempat, dan waktu yang kamu masukkan, beserta tanggal catatan dan urutan isinya. Informasi ini dan drafmu memungkinkan kamu terus menulis saat offline serta mencari dan mengedit catatan berdasarkan tanggal."
+            "value" : "Aplikasi menyimpan kata, emoji, tempat, dan waktu yang Anda masukkan, beserta tanggal catatan dan urutan isinya. Informasi ini dan draf Anda memungkinkan Anda terus menulis saat offline serta mencari dan mengedit catatan berdasarkan tanggal."
           }
         },
         "ja" : {
@@ -2834,7 +2834,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eklediğin kelimeler, emojiler, yerler ve saatlerle birlikte notun tarihi ve öğelerin sırası saklanır. Bu bilgiler ve taslakların sayesinde çevrimdışıyken yazmaya devam edebilir, notlarını tarihe göre bulup düzenleyebilirsin."
+            "value" : "Eklediğiniz kelimeler, emojiler, yerler ve saatlerle birlikte notun tarihi ve öğelerin sırası saklanır. Bu bilgiler ve taslaklarınız sayesinde çevrimdışıyken yazmaya devam edebilir, notlarınızı tarihe göre bulup düzenleyebilirsiniz."
           }
         },
         "vi" : {
@@ -2916,7 +2916,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "앱 사용 통계 공유는 처음에는 꺼져 있어요. 예시 달력을 마치고 내 기록을 시작할 때 선택할 수 있어요. 거절해도 모든 기록 기능을 쓸 수 있고, 설정에서 언제든 켜거나 끌 수 있어요."
+            "value" : "앱 사용 통계 공유는 처음에는 꺼져 있어요. 예시 달력 둘러보기를 마치고 내 기록을 시작할 때 공유할지 선택할 수 있어요. 거절해도 모든 기록 기능을 쓸 수 있고, 설정에서 언제든 켜거나 끌 수 있어요."
           }
         },
         "pt-BR" : {
@@ -3434,7 +3434,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tanpa mendaftar, kamu dapat mencatat kata, emoji, tempat, dan waktu dalam urutan apa pun. Lihat catatan berdasarkan tahun, bulan, hari yang berisi catatan, atau satu hari tertentu. Kamu juga dapat mencari, mengedit, dan menghapusnya."
+            "value" : "Tanpa mendaftar, Anda dapat mencatat kata, emoji, tempat, dan waktu dalam urutan apa pun. Lihat catatan berdasarkan tahun, bulan, hari yang berisi catatan, atau satu hari tertentu. Anda juga dapat mencari, mengedit, dan menghapusnya."
           }
         },
         "ja" : {
@@ -3470,7 +3470,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hesap açmadan kelimeleri, emojileri, yerleri ve saatleri istediğin sırayla kaydedebilirsin. Takvimde bir güne, not aldığın günlere, bir aya ya da tüm yıla bakabilirsin. Ayrıca notlarını arayabilir, düzenleyebilir veya silebilirsin."
+            "value" : "Hesap açmadan kelimeleri, emojileri, yerleri ve saatleri istediğiniz sırayla kaydedebilirsiniz. Takvimde bir günü, yalnızca not aldığınız günleri, bir ayı veya tüm yılı görüntüleyebilirsiniz. Ayrıca notlarınızı arayabilir, düzenleyebilir veya silebilirsiniz."
           }
         },
         "vi" : {
@@ -3564,7 +3564,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В приложении вы можете изучить пробный календарь и потренироваться добавлять записи. Когда вы начнёте свой дневник, откроется пустой календарь. Пробные записи в него не переносятся. Обновление страницы веб-демоверсии удаляет добавленные в ней записи. Чтобы их сохранить, предварительно экспортируйте файл JSON в настройках."
+            "value" : "В приложении вы можете изучить пробный календарь и потренироваться добавлять записи. Когда вы начнёте свой дневник, откроется пустой календарь. Пробные записи в него не переносятся. При обновлении страницы записи, добавленные в веб-демоверсии, удаляются. Чтобы сохранить их, заранее экспортируйте записи в файл JSON через настройки."
           }
         },
         "th" : {
@@ -3646,7 +3646,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kamu memasukkan tempat sendiri. Tokipin tidak meminta izin untuk mengakses lokasi atau kalender perangkatmu. Kalender aplikasi menampilkan catatan yang kamu buat."
+            "value" : "Anda memasukkan sendiri nama tempat. Tokipin tidak meminta izin untuk mengakses lokasi atau kalender perangkat Anda. Kalender aplikasi menampilkan catatan yang Anda buat."
           }
         },
         "ja" : {
@@ -3682,7 +3682,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yer adlarını kendin yazarsın. Tokipin, konumuna veya cihazının takvimine erişmek için izin istemez. Uygulamanın takviminde kendi notlarını görürsün."
+            "value" : "Yer adlarını kendiniz yazarsınız. Tokipin, konumunuza veya cihazınızın takvimine erişmek için izin istemez. Uygulamanın takviminde kendi notlarınızı görürsünüz."
           }
         },
         "vi" : {
@@ -3752,7 +3752,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hak atas catatan yang kamu buat tetap milikmu. Saat membagikan catatan yang memuat tulisan atau informasi pribadi orang lain di luar aplikasi, mohon hormati hak dan privasi mereka."
+            "value" : "Hak atas catatan yang Anda buat tetap menjadi milik Anda. Saat membagikan catatan yang memuat tulisan atau informasi pribadi orang lain di luar aplikasi, mohon hormati hak dan privasi mereka."
           }
         },
         "ja" : {
@@ -3788,7 +3788,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oluşturduğun notların hakları sana aittir. Başkasının yazılarını veya kişisel bilgilerini içeren bir notu uygulama dışında paylaşırken o kişinin haklarına ve mahremiyetine saygı göster."
+            "value" : "Oluşturduğunuz notlar üzerindeki haklar size aittir. Başkasının yazılarını veya kişisel bilgilerini içeren bir notu uygulama dışında paylaşırken o kişinin haklarına ve mahremiyetine saygı gösterin."
           }
         },
         "vi" : {
