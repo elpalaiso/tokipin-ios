@@ -3,12 +3,13 @@ import UIKit
 import XCTest
 @testable import Tokipin
 
-/// UX v0.10 theme groups, against `ThemeKey`, `ThemeRules` and `RabbitStyle` (the port of
-/// ../tokipin/native-spec/v0.10/theme.cjs), and the app's colour table against the JSON's
+/// UX v0.10–v0.11 theme groups, against `ThemeKey`, `ThemeRules` and `RabbitStyle` (the port of
+/// ../tokipin/native-spec/v0.11/theme.cjs), and the app's colour table against the JSON's
 /// `theme.themes`. The file is the one `NativeUXSpecTests` pins.
 @MainActor
 final class ThemeSpecTests: XCTestCase {
-    static let groups: Set<String> = ["themeStored", "themePick", "themeContrast", "themePicker", "rabbitStyle"]
+    static let groups: Set<String> = ["themeStored", "themePick", "themeContrast", "themePicker", "rabbitStyle",
+                                       "startThemeDots", "startThemePick", "startThemeStart"]
 
     private static var cached: [String: Any]?
     private func spec() throws -> [String: Any] {
@@ -163,6 +164,51 @@ final class ThemeSpecTests: XCTestCase {
         for c in try cases("rabbitStyle") {
             let style = RabbitStyle.isSilhouette(height: number(c.given["height"])) ? "silhouette" : "glass"
             XCTAssertEqual(style, c.expected["style"] as? String, c.id)
+        }
+    }
+
+    // MARK: Start sheet (v0.11)
+
+    func testStartSheetConstantsMatchTheDocument() throws {
+        let p = try XCTUnwrap(theme()["startSheet"] as? [String: Any])
+        typealias S = ThemeRules.StartSheet
+        let pairs: [(String, CGFloat)] = [
+            ("dotSize", S.dotSize), ("dotGap", S.dotGap), ("accentDot", S.accentDot), ("dotBorder", S.dotBorder),
+            ("ringSize", S.ringSize), ("ringWidth", S.ringWidth), ("titleToDots", S.titleToDots),
+            ("dotsToHint", S.dotsToHint), ("hintToStart", S.hintToStart)
+        ]
+        for (name, value) in pairs { XCTAssertEqual(number(p[name]), value, name) }
+        XCTAssertEqual(p["hintRole"] as? String, "text.secondary")
+    }
+
+    func testStartThemeDots() throws {
+        for c in try cases("startThemeDots") {
+            let stored = c.given["stored"].flatMap { $0 is NSNull ? nil : $0 }
+            let dots = ThemeRules.startDots(stored: stored)
+            XCTAssertEqual(dots.dots.map(\.rawValue), c.expected["dots"] as? [String], c.id)
+            XCTAssertEqual(dots.ringed.rawValue, c.expected["ringed"] as? String, c.id)
+        }
+    }
+
+    func testStartThemePick() throws {
+        for c in try cases("startThemePick") {
+            let result = ThemeRules.startPick(current: try key(c.given["current"]), tapped: try key(c.given["tapped"]),
+                                              haptics: c.given["haptics"] as? Bool ?? false,
+                                              reduceMotion: c.given["reduceMotion"] as? Bool ?? false)
+            XCTAssertEqual(result.pick.theme.rawValue, c.expected["theme"] as? String, c.id)
+            XCTAssertEqual(result.pick.changed, c.expected["changed"] as? Bool, c.id)
+            XCTAssertEqual(result.pick.haptic, (c.expected["haptic"] as? String) == "selection", c.id)
+            XCTAssertEqual(CGFloat(result.pick.crossfadeMs), number(c.expected["crossfadeMs"]), c.id)
+            XCTAssertEqual(result.saved?.rawValue, c.expected["saved"] as? String, c.id)
+            XCTAssertEqual(result.sheetOpen, c.expected["sheetOpen"] as? Bool, c.id)
+        }
+    }
+
+    func testStartThemeStart() throws {
+        for c in try cases("startThemeStart") {
+            let result = ThemeRules.start(current: try key(c.given["current"]))
+            XCTAssertEqual(result.theme.rawValue, c.expected["theme"] as? String, c.id)
+            XCTAssertEqual(result.sheetOpen, c.expected["sheetOpen"] as? Bool, c.id)
         }
     }
 }

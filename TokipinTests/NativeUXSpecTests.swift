@@ -2,27 +2,27 @@ import CryptoKit
 import XCTest
 @testable import Tokipin
 
-/// Runs the shared cases of "Tokipin Native UX v0.10" against the iOS rules: the 109 kept from v0.3,
+/// Runs the shared cases of "Tokipin Native UX v0.11" against the iOS rules: the 109 kept from v0.3,
 /// the chrome cases of v0.5–v0.6 and the 14 journal start cases of v0.7 here, the 85 wide-screen
 /// cases in `AdaptiveSpecTests`, the 71 이야기 cases of v0.8 in `DayStorySpecTests`,
-/// the 28 calendar text cases of v0.9 in `CalendarTextSpecTests`, the 53 theme cases of v0.10 in `ThemeSpecTests`.
+/// the 28 calendar text cases of v0.9 in `CalendarTextSpecTests`, the 53 theme cases of v0.10 and the 12 start sheet theme cases of v0.11 in `ThemeSpecTests`.
 ///
-/// The spec has a single copy, shared with Android, at `../tokipin/native-spec/v0.10/`
+/// The spec has a single copy, shared with Android, at `../tokipin/native-spec/v0.11/`
 /// next to this repository (or `TOKIPIN_SPEC_DIR`, e.g. `TEST_RUNNER_TOKIPIN_SPEC_DIR=… xcodebuild test`).
 /// It is pinned by SHA-256 so both apps test the same version.
 @MainActor
 final class NativeUXSpecTests: XCTestCase {
-    static let pinnedSHA256 = "8028ffae8bd8f3460a210de9541860870791bf4bceabe8c4c5f994f7d18f6476"
+    static let pinnedSHA256 = "9e0bb6455ecf5359f95a2f94b850f3f78729dfc683aca0b92a0c1d10f7a5234f"
 
     static var specURL: URL {
         if let dir = ProcessInfo.processInfo.environment["TOKIPIN_SPEC_DIR"], !dir.isEmpty {
-            return URL(fileURLWithPath: dir).appendingPathComponent("Tokipin-Native-UX-v0.10.json")
+            return URL(fileURLWithPath: dir).appendingPathComponent("Tokipin-Native-UX-v0.11.json")
         }
         return URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()      // TokipinTests
             .deletingLastPathComponent()      // tokipin-ios
             .deletingLastPathComponent()      // parent folder
-            .appendingPathComponent("tokipin/native-spec/v0.10/Tokipin-Native-UX-v0.10.json")
+            .appendingPathComponent("tokipin/native-spec/v0.11/Tokipin-Native-UX-v0.11.json")
     }
 
     private static var cachedCases: [[String: Any]]?
@@ -66,13 +66,13 @@ final class NativeUXSpecTests: XCTestCase {
 
     // MARK: Coverage
 
-    /// Every case in the pinned file belongs to a group with a runner (329 cases: 85 of them in
-    /// AdaptiveSpecTests, 71 in DayStorySpecTests, 28 in CalendarTextSpecTests, 53 in ThemeSpecTests).
+    /// Every case in the pinned file belongs to a group with a runner (422 cases: 85 of them in
+    /// AdaptiveSpecTests, 71 in DayStorySpecTests, 28 in CalendarTextSpecTests, 65 in ThemeSpecTests).
     func testEveryCaseHasARunner() throws {
         _ = try cases("swipe")
         let all = Self.cachedCases!
-        XCTAssertEqual(all.count, 410)
-        XCTAssertEqual(all.filter { ThemeSpecTests.groups.contains($0["group"] as? String ?? "") }.count, 53)
+        XCTAssertEqual(all.count, 422)
+        XCTAssertEqual(all.filter { ThemeSpecTests.groups.contains($0["group"] as? String ?? "") }.count, 65)
         XCTAssertEqual(all.filter { CalendarTextSpecTests.groups.contains($0["group"] as? String ?? "") }.count, 28)
         XCTAssertEqual(all.filter { DayStorySpecTests.groups.contains($0["group"] as? String ?? "") }.count, 71)
         XCTAssertEqual(all.filter { AdaptiveSpecTests.groups.contains($0["group"] as? String ?? "") }.count, 85)
@@ -815,7 +815,7 @@ final class NativeUXSpecTests: XCTestCase {
             XCTAssertEqual(rules.handle, e["handle"] as? Bool, name)
             XCTAssertEqual(e["scrim"] as? String, "dim", name)
             XCTAssertEqual(rules.dismiss.map(\.rawValue), e["dismiss"] as? [String], name)
-            if let actions = e["actions"] as? [String] { XCTAssertEqual(actions, ["start"], name) }
+            XCTAssertEqual(rules.actions.map(\.rawValue), e["actions"] as? [String] ?? [], name)
         }
         // The tour panel reads these rules: '내 기록 시작' cannot be dismissed, '안내 닫기' can.
         let tour = SampleTour()

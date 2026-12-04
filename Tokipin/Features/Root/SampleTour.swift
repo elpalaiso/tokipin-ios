@@ -268,18 +268,30 @@ private struct SampleTourDecision: View {
     let tour: SampleTour
     let start: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var contentHeight: CGFloat = 0
+    private typealias S = ThemeRules.StartSheet
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                // No × on either panel (design review 2026-12-03): '내 기록 시작' only asks to 시작,
-                // and '안내 닫기' (Figma 594:16195, titled like Android) offers 계속 둘러보기 / 시작.
-                // A scrim tap or a swipe down still closes both.
+                // No × on either panel (design review 2026-12-03). '내 기록 시작' holds the theme
+                // dots and 시작 and cannot be dismissed (UX v0.11, Figma 740:685); '안내 닫기'
+                // (Figma 594:16195, titled like Android) offers 계속 둘러보기 / 시작.
                 if tour.panel == .invitation {
-                    Text("이제 나만의 기록을 쌓아가 볼까요?").brandFont(23, .medium, scaling: .full).accessibilityAddTraits(.isHeader)
-                        .padding(.top, 14)
-                    Button(action: start) { Text("시작").frame(maxWidth: .infinity) }.buttonStyle(TrialAction())
-                        .accessibilityIdentifier("trial.confirm")
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("이제 나만의 기록을 쌓아가 볼까요?").brandFont(23, .medium, scaling: .full).accessibilityAddTraits(.isHeader)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.bottom, S.titleToDots)
+                        StartThemeDots()
+                            .padding(.bottom, S.dotsToHint)
+                        Text("색은 설정에서 언제든 바꿀 수 있어요.").brandFont(13, scaling: .full)
+                            .foregroundStyle(Palette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.bottom, S.hintToStart)
+                        Button(action: start) { Text("시작").frame(maxWidth: .infinity) }.buttonStyle(TrialAction())
+                            .accessibilityIdentifier("trial.confirm")
+                    }
+                    .padding(.top, 14)
                 } else {
                     (tour.app.editorDay != nil ? Text("입력 안내 닫기") : Text("탐색 안내 닫기"))
                         .brandFont(19, .medium, scaling: .full).accessibilityAddTraits(.isHeader)
@@ -292,15 +304,80 @@ private struct SampleTourDecision: View {
                     }.buttonStyle(TrialAction())
                 }
             }.padding(.horizontal, 24).padding(.bottom, 20)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
         }
+        .scrollBounceBehavior(.basedOnSize)
         .foregroundStyle(Palette.textPrimary)
-        .presentationDetents(typeSize.isAccessibilitySize ? [.medium, .large] : [.height(240)])
+        .presentationDetents(detents)
         .accessibilityAddTraits(.isModal)
         .presentationBackgroundInteraction(.disabled)
         // v0.5 §4: '내 기록 시작' has no handle and stays until 시작.
         .presentationDragIndicator(tour.panelRules.handle ? .visible : .hidden)
         .interactiveDismissDisabled(!tour.panelRules.canDismiss)
-        .presentationBackground(Palette.surfaceCard)
+        .presentationBackground(Palette.surfaceSheet)
+    }
+
+    /// '내 기록 시작' fits its content (the dots made it taller); a sheet taller than the screen
+    /// scrolls inside with 시작 at the end (UX v0.11 §4).
+    private var detents: Set<PresentationDetent> {
+        if tour.panel == .invitation { return [.height(max(contentHeight + 8, 240))] }
+        return typeSize.isAccessibilitySize ? [.medium, .large] : [.height(240)]
+    }
+}
+
+/// The four theme dots of the '내 기록 시작' sheet (UX v0.11 §2, Figma 740:685). A dot is its
+/// theme's backdrop with its accent in the middle; the theme in use has a ring in the current
+/// accent. A tap applies and saves at once, like the settings picker, and the sheet stays.
+struct StartThemeDots: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(Haptics.enabledKey) private var hapticsEnabled = true
+    private let theme = ThemeState.shared
+    private typealias S = ThemeRules.StartSheet
+
+    var body: some View {
+        HStack(spacing: S.dotGap) {
+            ForEach(ThemeRules.startDots(stored: theme.key.rawValue).dots) { key in dot(key) }
+        }
+        // The ring draws 5 past its dot, into the margins and gaps around the row (as in Figma).
+        .accessibilityElement(children: .contain)
+    }
+
+    private func dot(_ key: ThemeKey) -> some View {
+        let colors = key.colors
+        let ringed = theme.key == key
+        return Button { select(key) } label: {
+            ZStack {
+                Circle().fill(LinearGradient(stops: [
+                    .init(color: colors.backgroundTop, location: 0),
+                    .init(color: colors.backgroundMiddle, location: 0.45),
+                    .init(color: colors.backgroundBottom, location: 1)
+                ], startPoint: .topTrailing, endPoint: .bottomLeading))
+                Circle().strokeBorder(colors.lineCardBorder, lineWidth: S.dotBorder)
+                Circle().fill(colors.accentFill).frame(width: S.accentDot, height: S.accentDot)
+            }
+            .frame(width: S.dotSize, height: S.dotSize)
+            .overlay {
+                if ringed {
+                    Circle().strokeBorder(Palette.accentFill, lineWidth: S.ringWidth)
+                        .frame(width: S.ringSize, height: S.ringSize)
+                }
+            }
+            .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: key.displayName))
+        .accessibilityAddTraits(ringed ? [.isButton, .isSelected] : .isButton)
+        .accessibilityIdentifier("trial.theme.\(key.rawValue)")
+    }
+
+    private func select(_ key: ThemeKey) {
+        let result = ThemeRules.startPick(current: theme.key, tapped: key, haptics: hapticsEnabled, reduceMotion: reduceMotion)
+        guard let saved = result.saved else { return }
+        if result.pick.haptic { Haptics.tick() }
+        withAnimation(result.pick.crossfadeMs > 0 ? .easeInOut(duration: Double(result.pick.crossfadeMs) / 1000) : nil) {
+            theme.apply(saved)
+        }
     }
 }
 
