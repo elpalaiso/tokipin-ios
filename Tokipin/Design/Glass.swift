@@ -111,7 +111,8 @@ struct GlassCapsuleButton: View {
     var tone: GlassTone = .regular
     /// Stretches to the available width (sheet actions).
     var fullWidth = false
-    var font: Font = .brand(15, .medium)
+    /// The label's design size; sheet actions such as 계속 use 16.
+    var fontSize: CGFloat = 15
     /// Overrides the tone's text colour (e.g. the delete sheet's quieter 취소).
     var foreground: Color?
     /// 44 by default; sheet actions such as 메일로 보내기 / 주소 복사 are 52.
@@ -130,7 +131,7 @@ struct GlassCapsuleButton: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 if let systemImage { Image(systemName: systemImage).font(.system(size: 15, weight: .regular)).accessibilityHidden(true) }
-                Text(title).font(bar ? .brand(15, .medium, scaling: barScaling) : font).multilineTextAlignment(.center)
+                Text(title).brandFont(bar ? 15 : fontSize, .medium, scaling: bar ? barScaling : .limited).multilineTextAlignment(.center)
             }
             .foregroundStyle(foreground ?? tone.foreground)
             .padding(.horizontal, 18)

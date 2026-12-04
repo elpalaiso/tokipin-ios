@@ -23,7 +23,7 @@ struct SearchView: View {
                             .font(.system(size: 15))
                             .foregroundStyle(Palette.secondary)
                         TextField("", text: $app.searchQuery, prompt: Text("단어, 장소, 날짜 검색").foregroundStyle(Palette.secondary.opacity(0.7)))
-                            .font(.brand(16))
+                            .brandFont(16)
                             .foregroundStyle(Palette.primary)
                             .focused($focused)
                             .submitLabel(.search)
@@ -61,7 +61,7 @@ struct SearchView: View {
             Spacer()
         } else if found.isEmpty {
             Text("검색 결과가 없어요.")
-                .font(.brand(15))
+                .brandFont(15)
                 .foregroundStyle(Palette.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 24)
@@ -85,12 +85,12 @@ struct SearchView: View {
     private func row(_ result: SearchResult) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(result.day.label)
-                .font(.brand(13, scaling: .full))
+                .brandFont(13, scaling: .full)
                 .foregroundStyle(Palette.secondary)
             HStack(spacing: 10) {
                 KindIcon(kind: result.item.kind, size: 16)
                 Text(result.item.displayValue)
-                    .font(.brand(18, scaling: .full))
+                    .brandFont(18, scaling: .full)
                     .foregroundStyle(Palette.primary)
                 Spacer()
                 Image(systemName: "chevron.right")

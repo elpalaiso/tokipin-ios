@@ -235,7 +235,7 @@ struct TourRail: View {
 /// 다음 · 시작 · 계속 둘러보기: the shared glass capsule (Figma 07 온보딩).
 private struct TrialAction: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(.brand(15, .medium)).foregroundStyle(Palette.primary)
+        configuration.label.brandFont(15, .medium).foregroundStyle(Palette.primary)
             .padding(.horizontal, 18).padding(.vertical, 6).frame(minHeight: 44)
             .contentShape(Capsule())
             .glassSurface(in: Capsule())
@@ -250,7 +250,7 @@ struct TourHint: View {
 
     var body: some View {
         HStack {
-            Text(title).font(.brand(13, .medium)).fixedSize(horizontal: false, vertical: true)
+            Text(title).brandFont(13, .medium).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 2)
             Button(action: dismiss) {
                 Image(systemName: "xmark").font(.system(size: 12, weight: .medium))
@@ -276,13 +276,13 @@ private struct SampleTourDecision: View {
                 // and '안내 닫기' (Figma 594:16195, titled like Android) offers 계속 둘러보기 / 시작.
                 // A scrim tap or a swipe down still closes both.
                 if tour.panel == .invitation {
-                    Text("이제 나만의 기록을 쌓아가 볼까요?").font(.brand(23, .medium, scaling: .full)).accessibilityAddTraits(.isHeader)
+                    Text("이제 나만의 기록을 쌓아가 볼까요?").brandFont(23, .medium, scaling: .full).accessibilityAddTraits(.isHeader)
                         .padding(.top, 14)
                     Button(action: start) { Text("시작").frame(maxWidth: .infinity) }.buttonStyle(TrialAction())
                         .accessibilityIdentifier("trial.confirm")
                 } else {
                     (tour.app.editorDay != nil ? Text("입력 안내 닫기") : Text("탐색 안내 닫기"))
-                        .font(.brand(19, .medium, scaling: .full)).accessibilityAddTraits(.isHeader)
+                        .brandFont(19, .medium, scaling: .full).accessibilityAddTraits(.isHeader)
                         .padding(.top, 14).padding(.bottom, 14)
                     Button { tour.guided = false; tour.panel = nil } label: {
                         Text("계속 둘러보기").frame(maxWidth: .infinity)

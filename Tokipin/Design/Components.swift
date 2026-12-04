@@ -54,7 +54,7 @@ struct UndoToast: View {
     var body: some View {
         HStack(spacing: 12) {
             Text(message)
-                .font(.brand(14))
+                .brandFont(14)
                 .foregroundStyle(Palette.primary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)

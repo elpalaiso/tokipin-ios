@@ -135,7 +135,7 @@ final class HeaderRowLayoutTests: XCTestCase {
     private func selectionHeader(cancel: String, count: String, delete: String) -> some View {
         HeaderRow {
             GlassCapsuleButton(title: LocalizedStringKey(cancel), bar: true) {}.fixedSize().tagged("cancel").headerRow(.leading)
-            Text(verbatim: count).font(.brand(16, .medium, scaling: .fixed)).lineLimit(1).tagged("count").headerRow(.centre)
+            Text(verbatim: count).brandFont(16, .medium, scaling: .fixed).lineLimit(1).tagged("count").headerRow(.centre)
             GlassCapsuleButton(title: LocalizedStringKey(delete), tone: .destructive, bar: true) {}.fixedSize().tagged("delete").headerRow(.trailing)
         }
     }
@@ -172,7 +172,7 @@ final class HeaderRowLayoutTests: XCTestCase {
         HeaderRow(trailingNarrows: true) {
             HStack(spacing: 6) {
                 Image(systemName: "chevron.left").font(.system(size: 15, weight: .medium))
-                Text(verbatim: title).font(.brand(17, .medium, relativeTo: .headline, scaling: .fixed)).lineLimit(1)
+                Text(verbatim: title).brandFont(17, .medium, relativeTo: .headline, scaling: .fixed).lineLimit(1)
             }
             .padding(.leading, 14).padding(.trailing, 18)
             .frame(minWidth: 44, minHeight: 44)

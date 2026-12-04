@@ -60,7 +60,7 @@ struct EntryDatePicker: View {
     private func chip(_ text: String, label: String, active: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 4) {
-                Text(verbatim: text).font(.brand(14))
+                Text(verbatim: text).brandFont(14)
                 Image(systemName: active ? "chevron.up" : "chevron.down").font(.system(size: 10, weight: .semibold))
             }
             .padding(.horizontal, 16)
@@ -79,7 +79,7 @@ struct EntryDatePicker: View {
         VStack(spacing: 8) {
             HStack(spacing: 0) {
                 ForEach(DayKey.orderedWeekdaySymbols(), id: \.self) { symbol in
-                    Text(symbol).font(.brand(12)).foregroundStyle(Palette.secondary).frame(maxWidth: .infinity)
+                    Text(symbol).brandFont(12).foregroundStyle(Palette.secondary).frame(maxWidth: .infinity)
                 }
             }
             .accessibilityHidden(true)
@@ -107,7 +107,7 @@ struct EntryDatePicker: View {
         let chosen = day == candidate
         return Button { candidate = day } label: {
             Text("\(day.day)")
-                .font(.brand(15, chosen ? .semibold : .regular))
+                .brandFont(15, chosen ? .semibold : .regular)
                 .foregroundStyle(chosen ? Palette.onFocus : Palette.primary)
                 .frame(width: 36, height: 36)
                 .background(chosen ? Palette.focus : .clear, in: Circle())
@@ -159,7 +159,7 @@ struct EntryDatePicker: View {
     private func optionButton(_ text: String, selected: Bool, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(verbatim: text)
-                .font(.brand(15, selected ? .semibold : .regular))
+                .brandFont(15, selected ? .semibold : .regular)
                 .foregroundStyle(selected ? Palette.onFocus : Palette.primary)
                 .frame(maxWidth: .infinity, minHeight: 40)
                 .background(selected ? Palette.focus : Color.white.opacity(0.06), in: Capsule())

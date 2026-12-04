@@ -17,7 +17,7 @@ struct MonthView: View {
             HStack(spacing: 0) {
                 ForEach(DayKey.orderedWeekdaySymbols(), id: \.self) { symbol in
                     Text(symbol)
-                        .font(.brand(12))
+                        .brandFont(12)
                         .foregroundStyle(Palette.secondary)
                         .frame(maxWidth: .infinity)
                 }
@@ -131,7 +131,7 @@ struct FoldRow: View {
         } label: {
             HStack {
                 Text(verbatim: label)
-                    .font(.brand(14))
+                    .brandFont(14)
                     .foregroundStyle(Palette.primary)
                 Spacer()
                 Image(systemName: expanded ? "chevron.up" : "chevron.down")
@@ -177,7 +177,7 @@ struct MonthGrid: View {
                     Group {
                         if column == firstColumn {
                             Text("\(month.month)")
-                                .font(.brand(20, .medium))
+                                .brandFont(20, .medium)
                                 .foregroundStyle(Palette.primary)
                                 .fixedSize()
                                 .accessibilityLabel(Text(verbatim: month.spokenLabel))
@@ -217,19 +217,19 @@ struct MonthGrid: View {
         } label: {
             VStack(spacing: 3) {
                 Text("\(day.day)")
-                    .font(.brand(14, items.isEmpty ? .regular : .semibold))
+                    .brandFont(14, items.isEmpty ? .regular : .semibold)
                     .foregroundStyle(selected ? Palette.focus : Palette.primary)
                     .padding(.top, 8)
                 ForEach(preview.shown) { item in
                     Text(item.displayValue)
-                        .font(.brand(item.kind == .emoji ? 11 : 9.5))
+                        .brandFont(item.kind == .emoji ? 11 : 9.5)
                         .foregroundStyle(Palette.secondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
                 if let overflow = preview.overflow {
                     Text(overflow)
-                        .font(.brand(9.5))
+                        .brandFont(9.5)
                         .foregroundStyle(Palette.secondary)
                 }
                 Spacer(minLength: 0)

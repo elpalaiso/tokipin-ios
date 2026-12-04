@@ -136,7 +136,7 @@ struct EditorView: View {
                     .fixedSize()
                     .headerRow(.leading)
                 Text("\(selection.count)개 선택")
-                    .font(.brand(16, .medium, scaling: barScaling))
+                    .brandFont(16, .medium, scaling: barScaling)
                     .foregroundStyle(Palette.primary)
                     .lineLimit(1)
                     .accessibilityShowsLargeContentViewer()
@@ -223,7 +223,7 @@ struct EditorView: View {
                                         delete([item.id])
                                     } label: {
                                         Label("삭제", systemImage: "trash")
-                                            .font(.brand(17))
+                                            .brandFont(17)
                                             .frame(minWidth: 160, alignment: .leading)
                                             .padding(.horizontal, 20)
                                             .padding(.vertical, 14)
@@ -348,7 +348,7 @@ struct EditorView: View {
         return HStack(spacing: 6) {
             if item.kind == .place || item.kind == .time { KindIcon(kind: item.kind, size: (size * 0.92).rounded()) }
             Text(item.displayValue)
-                .font(.brand(size, .regular, relativeTo: .title1, scaling: .full))
+                .brandFont(size, .regular, relativeTo: .title1, scaling: .full)
                 .foregroundStyle(Palette.primary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -368,7 +368,7 @@ struct EditorView: View {
                 HStack(spacing: 6) {
                     if item.kind == .place || item.kind == .time { KindIcon(kind: item.kind, size: 19) }
                     Text(item.displayValue)
-                        .font(.brand(item.kind == .emoji ? 24 : 21, scaling: .full))
+                        .brandFont(item.kind == .emoji ? 24 : 21, scaling: .full)
                         .foregroundStyle(Palette.primary)
                 }
                 Spacer()
@@ -388,7 +388,7 @@ struct EditorView: View {
         let size = fontSize(for: model.kind, position: position)
         if model.kind == .time {
             (model.raw.isEmpty ? Text("시간") : Text(verbatim: TimeRules.display(model.raw)))
-                .font(.brand(size, .medium, scaling: .full))
+                .brandFont(size, .medium, scaling: .full)
                 .foregroundStyle(model.raw.isEmpty ? Palette.secondary.opacity(0.5) : Palette.primary)
                 .padding(.vertical, 4)
                 .accessibilityLabel(model.raw.isEmpty ? Text("시간 입력, 아래 선택기에서 골라요") : Text("시간 \(TimeRules.display(model.raw))"))
@@ -423,7 +423,7 @@ struct EditorView: View {
             if model.saveFailed {
                 HStack {
                     Text("저장하지 못했어요.\n입력은 이 화면에 남아 있어요.\n저장 공간을 확인해 주세요.")
-                        .font(.brand(13))
+                        .brandFont(13)
                         .foregroundStyle(Palette.primary)
                     Spacer()
                     GlassCapsuleButton(title: "다시 시도", action: finish)
@@ -434,7 +434,7 @@ struct EditorView: View {
                 .padding(.horizontal, 16)
             } else if let notice = model.notice {
                 Text(notice)
-                    .font(.brand(13))
+                    .brandFont(13)
                     .foregroundStyle(Palette.focus)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 26)
@@ -462,7 +462,7 @@ struct EditorView: View {
                 Button { switchKind(kind) } label: {
                     Group {
                         if kind == .word {
-                            Text("Aa").font(.brand(17, .medium, scaling: barScaling))
+                            Text("Aa").brandFont(17, .medium, scaling: barScaling)
                         } else {
                             Image(kind.iconName).renderingMode(.template).resizable().scaledToFit().frame(width: 22, height: 22)
                         }
@@ -754,7 +754,7 @@ struct EditorDateCapsule: View {
     @Environment(\.barTextScaling) private var barScaling
 
     private var label: some View {
-        Text(verbatim: date).font(.brand(15, scaling: barScaling)).lineLimit(1).fixedSize()
+        Text(verbatim: date).brandFont(15, scaling: barScaling).lineLimit(1).fixedSize()
     }
 
     var body: some View {

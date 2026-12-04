@@ -21,7 +21,7 @@ private struct UsageSharingInvitation: ViewModifier {
                 if showsReminder {
                     let message = String(localized: "설정에서 ‘앱 사용 통계 공유’를 언제든 켤 수 있어요.")
                     Text(verbatim: message)
-                        .font(.brand(14, scaling: .full)).foregroundStyle(Palette.primary)
+                        .brandFont(14, scaling: .full).foregroundStyle(Palette.primary)
                         .padding(.horizontal, 16).padding(.vertical, 8)
                         .glassCard(cornerRadius: 16, fill: Palette.surface)
                         .padding(.horizontal, 16).padding(.vertical, 4)
@@ -67,10 +67,10 @@ private struct UsageSharingSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text("더 나은 토키핀을 함께 만들까요?")
-                    .font(.brand(23, .medium, relativeTo: .title2, scaling: .full))
+                    .brandFont(23, .medium, relativeTo: .title2, scaling: .full)
                     .accessibilityAddTraits(.isHeader)
                 Text("앱 실행과 저장 횟수 같은 사용 통계를 참고해 불편한 점을 살피고 기능을 개선해요. 작성한 기록 내용과 검색어는 보내지 않아요.")
-                    .font(.brand(15, scaling: .full)).foregroundStyle(Palette.secondary)
+                    .brandFont(15, scaling: .full).foregroundStyle(Palette.secondary)
                 if typeSize.isAccessibilitySize || measuredSize.width < 350 {
                     VStack(spacing: 8) { actions }
                 } else {
@@ -106,6 +106,6 @@ private struct UsageSharingSheet: View {
 
     /// Two equal glass capsules (Figma 07): neither answer is pushed.
     private func choice(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
-        GlassCapsuleButton(title: title, fullWidth: true, font: .brand(16, .medium), action: action)
+        GlassCapsuleButton(title: title, fullWidth: true, fontSize: 16, action: action)
     }
 }

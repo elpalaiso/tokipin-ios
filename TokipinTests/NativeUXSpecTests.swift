@@ -523,7 +523,8 @@ final class NativeUXSpecTests: XCTestCase {
             let selected = g["selectedDay"].map(day) ?? deviceToday
             let app = AppModel.forTesting(level: .records, day: selected)
             app.today = deviceToday
-            if let committed = g["committedMonth"] { app.commitRecordsMonth(month(committed), haptic: false) }
+            // A fresh model starts on the real clock's month; the case starts on its own today's.
+            app.commitRecordsMonth(g["committedMonth"].map(month) ?? deviceToday.monthKey, haptic: false)
             var ticks = 0
             app.hapticSink = { ticks += 1 }
             let reconcile = {

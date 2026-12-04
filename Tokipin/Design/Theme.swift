@@ -135,10 +135,25 @@ enum BrandFont {
     }
 }
 
-extension Font {
-    static func brand(_ size: CGFloat, _ weight: Font.Weight = .regular, relativeTo style: UIFont.TextStyle = .body,
-                      scaling: BrandFont.Scaling = .limited) -> Font {
-        Font(BrandFont.uiFont(size, weight, relativeTo: style, scaling: scaling))
+/// Sets a brand font that follows the system text size while the app runs: the font is a fixed
+/// `UIFont` made for one text size, so it is made again from the view's own `dynamicTypeSize`.
+private struct BrandFontModifier: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let size: CGFloat
+    let weight: Font.Weight
+    let style: UIFont.TextStyle
+    let scaling: BrandFont.Scaling
+
+    func body(content: Content) -> some View {
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
+        content.font(Font(BrandFont.uiFont(size, weight, relativeTo: style, scaling: scaling, compatibleWith: traits)))
+    }
+}
+
+extension View {
+    func brandFont(_ size: CGFloat, _ weight: Font.Weight = .regular, relativeTo style: UIFont.TextStyle = .body,
+                   scaling: BrandFont.Scaling = .limited) -> some View {
+        modifier(BrandFontModifier(size: size, weight: weight, style: style, scaling: scaling))
     }
 }
 

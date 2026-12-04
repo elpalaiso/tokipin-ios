@@ -148,7 +148,7 @@ struct ExploreView: View {
         }
         .overlay(alignment: .bottom) {
             if let tour, let notice = tour.notice {
-                Text(verbatim: notice).font(.brand(14)).foregroundStyle(Palette.primary)
+                Text(verbatim: notice).brandFont(14).foregroundStyle(Palette.primary)
                     .padding(10).glassCard(cornerRadius: 14).padding(.bottom, 76)
                     .allowsHitTesting(false)
                     .task(id: notice) {
@@ -228,7 +228,7 @@ struct ExploreView: View {
                     Image(systemName: "chevron.left").font(.system(size: 15, weight: .medium))
                     if let title = headerTitle {
                         Text(verbatim: title)
-                            .font(.brand(17, .medium, relativeTo: .headline, scaling: barScaling))
+                            .brandFont(17, .medium, relativeTo: .headline, scaling: barScaling)
                             .lineLimit(1)
                     }
                 }
@@ -247,7 +247,7 @@ struct ExploreView: View {
             .accessibilityValue(Text(verbatim: headerSpokenTitle ?? ""))
         } else if let title = headerTitle {
             Text(verbatim: title)
-                .font(.brand(19, .medium, relativeTo: .title3, scaling: barScaling))
+                .brandFont(19, .medium, relativeTo: .title3, scaling: barScaling)
                 .foregroundStyle(Palette.primary)
                 .lineLimit(1)
                 .accessibilityShowsLargeContentViewer()
@@ -706,7 +706,7 @@ struct DeleteDaySheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(verbatim: DateHeader.editor(day))
-                .font(.brand(19, .semibold, relativeTo: .title3))
+                .brandFont(19, .semibold, relativeTo: .title3)
                 .foregroundStyle(Palette.primary)
                 .accessibilityLabel(Text(verbatim: day.spokenLabel))
                 .accessibilityAddTraits(.isHeader)
@@ -736,7 +736,7 @@ struct EmptyHome: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             Text("아직 남긴 기록이 없어요.")
-                .font(.brand(19, .medium, scaling: .full))
+                .brandFont(19, .medium, scaling: .full)
                 .foregroundStyle(Palette.primary)
             OutlineCapsuleButton(title: "첫 기록 남기기", systemImage: "plus", tone: .accent) {
                 app.openEditor(for: .today)
