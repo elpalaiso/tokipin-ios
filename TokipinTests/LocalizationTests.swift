@@ -77,6 +77,8 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(try text(key, "ru", 5), "Удалены 5 моментов и заметка.")
         XCTAssertEqual(try text("%lld자, 최대 %lld자", "en", 962, 1000), "962 of 1,000 characters")
         XCTAssertEqual(try text("%lld자, 최대 %lld자", "ko", 962, 1000), "962자, 최대 1,000자")
+        XCTAssertEqual(try text("%lld자, 최대 %lld자", "fr", 1, 100), "Caractères : 1 sur 100")
+        XCTAssertEqual(try text("이날 기록 %lld개 삭제", "id", 2), "Hapus 2 momen pada tanggal yang dipilih")
         for language in Self.languages {
             for count in [0, 1, 2, 5, 21] {
                 for key in ["이날 기록 %lld개와 이야기 삭제", "조각 %lld개와 이야기 삭제", "이날 기록 %lld개와 이야기를 삭제했어요."] {

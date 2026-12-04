@@ -13,7 +13,7 @@ import XCTest
 /// It is pinned by SHA-256 so both apps test the same version.
 @MainActor
 final class NativeUXSpecTests: XCTestCase {
-    static let pinnedSHA256 = "21dfa9f873dd9ba7b24a63d304f2852687b7dd0e88e11ccf3ae7fa42e6f927e4"
+    static let pinnedSHA256 = "1e53b240d398079c796ea79896dd239d4568d57bfa52015d60f20af4c7b8814e"
 
     static var specURL: URL {
         if let dir = ProcessInfo.processInfo.environment["TOKIPIN_SPEC_DIR"], !dir.isEmpty {

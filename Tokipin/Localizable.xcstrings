@@ -1966,7 +1966,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld caractères sur %2$lld"
+            "value" : "Caractères : %1$lld sur %2$lld"
           }
         },
         "hi" : {
@@ -2105,13 +2105,13 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fale com o Tokipin"
+            "value" : "Fale com a equipe do Tokipin"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Написать Tokipin"
+            "value" : "Написать в Tokipin"
           }
         },
         "th" : {
@@ -3035,13 +3035,13 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इस दिन के बारे में"
+            "value" : "दिन का नोट"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tentang hari itu"
+            "value" : "Tulisan"
           }
         },
         "ja" : {
@@ -3077,13 +3077,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu gün hakkında"
+            "value" : "Gün notu"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Về ngày này"
+            "value" : "Đoạn nhật ký"
           }
         },
         "zh-HK" : {
@@ -3989,7 +3989,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आयात किए गए पल: %lld"
+            "value" : "इम्पोर्ट किए गए पल: %lld"
           }
         },
         "id" : {
@@ -4601,7 +4601,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suche löschen"
+            "value" : "Suchbegriff löschen"
           }
         },
         "en" : {
@@ -4619,7 +4619,7 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Borrar búsqueda"
+            "value" : "Borrar el texto de búsqueda"
           }
         },
         "fr" : {
@@ -4631,13 +4631,13 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "खोज मिटाएँ"
+            "value" : "खोज का टेक्स्ट मिटाएँ"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hapus kata kunci"
+            "value" : "Hapus teks pencarian"
           }
         },
         "ja" : {
@@ -5555,7 +5555,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notizen und Entwürfe werden auf diesem Gerät gespeichert und mit den App-Daten gelöscht. Tokipin greift nicht auf Standort oder Kalender zu."
+            "value" : "Notizen und Entwürfe werden auf diesem Gerät gespeichert und beim Löschen der App-Daten ebenfalls entfernt. Tokipin greift weder auf deinen Standort noch auf deinen Kalender zu."
           }
         },
         "en" : {
@@ -5585,13 +5585,13 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "नोट और ड्राफ़्ट इसी डिवाइस पर सहेजे जाते हैं और ऐप डेटा मिटाने पर साथ में मिट जाते हैं। Tokipin आपकी लोकेशन या कैलेंडर तक नहीं पहुँचता।"
+            "value" : "नोट और ड्राफ़्ट इसी डिवाइस पर सहेजे जाते हैं। ऐप का डेटा मिटाने पर ये भी मिट जाते हैं। Tokipin आपके डिवाइस की लोकेशन या कैलेंडर का इस्तेमाल नहीं करता।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Catatan dan draf disimpan di perangkat ini dan ikut terhapus bersama data aplikasi. Tokipin tidak mengakses lokasi atau kalender Anda."
+            "value" : "Catatan dan draf disimpan di perangkat ini dan akan terhapus jika kamu menghapus data aplikasi. Tokipin tidak mengakses lokasi atau kalender perangkatmu."
           }
         },
         "ja" : {
@@ -5615,7 +5615,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Записи и черновики хранятся на этом устройстве и удаляются вместе с данными приложения. Tokipin не обращается к геопозиции и календарю."
+            "value" : "Записи и черновики хранятся на этом устройстве и удаляются вместе с данными приложения. Tokipin не получает данные о вашем местоположении и не обращается к календарю устройства."
           }
         },
         "th" : {
@@ -6381,7 +6381,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保留現有記錄，只新增新的片段。"
+            "value" : "保留現有記錄，略過重複的片段。"
           }
         },
         "zh-Hans" : {
@@ -6393,7 +6393,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保留現有紀錄，只新增新的片段。"
+            "value" : "保留現有紀錄，略過重複的片段。"
           }
         }
       }
@@ -7924,7 +7924,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Malam Bulan"
+            "value" : "Cahaya Bulan"
           }
         },
         "ja" : {
@@ -8736,31 +8736,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zieh zwei Finger zusammen. So siehst du alle Tage mit Notizen."
+            "value" : "Zieh zwei Finger zusammen, um nur Tage mit Notizen zu sehen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pinch two fingers together to see days with notes."
+            "value" : "Pinch two fingers together to see only the days with notes."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Junta dos dedos en la pantalla para ver los días con notas."
+            "value" : "Junta dos dedos en la pantalla para ver solo los días con notas."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Junta dos dedos en la pantalla para ver los días con notas."
+            "value" : "Junta dos dedos en la pantalla para ver solo los días con notas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rapprochez deux doigts pour voir les jours avec des notes."
+            "value" : "Rapprochez deux doigts pour afficher uniquement les jours avec des notes."
           }
         },
         "hi" : {
@@ -8772,13 +8772,13 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rapatkan dua jari untuk melihat hari yang berisi catatan."
+            "value" : "Rapatkan dua jari untuk menampilkan hari yang berisi catatan saja."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2本の指を近づけると、記録のある日が並びます。"
+            "value" : "2本の指を近づけると、記録のある日だけが表示されます。"
           }
         },
         "ko" : {
@@ -8796,7 +8796,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сведите два пальца, чтобы увидеть дни с записями."
+            "value" : "Сведите два пальца, чтобы увидеть только дни с записями."
           }
         },
         "th" : {
@@ -8808,31 +8808,31 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not aldığın günleri görmek için ekranda iki parmağını birbirine yaklaştır."
+            "value" : "Yalnızca not aldığın günleri görmek için iki parmağını ekranda birbirine yaklaştır."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chụm hai ngón tay để xem những ngày có ghi chú."
+            "value" : "Chụm hai ngón tay để chỉ xem những ngày có ghi chú."
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "兩指合攏，看看有記錄的日子。"
+            "value" : "合攏兩指，畫面就只會顯示有記錄的日子。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "双指捏合，看看有记录的日子。"
+            "value" : "双指捏合，只看有记录的日子。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "兩指靠攏，就能看到有紀錄的日子。"
+            "value" : "兩指往內捏合，就只會顯示有紀錄的日子。"
           }
         }
       }
@@ -9267,13 +9267,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Mail-App verfügbar. Schreib uns bitte an die Adresse unten."
+            "value" : "Die E-Mail-App lässt sich nicht öffnen. Schreib uns bitte an die unten angegebene E-Mail-Adresse."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Can’t open a mail app. Please write to the address below."
+            "value" : "Couldn’t open an email app. Email us at the address below."
           }
         },
         "es" : {
@@ -9291,7 +9291,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible d’ouvrir une app de messagerie. Écrivez à l’adresse ci-dessous."
+            "value" : "Impossible d’ouvrir une application de messagerie électronique. Écrivez-nous à l’adresse ci-dessous."
           }
         },
         "hi" : {
@@ -9315,7 +9315,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "메일 앱을 열 수 없어요. 아래 주소로 보내주세요."
+            "value" : "메일 앱을 열 수 없어요. 아래 이메일 주소로 문의해 주세요."
           }
         },
         "pt-BR" : {
@@ -9357,7 +9357,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法打开邮件应用，请发送到下方地址。"
+            "value" : "无法打开邮件应用。请将邮件发送至下方邮箱。"
           }
         },
         "zh-Hant" : {
@@ -9509,7 +9509,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "प्राथमिकताएं"
+            "value" : "प्राथमिकताएँ"
           }
         },
         "id" : {
@@ -9827,7 +9827,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आयात करने के लिए कोई नया पल नहीं है।"
+            "value" : "इम्पोर्ट करने के लिए कोई नया पल नहीं है।"
           }
         },
         "id" : {
@@ -10258,7 +10258,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anda bisa mengaktifkan “Bagikan statistik penggunaan aplikasi” kapan saja di Pengaturan."
+            "value" : "Kamu bisa mengaktifkan “Bagikan statistik penggunaan aplikasi” kapan saja di Pengaturan."
           }
         },
         "ja" : {
@@ -10294,7 +10294,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ayarlar’da “Uygulama kullanım istatistiklerini paylaş” seçeneğini istediğiniz zaman açabilirsiniz."
+            "value" : "Ayarlar’da “Uygulama kullanım istatistiklerini paylaş” seçeneğini istediğin zaman açabilirsin."
           }
         },
         "vi" : {
@@ -10965,7 +10965,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uhrzeit eingeben. Wähle sie unten aus."
+            "value" : "Wähle unten eine Uhrzeit aus."
           }
         },
         "en" : {
@@ -10977,13 +10977,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hora. Elígela en el selector de abajo."
+            "value" : "Elige la hora en el selector de abajo."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hora. Elígela en el selector de abajo."
+            "value" : "Elige la hora en el selector de abajo."
           }
         },
         "fr" : {
@@ -10995,25 +10995,25 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "समय डालें। नीचे दिए चयनकर्ता से चुनें।"
+            "value" : "नीचे दिए विकल्पों में से समय चुनें।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Input waktu. Pilih di pemilih di bawah."
+            "value" : "Pilih waktu di bawah."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "時刻の入力。下のピッカーで選びます"
+            "value" : "下の選択欄で時刻を指定してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시간 입력, 아래 선택기에서 골라요"
+            "value" : "아래에서 시간을 선택하세요"
           }
         },
         "pt-BR" : {
@@ -11025,7 +11025,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ввод времени. Выберите его ниже."
+            "value" : "Выберите время ниже."
           }
         },
         "th" : {
@@ -11037,31 +11037,31 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saat girişi. Aşağıdaki seçiciden seç."
+            "value" : "Saati aşağıdan seç."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nhập giờ. Chọn ở bộ chọn bên dưới."
+            "value" : "Chọn giờ bằng bộ chọn bên dưới."
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "輸入時間，請在下方選擇器中選擇"
+            "value" : "請在下方選擇時間"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "输入时间，请在下方选择器中选择"
+            "value" : "请在下方选择时间"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "輸入時間，請在下方選擇器中選擇"
+            "value" : "請在下方選取時間"
           }
         }
       }
@@ -11607,7 +11607,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thought of something while writing?\nWe’d love to hear anything."
+            "value" : "Thought of something while writing?\nWe’d love to hear from you."
           }
         },
         "es" : {
@@ -11631,13 +11631,13 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "लिखते समय कोई विचार आया?\nहम कुछ भी सुनना चाहेंगे।"
+            "value" : "लिखते समय कोई बात मन में आई?\nहमें ज़रूर लिखें।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ada yang terpikir saat menulis?\nCerita apa pun kami sambut."
+            "value" : "Ada yang terpikir saat menulis?\nKami senang mendengar masukanmu."
           }
         },
         "ja" : {
@@ -11655,7 +11655,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pensou em algo enquanto escrevia?\nQueremos ouvir o que for."
+            "value" : "Pensou em algo enquanto escrevia?\nConte para a gente."
           }
         },
         "ru" : {
@@ -11691,7 +11691,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "写的时候有想到什么吗？\n什么都欢迎告诉我们。"
+            "value" : "写日记时有什么想法？\n欢迎告诉我们。"
           }
         },
         "zh-Hant" : {
@@ -12025,13 +12025,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geste zeigen"
+            "value" : "Schritt ausführen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show this gesture"
+            "value" : "Try this step"
           }
         },
         "es" : {
@@ -12043,13 +12043,13 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Probar este gesto"
+            "value" : "Realizar la acción indicada"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Montrer le geste"
+            "value" : "Effectuer l’action indiquée"
           }
         },
         "hi" : {
@@ -12085,7 +12085,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показать жест"
+            "value" : "Выполнить действие из подсказки"
           }
         },
         "th" : {
@@ -12097,7 +12097,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu hareketi dene"
+            "value" : "Bu adımı uygula"
           }
         },
         "vi" : {
@@ -12115,7 +12115,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "演示这个手势"
+            "value" : "执行提示中的操作"
           }
         },
         "zh-Hant" : {
@@ -12273,7 +12273,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Statistik penggunaan, seperti seberapa sering aplikasi dibuka dan catatan disimpan, membantu kami melihat kendala dan memperbaiki fitur. Kami tidak mengirim isi catatan atau kata kunci pencarian Anda."
+            "value" : "Statistik penggunaan, seperti seberapa sering aplikasi dibuka dan catatan disimpan, membantu kami melihat kendala dan memperbaiki fitur. Kami tidak mengirim isi catatan atau kata kunci pencarianmu."
           }
         },
         "ja" : {
@@ -12297,7 +12297,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Статистика использования, например частота открытия приложения и сохранения записей, помогает нам находить неудобства и улучшать функции. Мы не отправляем содержимое ваших записей и ваши поисковые запросы."
+            "value" : "Статистика использования помогает нам понять, как часто люди открывают приложение и сохраняют записи, и что можно улучшить. Содержимое записей и поисковые запросы не отправляются."
           }
         },
         "th" : {
@@ -12309,7 +12309,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uygulamanın kaç kez açıldığı ve notların kaç kez kaydedildiği gibi kullanım istatistikleri, yaşanan zorlukları fark etmemize ve özellikleri iyileştirmemize yardımcı olur. Notlarınızın içeriğini veya arama terimlerinizi göndermeyiz."
+            "value" : "Uygulamayı kaç kez açtığın ve kaç kez not kaydettiğin gibi kullanım istatistikleri, karşılaştığın zorlukları anlamamıza ve uygulamayı geliştirmemize yardımcı olur. Notlarının içeriğini veya arama terimlerini göndermeyiz."
           }
         },
         "vi" : {
@@ -13033,7 +13033,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toque em um mês ou afaste dois dedos na tela para vê-lo de perto."
+            "value" : "Toque em um mês ou afaste dois dedos na tela para abrir o calendário daquele mês."
           }
         },
         "ru" : {
@@ -13309,7 +13309,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toca uno de los meses de arriba o desliza el dedo hacia un lado."
+            "value" : "Toca un mes en la parte superior o desliza el dedo hacia un lado para cambiar de mes."
           }
         },
         "es-419" : {
@@ -13345,7 +13345,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "위의 월 숫자를 누르거나 좌우로 밀어 다른 달을 보세요."
+            "value" : "다른 달을 보려면 위에서 원하는 달을 누르거나 화면을 좌우로 밀어 보세요."
           }
         },
         "pt-BR" : {
@@ -13581,7 +13581,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu dosya içe aktarılamadı. Tokipin’den dışa aktarılan bir JSON dosyası seçin."
+            "value" : "Bu dosya içe aktarılamadı. Tokipin’den dışa aktarılmış bir JSON dosyası seç."
           }
         },
         "vi" : {
@@ -13723,7 +13723,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hapus %lld momen pada hari ini"
+            "value" : "Hapus %lld momen pada tanggal yang dipilih"
           }
         },
         "ja" : {
@@ -13949,7 +13949,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld momen pada hari ini dihapus."
+            "value" : "%lld momen pada tanggal yang dipilih dihapus."
           }
         },
         "ja" : {
@@ -14106,19 +14106,19 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Eliminar %lld momentos de este día y la nota del día"
+                  "value" : "Eliminar %lld momentos y la nota de este día"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Eliminar %lld momento de este día y la nota del día"
+                  "value" : "Eliminar %lld momento y la nota de este día"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Eliminar %lld momentos de este día y la nota del día"
+                  "value" : "Eliminar %lld momentos y la nota de este día"
                 }
               }
             }
@@ -14130,19 +14130,19 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Eliminar %lld momentos de este día y la nota del día"
+                  "value" : "Eliminar %lld momentos y la nota de este día"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Eliminar %lld momento de este día y la nota del día"
+                  "value" : "Eliminar %lld momento y la nota de este día"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Eliminar %lld momentos de este día y la nota del día"
+                  "value" : "Eliminar %lld momentos y la nota de este día"
                 }
               }
             }
@@ -14265,7 +14265,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Xóa %lld khoảnh khắc của ngày này và đoạn viết"
+            "value" : "Xóa %lld khoảnh khắc và đoạn nhật ký của ngày này"
           }
         },
         "zh-HK" : {
@@ -14332,19 +14332,19 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Se eliminaron %lld momentos de este día y la nota del día."
+                  "value" : "Se eliminaron %lld momentos y la nota de este día."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Se eliminaron %lld momento de este día y la nota del día."
+                  "value" : "Se eliminaron %lld momento y la nota de este día."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Se eliminaron %lld momentos de este día y la nota del día."
+                  "value" : "Se eliminaron %lld momentos y la nota de este día."
                 }
               }
             }
@@ -14356,19 +14356,19 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Se eliminaron %lld momentos de este día y la nota del día."
+                  "value" : "Se eliminaron %lld momentos y la nota de este día."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Se eliminaron %lld momento de este día y la nota del día."
+                  "value" : "Se eliminaron %lld momento y la nota de este día."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Se eliminaron %lld momentos de este día y la nota del día."
+                  "value" : "Se eliminaron %lld momentos y la nota de este día."
                 }
               }
             }
@@ -14491,7 +14491,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đã xóa %lld khoảnh khắc của ngày này và đoạn viết."
+            "value" : "Đã xóa %lld khoảnh khắc và đoạn nhật ký của ngày này."
           }
         },
         "zh-HK" : {
@@ -14885,7 +14885,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이날 더보기"
+            "value" : "이날 기록 메뉴"
           }
         },
         "pt-BR" : {
@@ -14915,7 +14915,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thêm tùy chọn cho ngày này"
+            "value" : "Tùy chọn cho ngày này"
           }
         },
         "zh-HK" : {
@@ -15227,7 +15227,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu gün hakkında yaz"
+            "value" : "Bu güne dair bir not yaz"
           }
         },
         "vi" : {
@@ -15239,7 +15239,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "寫低呢一日"
+            "value" : "寫低呢一日嘅事"
           }
         },
         "zh-Hans" : {
@@ -15675,7 +15675,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已保存的片段：%lld"
+            "value" : "已存在的片段：%lld"
           }
         },
         "zh-Hant" : {
@@ -15721,13 +15721,13 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इस दिन के बारे में"
+            "value" : "दिन का नोट"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tentang hari itu"
+            "value" : "Tulisan"
           }
         },
         "ja" : {
@@ -15763,13 +15763,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu gün hakkında"
+            "value" : "Gün notu"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Về ngày này"
+            "value" : "Đoạn nhật ký"
           }
         },
         "zh-HK" : {
@@ -15881,7 +15881,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đoạn viết: %lld"
+            "value" : "Số đoạn nhật ký: %lld"
           }
         },
         "zh-HK" : {
@@ -15915,7 +15915,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Close, keep draft"
+            "value" : "Close and keep draft"
           }
         },
         "es" : {
@@ -16093,7 +16093,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lưu đoạn viết"
+            "value" : "Lưu đoạn nhật ký"
           }
         },
         "zh-HK" : {
@@ -16151,13 +16151,13 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इस दिन के बारे में, %@"
+            "value" : "दिन का नोट, %@"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tentang hari itu, %@"
+            "value" : "Tulisan, %@"
           }
         },
         "ja" : {
@@ -16193,13 +16193,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu gün hakkında, %@"
+            "value" : "Gün notu, %@"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Về ngày này, %@"
+            "value" : "Đoạn nhật ký, %@"
           }
         },
         "zh-HK" : {
@@ -16257,13 +16257,13 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इस दिन के बारे में, %1$@, %2$@"
+            "value" : "दिन का नोट, %1$@, %2$@"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tentang hari itu, %1$@, %2$@"
+            "value" : "Tulisan, %1$@, %2$@"
           }
         },
         "ja" : {
@@ -16299,13 +16299,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu gün hakkında, %1$@, %2$@"
+            "value" : "Gün notu, %1$@, %2$@"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Về ngày này, %1$@, %2$@"
+            "value" : "Đoạn nhật ký, %1$@, %2$@"
           }
         },
         "zh-HK" : {
@@ -16517,7 +16517,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ngày trước"
+            "value" : "Ngày trước đó"
           }
         },
         "zh-HK" : {
@@ -16847,7 +16847,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "返回单日"
+            "value" : "返回单日视图"
           }
         },
         "zh-Hant" : {
@@ -17235,7 +17235,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Digitar um lugar"
+            "value" : "Digitar o nome do lugar"
           }
         },
         "ru" : {
@@ -17305,7 +17305,7 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Revisa el almacenamiento y vuelve a intentarlo."
+            "value" : "Comprueba que haya espacio disponible y vuelve a intentarlo."
           }
         },
         "fr" : {
@@ -17341,7 +17341,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verifique o armazenamento e tente de novo."
+            "value" : "Verifique se há espaço livre no dispositivo e tente novamente."
           }
         },
         "ru" : {
@@ -17623,7 +17623,7 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo guardar.\nLo que escribiste sigue en esta pantalla.\nRevisa el almacenamiento."
+            "value" : "No se pudo guardar.\nLo que escribiste sigue en esta pantalla.\nComprueba que haya espacio disponible."
           }
         },
         "fr" : {
@@ -17641,7 +17641,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tidak dapat menyimpan.\nIsian Anda masih ada di layar ini.\nPeriksa ruang penyimpanan."
+            "value" : "Tidak dapat menyimpan.\nIsianmu masih ada di layar ini.\nPeriksa ruang penyimpanan."
           }
         },
         "ja" : {
@@ -17653,19 +17653,19 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "저장하지 못했어요.\n입력은 이 화면에 남아 있어요.\n저장 공간을 확인해 주세요."
+            "value" : "저장하지 못했어요.\n입력한 내용은 이 화면에 그대로 있어요.\n저장 공간을 확인해 주세요."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível salvar.\nO que você digitou continua nesta tela.\nVerifique o armazenamento."
+            "value" : "Não foi possível salvar.\nO que você digitou continua nesta tela.\nVerifique se há espaço livre no dispositivo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось сохранить.\nВведённое осталось на этом экране.\nПроверьте свободное место."
+            "value" : "Не удалось сохранить запись.\nВведённые данные остались на экране.\nПроверьте, достаточно ли места на устройстве."
           }
         },
         "th" : {
@@ -17859,13 +17859,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存した記録をJSONファイルとして保存します。"
+            "value" : "記録をJSONファイルに書き出します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "저장한 기록을 JSON 파일로 내려받아요."
+            "value" : "기록을 JSON 파일로 저장해요."
           }
         },
         "pt-BR" : {
@@ -17883,7 +17883,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "บันทึกข้อมูลบันทึกเป็นไฟล์ JSON"
+            "value" : "ส่งออกบันทึกเป็นไฟล์ JSON"
           }
         },
         "tr" : {
@@ -17901,7 +17901,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "將已儲存的記錄儲存為 JSON 檔案。"
+            "value" : "將記錄匯出為 JSON 檔案。"
           }
         },
         "zh-Hans" : {
@@ -17913,7 +17913,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "將儲存的紀錄存成 JSON 檔案。"
+            "value" : "將紀錄匯出為 JSON 檔案。"
           }
         }
       }
@@ -18001,7 +18001,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đang thu gọn"
+            "value" : "Đã thu gọn"
           }
         },
         "zh-HK" : {
@@ -18227,7 +18227,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Xóa %lld khoảnh khắc và đoạn viết"
+            "value" : "Xóa %lld khoảnh khắc và đoạn nhật ký"
           }
         },
         "zh-HK" : {
@@ -18453,7 +18453,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đã xóa %lld khoảnh khắc và đoạn viết."
+            "value" : "Đã xóa %lld khoảnh khắc và đoạn nhật ký."
           }
         },
         "zh-HK" : {
@@ -18653,7 +18653,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ใต้ช่วงเวลาต่าง ๆ คุณเขียนถึงวันนั้นได้ด้วย"
+            "value" : "คุณเขียนถึงวันนั้นได้ที่ด้านล่างของโมเมนต์"
           }
         },
         "tr" : {
@@ -19011,31 +19011,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adresse kopieren"
+            "value" : "E-Mail-Adresse kopieren"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copy address"
+            "value" : "Copy email address"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copiar dirección"
+            "value" : "Copiar dirección de correo"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copiar dirección"
+            "value" : "Copiar dirección de correo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copier l’adresse"
+            "value" : "Copier l’adresse e-mail"
           }
         },
         "hi" : {
@@ -19047,19 +19047,19 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salin alamat"
+            "value" : "Salin alamat email"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アドレスをコピー"
+            "value" : "メールアドレスをコピー"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "주소 복사"
+            "value" : "이메일 주소 복사"
           }
         },
         "pt-BR" : {
@@ -19083,7 +19083,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adresi kopyala"
+            "value" : "E-posta adresini kopyala"
           }
         },
         "vi" : {
@@ -19095,19 +19095,19 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "複製地址"
+            "value" : "複製電郵地址"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "复制地址"
+            "value" : "复制邮箱地址"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "拷貝地址"
+            "value" : "拷貝電子郵件地址"
           }
         }
       }
@@ -19117,31 +19117,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adresse kopiert"
+            "value" : "E-Mail-Adresse kopiert"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Address copied"
+            "value" : "Email address copied"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dirección copiada"
+            "value" : "Dirección de correo copiada"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dirección copiada"
+            "value" : "Dirección de correo copiada"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adresse copiée"
+            "value" : "Adresse e-mail copiée"
           }
         },
         "hi" : {
@@ -19153,19 +19153,19 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alamat disalin"
+            "value" : "Alamat email disalin"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アドレスをコピーしました"
+            "value" : "メールアドレスをコピーしました"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "주소를 복사했어요"
+            "value" : "이메일 주소를 복사했어요"
           }
         },
         "pt-BR" : {
@@ -19189,7 +19189,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adres kopyalandı"
+            "value" : "E-posta adresi kopyalandı"
           }
         },
         "vi" : {
@@ -19201,19 +19201,19 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已複製地址"
+            "value" : "已複製電郵地址"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已复制地址"
+            "value" : "邮箱地址已复制"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已拷貝地址"
+            "value" : "已拷貝電子郵件地址"
           }
         }
       }
@@ -19795,7 +19795,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下書きがある日のため飛ばしたひとこま: %lld"
+            "value" : "下書きがあるため取り込まなかったひとこま: %lld"
           }
         },
         "ko" : {
@@ -20480,7 +20480,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Xem lại cách xem ghi chú"
+            "value" : "Mở lại hướng dẫn xem ghi chú"
           }
         },
         "zh-HK" : {
@@ -20793,7 +20793,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tokipin’den dışa aktarılan bir JSON dosyası seçin."
+            "value" : "Tokipin’den dışa aktarılmış bir JSON dosyası seç."
           }
         },
         "vi" : {
@@ -21011,7 +21011,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đang mở rộng"
+            "value" : "Đã mở rộng"
           }
         },
         "zh-HK" : {
@@ -21039,85 +21039,85 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ich bin dabei"
+            "value" : "Statistiken teilen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Count me in"
+            "value" : "Share usage statistics"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Me apunto"
+            "value" : "Compartir estadísticas"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Me sumo"
+            "value" : "Compartir estadísticas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je participe"
+            "value" : "Partager les statistiques"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "साथ दें"
+            "value" : "आँकड़े शेयर करें"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saya ikut"
+            "value" : "Setuju berbagi statistik"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "協力する"
+            "value" : "使用統計を共有する"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "함께하기"
+            "value" : "사용 통계 공유하기"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quero participar"
+            "value" : "Compartilhar estatísticas"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Я участвую"
+            "value" : "Делиться статистикой"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เข้าร่วม"
+            "value" : "แชร์สถิติการใช้งาน"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ben de varım"
+            "value" : "İstatistikleri paylaş"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tham gia"
+            "value" : "Đồng ý chia sẻ"
           }
         },
         "zh-HK" : {
@@ -21151,7 +21151,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Back, keep draft"
+            "value" : "Go back and keep draft"
           }
         },
         "es" : {

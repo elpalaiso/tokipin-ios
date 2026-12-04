@@ -32,7 +32,7 @@ T["두 번 탭해 날짜를 바꿔요."] = {
 
 # Back from the editor: returns to the view it was opened from and keeps the draft.
 T["홈으로, 초안 보관"] = {
-    "en": "Back, keep draft", "ja": "下書きを残して戻る", "de": "Zurück, Entwurf behalten",
+    "en": "Go back and keep draft", "ja": "下書きを残して戻る", "de": "Zurück, Entwurf behalten",
     "fr": "Retour, garder le brouillon", "id": "Kembali dan simpan draf", "vi": "Quay lại và giữ bản nháp",
     "tr": "Geri dön, taslağı sakla", "ru": "Назад, сохранить черновик", "hi": "वापस जाएँ, ड्राफ़्ट रखें",
     "th": "กลับและเก็บฉบับร่างไว้", "pt-BR": "Voltar e manter o rascunho", "es-ES": "Volver y conservar el borrador",
@@ -48,14 +48,14 @@ T["두 번 탭해 수정해요."] = {
     "zh-Hans": "轻点两下即可编辑。", "zh-Hant-TW": "點兩下即可編輯。", "zh-Hant-HK": "點兩下即可編輯。"}
 
 T["시간 입력, 아래 선택기에서 골라요"] = {
-    "en": "Time input. Choose a time in the picker below.", "ja": "時刻の入力。下のピッカーで選びます",
-    "de": "Uhrzeit eingeben. Wähle sie unten aus.", "fr": "Saisie de l’heure. Choisissez-la ci-dessous.",
-    "id": "Input waktu. Pilih di pemilih di bawah.", "vi": "Nhập giờ. Chọn ở bộ chọn bên dưới.",
-    "tr": "Saat girişi. Aşağıdaki seçiciden seç.", "ru": "Ввод времени. Выберите его ниже.",
-    "hi": "समय डालें। नीचे दिए चयनकर्ता से चुनें।", "th": "ป้อนเวลา เลือกจากตัวเลือกด้านล่าง",
-    "pt-BR": "Horário. Escolha no seletor abaixo.", "es-ES": "Hora. Elígela en el selector de abajo.",
-    "es-419": "Hora. Elígela en el selector de abajo.", "zh-Hans": "输入时间，请在下方选择器中选择",
-    "zh-Hant-TW": "輸入時間，請在下方選擇器中選擇", "zh-Hant-HK": "輸入時間，請在下方選擇器中選擇"}
+    "en": "Time input. Choose a time in the picker below.", "ja": "下の選択欄で時刻を指定してください。",
+    "de": "Wähle unten eine Uhrzeit aus.", "fr": "Saisie de l’heure. Choisissez-la ci-dessous.",
+    "id": "Pilih waktu di bawah.", "vi": "Chọn giờ bằng bộ chọn bên dưới.",
+    "tr": "Saati aşağıdan seç.", "ru": "Выберите время ниже.",
+    "hi": "नीचे दिए विकल्पों में से समय चुनें।", "th": "ป้อนเวลา เลือกจากตัวเลือกด้านล่าง",
+    "pt-BR": "Horário. Escolha no seletor abaixo.", "es-ES": "Elige la hora en el selector de abajo.",
+    "es-419": "Elige la hora en el selector de abajo.", "zh-Hans": "请在下方选择时间",
+    "zh-Hant-TW": "請在下方選取時間", "zh-Hant-HK": "請在下方選擇時間"}
 
 T["시간 %@"] = {
     "en": "Time %@", "ja": "時刻 %@", "de": "Uhrzeit %@", "fr": "Heure %@", "id": "Waktu %@", "vi": "Giờ %@",
@@ -72,15 +72,15 @@ T["저장하지 못했어요.\n입력은 이 화면에 남아 있어요.\n저장
     "ja": "保存できませんでした。\n入力した内容はこの画面に残っています。\nストレージの空き容量を確認してください。",
     "de": "Speichern fehlgeschlagen.\nDeine Eingaben bleiben auf diesem Bildschirm.\nPrüfe den Speicherplatz.",
     "fr": "Impossible d’enregistrer.\nVotre saisie reste sur cet écran.\nVérifiez l’espace de stockage.",
-    "id": "Tidak dapat menyimpan.\nIsian Anda masih ada di layar ini.\nPeriksa ruang penyimpanan.",
+    "id": "Tidak dapat menyimpan.\nIsianmu masih ada di layar ini.\nPeriksa ruang penyimpanan.",
     "vi": "Không lưu được.\nNội dung bạn nhập vẫn còn trên màn hình này.\nHãy kiểm tra dung lượng lưu trữ.",
     "tr": "Kaydedilemedi.\nGirdiklerin bu ekranda duruyor.\nDepolama alanını kontrol et.",
-    "ru": "Не удалось сохранить.\nВведённое осталось на этом экране.\nПроверьте свободное место.",
+    "ru": "Не удалось сохранить запись.\nВведённые данные остались на экране.\nПроверьте, достаточно ли места на устройстве.",
     "hi": "सहेजा नहीं जा सका।\nआपकी जानकारी इसी स्क्रीन पर है।\nस्टोरेज जाँचें।",
     "th": "บันทึกไม่สำเร็จ\nสิ่งที่ป้อนยังอยู่บนหน้าจอนี้\nโปรดตรวจสอบพื้นที่เก็บข้อมูล",
-    "pt-BR": "Não foi possível salvar.\nO que você digitou continua nesta tela.\nVerifique o armazenamento.",
+    "pt-BR": "Não foi possível salvar.\nO que você digitou continua nesta tela.\nVerifique se há espaço livre no dispositivo.",
     "es-ES": "No se ha podido guardar.\nLo que has escrito sigue en esta pantalla.\nRevisa el almacenamiento.",
-    "es-419": "No se pudo guardar.\nLo que escribiste sigue en esta pantalla.\nRevisa el almacenamiento.",
+    "es-419": "No se pudo guardar.\nLo que escribiste sigue en esta pantalla.\nComprueba que haya espacio disponible.",
     "zh-Hans": "无法保存。\n已输入的内容仍保留在此页面。\n请检查存储空间。",
     "zh-Hant-TW": "無法儲存。\n已輸入的內容仍保留在此畫面。\n請檢查儲存空間。",
     "zh-Hant-HK": "無法儲存。\n已輸入的內容仍保留在此畫面。\n請檢查儲存空間。"}
@@ -88,13 +88,13 @@ T["저장하지 못했어요.\n입력은 이 화면에 남아 있어요.\n저장
 T["기록과 초안은 이 기기에 저장돼요. 앱 데이터를 지우면 함께 삭제돼요. 위치와 캘린더에 접근하지 않아요."] = {
     "en": "Notes and drafts are stored on this device and are deleted with the app’s data. Tokipin doesn’t access your location or calendar.",
     "ja": "記録と下書きはこの端末に保存され、アプリのデータを削除すると一緒に削除されます。位置情報やカレンダーにはアクセスしません。",
-    "de": "Notizen und Entwürfe werden auf diesem Gerät gespeichert und mit den App-Daten gelöscht. Tokipin greift nicht auf Standort oder Kalender zu.",
+    "de": "Notizen und Entwürfe werden auf diesem Gerät gespeichert und beim Löschen der App-Daten ebenfalls entfernt. Tokipin greift weder auf deinen Standort noch auf deinen Kalender zu.",
     "fr": "Les notes et brouillons sont stockés sur cet appareil et supprimés avec les données de l’app. Tokipin n’accède ni à votre position ni à votre calendrier.",
-    "id": "Catatan dan draf disimpan di perangkat ini dan ikut terhapus bersama data aplikasi. Tokipin tidak mengakses lokasi atau kalender Anda.",
+    "id": "Catatan dan draf disimpan di perangkat ini dan akan terhapus jika kamu menghapus data aplikasi. Tokipin tidak mengakses lokasi atau kalender perangkatmu.",
     "vi": "Ghi chú và bản nháp được lưu trên thiết bị này và sẽ bị xóa cùng dữ liệu ứng dụng. Tokipin không truy cập vị trí hay lịch của bạn.",
     "tr": "Notlar ve taslaklar bu cihazda saklanır, uygulama verileriyle birlikte silinir. Tokipin konumuna veya takvimine erişmez.",
-    "ru": "Записи и черновики хранятся на этом устройстве и удаляются вместе с данными приложения. Tokipin не обращается к геопозиции и календарю.",
-    "hi": "नोट और ड्राफ़्ट इसी डिवाइस पर सहेजे जाते हैं और ऐप डेटा मिटाने पर साथ में मिट जाते हैं। Tokipin आपकी लोकेशन या कैलेंडर तक नहीं पहुँचता।",
+    "ru": "Записи и черновики хранятся на этом устройстве и удаляются вместе с данными приложения. Tokipin не получает данные о вашем местоположении и не обращается к календарю устройства.",
+    "hi": "नोट और ड्राफ़्ट इसी डिवाइस पर सहेजे जाते हैं। ऐप का डेटा मिटाने पर ये भी मिट जाते हैं। Tokipin आपके डिवाइस की लोकेशन या कैलेंडर का इस्तेमाल नहीं करता।",
     "th": "บันทึกและฉบับร่างเก็บไว้ในอุปกรณ์นี้ และจะถูกลบไปพร้อมข้อมูลแอป Tokipin ไม่เข้าถึงตำแหน่งหรือปฏิทินของคุณ",
     "pt-BR": "As anotações e rascunhos ficam neste dispositivo e são apagados com os dados do app. O Tokipin não acessa sua localização nem seu calendário.",
     "es-ES": "Las notas y los borradores se guardan en este dispositivo y se borran con los datos de la app. Tokipin no accede a tu ubicación ni a tu calendario.",
@@ -116,8 +116,8 @@ T["내보내지 못했어요. 다시 시도해 주세요."] = {
 T["Tokipin에 한마디"] = {
     "en": "Send us a note", "ja": "Tokipinにひとこと", "de": "Schreib uns", "fr": "Écrivez-nous",
     "id": "Kirim pesan ke Tokipin", "vi": "Gửi lời nhắn cho Tokipin", "tr": "Tokipin’e bir not gönder",
-    "ru": "Написать Tokipin", "hi": "Tokipin को संदेश भेजें", "th": "ส่งข้อความถึง Tokipin",
-    "pt-BR": "Fale com o Tokipin", "es-ES": "Escríbenos", "es-419": "Escríbenos", "zh-Hans": "给 Tokipin 留言",
+    "ru": "Написать в Tokipin", "hi": "Tokipin को संदेश भेजें", "th": "ส่งข้อความถึง Tokipin",
+    "pt-BR": "Fale com a equipe do Tokipin", "es-ES": "Escríbenos", "es-419": "Escríbenos", "zh-Hans": "给 Tokipin 留言",
     "zh-Hant-TW": "給 Tokipin 留言", "zh-Hant-HK": "給 Tokipin 留言"}
 
 T["기록을 내보냈어요."] = {
@@ -205,11 +205,11 @@ T["%@, 기록 있음"] = {
     "zh-Hant-TW": "%@，有紀錄", "zh-Hant-HK": "%@，有記錄"}
 
 T["펼침"] = {
-    "en": "Expanded", "ja": "展開中", "de": "Ausgeklappt", "fr": "Déplié", "id": "Diperluas", "vi": "Đang mở rộng",
+    "en": "Expanded", "ja": "展開中", "de": "Ausgeklappt", "fr": "Déplié", "id": "Diperluas", "vi": "Đã mở rộng",
     "tr": "Genişletildi", "ru": "Развёрнуто", "hi": "फैला हुआ", "th": "ขยายอยู่", "pt-BR": "Expandido", "es-ES": "Expandido",
     "es-419": "Expandido", "zh-Hans": "已展开", "zh-Hant-TW": "已展開", "zh-Hant-HK": "已展開"}
 T["접힘"] = {
-    "en": "Collapsed", "ja": "折りたたみ中", "de": "Eingeklappt", "fr": "Replié", "id": "Diciutkan", "vi": "Đang thu gọn",
+    "en": "Collapsed", "ja": "折りたたみ中", "de": "Eingeklappt", "fr": "Replié", "id": "Diciutkan", "vi": "Đã thu gọn",
     "tr": "Daraltıldı", "ru": "Свёрнуто", "hi": "समेटा हुआ", "th": "ย่ออยู่", "pt-BR": "Recolhido", "es-ES": "Contraído",
     "es-419": "Contraído", "zh-Hans": "已收起", "zh-Hant-TW": "已收合", "zh-Hant-HK": "已收起"}
 T["두 번 탭해 접어요."] = {
@@ -228,9 +228,9 @@ T["두 번 탭해 펼쳐요."] = {
     "zh-Hant-HK": "點兩下即可展開。"}
 
 T["검색어 지우기"] = {
-    "en": "Clear search", "ja": "検索キーワードを消去", "de": "Suche löschen", "fr": "Effacer la recherche",
-    "id": "Hapus kata kunci", "vi": "Xóa từ khóa tìm kiếm", "tr": "Aramayı temizle", "ru": "Очистить поиск",
-    "hi": "खोज मिटाएँ", "th": "ล้างคำค้นหา", "pt-BR": "Limpar busca", "es-ES": "Borrar búsqueda", "es-419": "Borrar búsqueda",
+    "en": "Clear search", "ja": "検索キーワードを消去", "de": "Suchbegriff löschen", "fr": "Effacer la recherche",
+    "id": "Hapus teks pencarian", "vi": "Xóa từ khóa tìm kiếm", "tr": "Aramayı temizle", "ru": "Очистить поиск",
+    "hi": "खोज का टेक्स्ट मिटाएँ", "th": "ล้างคำค้นหา", "pt-BR": "Limpar busca", "es-ES": "Borrar búsqueda", "es-419": "Borrar el texto de búsqueda",
     "zh-Hans": "清除搜索内容", "zh-Hant-TW": "清除搜尋內容", "zh-Hant-HK": "清除搜尋內容"}
 
 # Search result: %1$@ date, %2$@ kind, %3$@ value.
@@ -304,8 +304,8 @@ T["저장 공간을 확인한 뒤 다시 시도해 주세요."] = {
     "id": "Periksa ruang penyimpanan, lalu coba lagi.", "vi": "Hãy kiểm tra dung lượng lưu trữ rồi thử lại.",
     "tr": "Depolama alanını kontrol edip tekrar dene.", "ru": "Проверьте свободное место и попробуйте ещё раз.",
     "hi": "स्टोरेज जाँचकर फिर से कोशिश करें।", "th": "โปรดตรวจสอบพื้นที่เก็บข้อมูลแล้วลองอีกครั้ง",
-    "pt-BR": "Verifique o armazenamento e tente de novo.", "es-ES": "Revisa el almacenamiento e inténtalo de nuevo.",
-    "es-419": "Revisa el almacenamiento y vuelve a intentarlo.", "zh-Hans": "请检查存储空间后重试。",
+    "pt-BR": "Verifique se há espaço livre no dispositivo e tente novamente.", "es-ES": "Revisa el almacenamiento e inténtalo de nuevo.",
+    "es-419": "Comprueba que haya espacio disponible y vuelve a intentarlo.", "zh-Hans": "请检查存储空间后重试。",
     "zh-Hant-TW": "請檢查儲存空間後再試一次。", "zh-Hant-HK": "請檢查儲存空間後再試一次。"}
 
 T["아직 남긴 기록이 없어요."] = {
@@ -337,48 +337,48 @@ T["다음 날"] = {
     "es-ES": "Día siguiente", "es-419": "Día siguiente", "zh-Hans": "下一天", "zh-Hant-TW": "下一天", "zh-Hant-HK": "下一日"}
 T["이전 날"] = {
     "en": "Previous day", "ja": "前日", "de": "Vorheriger Tag", "fr": "Jour précédent", "id": "Hari sebelumnya",
-    "vi": "Ngày trước", "tr": "Önceki gün", "ru": "Предыдущий день", "hi": "पिछला दिन", "th": "วันก่อนหน้า",
+    "vi": "Ngày trước đó", "tr": "Önceki gün", "ru": "Предыдущий день", "hi": "पिछला दिन", "th": "วันก่อนหน้า",
     "pt-BR": "Dia anterior", "es-ES": "Día anterior", "es-419": "Día anterior", "zh-Hans": "上一天",
     "zh-Hant-TW": "上一天", "zh-Hant-HK": "上一日"}
 
 T["쓰면서 떠오른 생각이 있나요?\n어떤 이야기든 반가워요."] = {
-    "en": "Thought of something while writing?\nWe’d love to hear anything.",
+    "en": "Thought of something while writing?\nWe’d love to hear from you.",
     "ja": "記録しながら思いついたことはありますか？\nどんなことでも大歓迎です。",
     "de": "Ist dir beim Schreiben etwas eingefallen?\nWir freuen uns über jede Nachricht.",
     "fr": "Une idée vous est venue en écrivant ?\nNous serons ravis de vous lire.",
-    "id": "Ada yang terpikir saat menulis?\nCerita apa pun kami sambut.",
+    "id": "Ada yang terpikir saat menulis?\nKami senang mendengar masukanmu.",
     "vi": "Bạn có suy nghĩ gì khi ghi chép không?\nChúng tôi luôn vui khi được nghe.",
     "tr": "Yazarken aklına bir şey geldi mi?\nHer türlü mesaja açığız.",
     "ru": "Появилась мысль, пока писали?\nБудем рады любому сообщению.",
-    "hi": "लिखते समय कोई विचार आया?\nहम कुछ भी सुनना चाहेंगे।",
+    "hi": "लिखते समय कोई बात मन में आई?\nहमें ज़रूर लिखें।",
     "th": "มีความคิดอะไรเกิดขึ้นระหว่างเขียนไหม\nเรายินดีรับฟังทุกเรื่อง",
-    "pt-BR": "Pensou em algo enquanto escrevia?\nQueremos ouvir o que for.",
+    "pt-BR": "Pensou em algo enquanto escrevia?\nConte para a gente.",
     "es-ES": "¿Se te ha ocurrido algo mientras escribías?\nNos encantará leerte.",
     "es-419": "¿Se te ocurrió algo mientras escribías?\nNos encantará leerte.",
-    "zh-Hans": "写的时候有想到什么吗？\n什么都欢迎告诉我们。",
+    "zh-Hans": "写日记时有什么想法？\n欢迎告诉我们。",
     "zh-Hant-TW": "寫的時候有想到什麼嗎？\n任何想法都歡迎告訴我們。",
     "zh-Hant-HK": "寫的時候有想到甚麼嗎？\n任何想法都歡迎告訴我們。"}
 
 T["주소를 복사했어요"] = {
-    "en": "Address copied", "ja": "アドレスをコピーしました", "de": "Adresse kopiert", "fr": "Adresse copiée",
-    "id": "Alamat disalin", "vi": "Đã sao chép địa chỉ", "tr": "Adres kopyalandı", "ru": "Адрес скопирован",
-    "hi": "पता कॉपी हो गया", "th": "คัดลอกที่อยู่แล้ว", "pt-BR": "Endereço copiado", "es-ES": "Dirección copiada",
-    "es-419": "Dirección copiada", "zh-Hans": "已复制地址", "zh-Hant-TW": "已拷貝地址", "zh-Hant-HK": "已複製地址"}
+    "en": "Email address copied", "ja": "メールアドレスをコピーしました", "de": "E-Mail-Adresse kopiert", "fr": "Adresse e-mail copiée",
+    "id": "Alamat email disalin", "vi": "Đã sao chép địa chỉ", "tr": "E-posta adresi kopyalandı", "ru": "Адрес скопирован",
+    "hi": "पता कॉपी हो गया", "th": "คัดลอกที่อยู่แล้ว", "pt-BR": "Endereço copiado", "es-ES": "Dirección de correo copiada",
+    "es-419": "Dirección de correo copiada", "zh-Hans": "邮箱地址已复制", "zh-Hant-TW": "已拷貝電子郵件地址", "zh-Hant-HK": "已複製電郵地址"}
 T["주소 복사"] = {
-    "en": "Copy address", "ja": "アドレスをコピー", "de": "Adresse kopieren", "fr": "Copier l’adresse",
-    "id": "Salin alamat", "vi": "Sao chép địa chỉ", "tr": "Adresi kopyala", "ru": "Скопировать адрес",
-    "hi": "पता कॉपी करें", "th": "คัดลอกที่อยู่", "pt-BR": "Copiar endereço", "es-ES": "Copiar dirección",
-    "es-419": "Copiar dirección", "zh-Hans": "复制地址", "zh-Hant-TW": "拷貝地址", "zh-Hant-HK": "複製地址"}
+    "en": "Copy email address", "ja": "メールアドレスをコピー", "de": "E-Mail-Adresse kopieren", "fr": "Copier l’adresse e-mail",
+    "id": "Salin alamat email", "vi": "Sao chép địa chỉ", "tr": "E-posta adresini kopyala", "ru": "Скопировать адрес",
+    "hi": "पता कॉपी करें", "th": "คัดลอกที่อยู่", "pt-BR": "Copiar endereço", "es-ES": "Copiar dirección de correo",
+    "es-419": "Copiar dirección de correo", "zh-Hans": "复制邮箱地址", "zh-Hant-TW": "拷貝電子郵件地址", "zh-Hant-HK": "複製電郵地址"}
 T["메일로 보내기"] = {
     "en": "Send email", "ja": "メールで送る", "de": "Per E-Mail senden", "fr": "Envoyer un e-mail",
     "id": "Kirim email", "vi": "Gửi email", "tr": "E-posta gönder", "ru": "Написать письмо",
     "hi": "ईमेल भेजें", "th": "ส่งอีเมล", "pt-BR": "Enviar e-mail", "es-ES": "Enviar correo",
     "es-419": "Enviar correo", "zh-Hans": "发送邮件", "zh-Hant-TW": "傳送郵件", "zh-Hant-HK": "傳送電郵"}
 T["메일 앱을 열 수 없어요. 아래 주소로 보내주세요."] = {
-    "en": "Can’t open a mail app. Please write to the address below.",
+    "en": "Couldn’t open an email app. Email us at the address below.",
     "ja": "メールアプリを開けません。下のアドレスに送ってください。",
-    "de": "Keine Mail-App verfügbar. Schreib uns bitte an die Adresse unten.",
-    "fr": "Impossible d’ouvrir une app de messagerie. Écrivez à l’adresse ci-dessous.",
+    "de": "Die E-Mail-App lässt sich nicht öffnen. Schreib uns bitte an die unten angegebene E-Mail-Adresse.",
+    "fr": "Impossible d’ouvrir une application de messagerie électronique. Écrivez-nous à l’adresse ci-dessous.",
     "id": "Aplikasi email tidak dapat dibuka. Kirim ke alamat di bawah.",
     "vi": "Không mở được ứng dụng email. Hãy gửi đến địa chỉ bên dưới.",
     "tr": "E-posta uygulaması açılamıyor. Lütfen aşağıdaki adrese yaz.",
@@ -388,7 +388,7 @@ T["메일 앱을 열 수 없어요. 아래 주소로 보내주세요."] = {
     "pt-BR": "Não foi possível abrir um app de e-mail. Escreva para o endereço abaixo.",
     "es-ES": "No se puede abrir una app de correo. Escribe a la dirección de abajo.",
     "es-419": "No se puede abrir una app de correo. Escribe a la dirección de abajo.",
-    "zh-Hans": "无法打开邮件应用，请发送到下方地址。",
+    "zh-Hans": "无法打开邮件应用。请将邮件发送至下方邮箱。",
     "zh-Hant-TW": "無法開啟郵件 App，請寄到下方地址。",
     "zh-Hant-HK": "無法開啟電郵 App，請寄到下方地址。"}
 
@@ -403,3 +403,13 @@ T["두 번 탭해 골라요."] = {
     "th": "แตะสองครั้งเพื่อเลือก", "pt-BR": "Toque duas vezes para escolher.", "es-ES": "Toca dos veces para elegir.",
     "es-419": "Toca dos veces para elegir.", "zh-Hans": "轻点两下即可选择。", "zh-Hant-TW": "點兩下即可選擇。",
     "zh-Hant-HK": "點兩下即可選擇。"}
+
+# These compact counts fit beside the day picker on the native selection bar.
+T["%lld개 선택"] = {
+    "es-ES": {"one": "%lld seleccionado", "other": "%lld seleccionados"},
+    "es-419": {"one": "%lld seleccionado", "other": "%lld seleccionados"},
+    "pt-BR": {"one": "%lld selecionado", "other": "%lld selecionados"},
+}
+
+# Use the day-view name in this VoiceOver action.
+T["일간으로"] = {"zh-Hans": "返回单日视图"}

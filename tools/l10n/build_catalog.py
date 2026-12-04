@@ -1,7 +1,7 @@
 """Builds the app and policy string catalogs for 17 languages.
 
 Sources, in order:
-  1. Web dictionaries at tokipin@9e512c1 (locales/demo, locales/site), matched by the Korean key (그대로).
+  1. Web dictionaries (locales/demo, locales/site), matched by the Korean key (그대로).
   2. Web templates adapted to iOS arguments (조정): {month}/{view}/{count} → %@/%lld.
   3. native_tr.py: iOS-only sentences (별도) and iOS overrides of adjusted rows.
   4. Locale weekday symbols for weekday.* keys (Foundation, per locale).
@@ -28,9 +28,16 @@ NATIVE.update({k: v for k, v in json.load(open(os.path.join(HERE, 'day_story.jso
 keys = set(json.load(open(os.path.join(HERE, 'keys.json'))))
 policies, policy_keys = policy_documents(os.path.join(WEB, '..'))
 
+WEB_KEYS = {
+    "이날 기록 더 보기": "이날 기록 메뉴",
+    "위의 월 숫자를 누르거나 좌우로 밀어 다른 달을 보세요.": "다른 달을 보려면 위에서 원하는 달을 누르거나 화면을 좌우로 밀어 보세요.",
+    "함께하기": "사용 통계 공유하기",
+}
+
 def web(lang, key):
-    if key in demo.get(lang, {}): return demo[lang][key]
-    if key in site.get(lang, {}): return site[lang][key]
+    for candidate in (WEB_KEYS.get(key, key), key):
+        if candidate in demo.get(lang, {}): return demo[lang][candidate]
+        if candidate in site.get(lang, {}): return site[lang][candidate]
     return None
 
 def convert(value, mapping):
@@ -63,14 +70,14 @@ DERIVED = {
 
 # TP-0239: iOS saves through the system file exporter rather than a browser download.
 NATIVE["저장한 기록을 JSON 파일로 내려받아요."] = {
-    "en": "Save your notes as a JSON file.", "ja": "保存した記録をJSONファイルとして保存します。",
+    "en": "Save your notes as a JSON file.", "ja": "記録をJSONファイルに書き出します。",
     "de": "Speichere deine Notizen als JSON-Datei.", "fr": "Enregistrez vos notes au format JSON.",
     "id": "Simpan catatan sebagai file JSON.", "vi": "Lưu các ghi chú dưới dạng tệp JSON.",
     "tr": "Notlarını JSON dosyası olarak kaydet.", "ru": "Сохраните записи в файл JSON.",
-    "hi": "सहेजे हुए नोट JSON फ़ाइल में सेव करें।", "th": "บันทึกข้อมูลบันทึกเป็นไฟล์ JSON",
+    "hi": "सहेजे हुए नोट JSON फ़ाइल में सेव करें।", "th": "ส่งออกบันทึกเป็นไฟล์ JSON",
     "pt-BR": "Salve suas anotações em um arquivo JSON.", "es-ES": "Guarda tus notas en un archivo JSON.",
     "es-419": "Guarda tus notas en un archivo JSON.", "zh-Hans": "将已保存的记录存为 JSON 文件。",
-    "zh-Hant-TW": "將儲存的紀錄存成 JSON 檔案。", "zh-Hant-HK": "將已儲存的記錄儲存為 JSON 檔案。"}
+    "zh-Hant-TW": "將紀錄匯出為 JSON 檔案。", "zh-Hant-HK": "將記錄匯出為 JSON 檔案。"}
 
 NO_TRANSLATE = {"", "%lld", "Aa"}
 WEEKDAY = {"weekday.sun": 0, "weekday.mon": 1, "weekday.tue": 2, "weekday.wed": 3, "weekday.thu": 4,
@@ -79,12 +86,21 @@ KO_DEFAULT = {"kind.word": "단어", "kind.emoji": "이모지", "kind.place": "�
               "level.day": "일간", "level.records": "기록한 날", "level.month": "월간 달력", "level.year": "연간",
               "weekday.sun": "일", "weekday.mon": "월", "weekday.tue": "화", "weekday.wed": "수",
               "weekday.thu": "목", "weekday.fri": "금", "weekday.sat": "토",
-              "story.name": "이야기"}
+              "story.name": "이야기",
+              "%lld자, 최대 %lld자": "%1$lld자, 최대 %2$lld자",
+              "메일 앱을 열 수 없어요. 아래 주소로 보내주세요.": "메일 앱을 열 수 없어요. 아래 이메일 주소로 문의해 주세요.",
+              "시간 입력, 아래 선택기에서 골라요": "아래에서 시간을 선택하세요",
+              "이날 더보기": WEB_KEYS["이날 기록 더 보기"],
+              "저장하지 못했어요.\n입력은 이 화면에 남아 있어요.\n저장 공간을 확인해 주세요.": "저장하지 못했어요.\n입력한 내용은 이 화면에 그대로 있어요.\n저장 공간을 확인해 주세요.",
+              "저장한 기록을 JSON 파일로 내려받아요.": "기록을 JSON 파일로 저장해요.",
+              "주소 복사": "이메일 주소 복사",
+              "주소를 복사했어요": "이메일 주소를 복사했어요",
+              **WEB_KEYS}
 
 SPEC = re.compile(r'%(?:\d+\$)?(@|lld|d)')
 
 def value_for(key, lang):
-    if key in NATIVE: return NATIVE[key].get(lang)
+    if lang in NATIVE.get(key, {}): return NATIVE[key][lang]
     if key in WEEKDAY: return weekdays[lang][WEEKDAY[key]]
     if key in VIEW_BACK:
         view = web(lang, VIEW_BACK[key])
@@ -128,7 +144,12 @@ def korean(key):
         return {"variations": {"plural": {"other": unit(key)}}}
     return localization(key, {"other": positional})
 
-strings = {}
+# Xcode also maintains native-only rows outside the handoff key list.
+if os.path.exists(OUT):
+    with open(OUT) as source:
+        strings = {key: value for key, value in json.load(source)["strings"].items() if key not in keys}
+else:
+    strings = {}
 missing = []
 for key in sorted(keys):
     entry = {}
@@ -173,14 +194,3 @@ for name, source_language, entries in [('Localizable', 'ko', strings), ('Policie
 with open(os.path.join(HERE, '../../Tokipin/Features/Settings/PolicyDocuments.generated.swift'), 'w') as output:
     output.write(policies)
 print(len(strings), 'keys; 0 missing')
-
-# The trial uses the web's word/place tokens as seeded journal content, separate from interface copy.
-samples = {}
-for tag in ['ko'] + list(APPLE):
-    with open(os.path.join(WEB, 'samples', tag + '.json')) as source:
-        samples[APPLE.get(tag, tag)] = json.load(source)
-if any(set(words) != set(samples['ko']) for words in samples.values()):
-    sys.exit('Sample token sets differ between languages')
-with open(os.path.join(HERE, '../../Tokipin/Resources/SampleVocabulary.json'), 'w') as output:
-    json.dump(samples, output, ensure_ascii=False, sort_keys=True, indent=2)
-    output.write('\n')
