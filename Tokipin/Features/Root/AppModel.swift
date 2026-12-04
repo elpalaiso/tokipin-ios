@@ -48,7 +48,8 @@ struct RevealRequest: Equatable {
 @MainActor
 @Observable
 final class AppModel {
-    private(set) var level: ExploreLevel = .records
+    /// The journal opens on 월간 달력 (UX v0.7 §1).
+    private(set) var level: ExploreLevel = .month
     private(set) var selectedDay: DayKey = .today {
         didSet { if dayScroll?.day != selectedDay { dayScroll = nil } }
     }

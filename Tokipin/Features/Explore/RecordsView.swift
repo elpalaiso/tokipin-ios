@@ -92,7 +92,12 @@ struct RecordsMonthPage: View {
                 // Two panes: while a finger moves the calendar, the day pane does not move it (§4).
                 if paneRole == .calendar { app.calendarScrolling = phase == .interacting || phase == .decelerating }
             }
-            .onAppear { scroll(proxy, days: days, to: app.selectedDay, anchorY: nil) }
+            // The selected day's card, or today's in today's month; other months start at the 1st (UX v0.7 §3).
+            .onAppear {
+                if let card = JournalStart.entryCard(month: month, today: app.today, selectedDay: app.selectedDay, days: days) {
+                    proxy.scrollTo(card, anchor: UnitPoint(x: 0.5, y: 0.4))
+                }
+            }
             .onChange(of: app.reveal) { _, request in
                 guard let request, (shownLevel ?? app.level) == .records, request.day.monthKey == month else { return }
                 withAnimation(.easeOut(duration: InteractionRules.commitDuration)) {
@@ -107,11 +112,7 @@ struct RecordsMonthPage: View {
     private func scroll(_ proxy: ScrollViewProxy, days: [DayKey], to day: DayKey, anchorY: CGFloat?) {
         guard day.monthKey == month, !days.isEmpty else { return }
         let anchor = UnitPoint(x: 0.5, y: anchorY ?? 0.4)
-        if days.contains(day) {
-            proxy.scrollTo(day, anchor: anchor)
-        } else if let nearest = days.min(by: { abs($0.date.timeIntervalSince(day.date)) < abs($1.date.timeIntervalSince(day.date)) }) {
-            proxy.scrollTo(nearest, anchor: anchor)
-        }
+        if let card = JournalStart.nearest(to: day, in: days) { proxy.scrollTo(card, anchor: anchor) }
     }
 }
 

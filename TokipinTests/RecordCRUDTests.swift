@@ -95,7 +95,7 @@ final class RecordCRUDTests: XCTestCase {
 
         try store.restoreDay(deleted)
         XCTAssertEqual(store.items(on: day), saved, "same items, same ids, same order")
-        XCTAssertEqual(store.days(in: day.monthKey), [day, otherDay])
+        XCTAssertEqual(store.days(in: day.monthKey), [otherDay, day], "1st at the top (UX v0.7)")
         XCTAssertEqual(store.search("연남동").count, 1)
         let relaunched = await self.store()
         XCTAssertEqual(relaunched.items(on: day), saved)

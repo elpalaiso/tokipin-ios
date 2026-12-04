@@ -112,26 +112,26 @@ final class SampleTour: Identifiable {
             }
             changedRecordsMonth()
         case .recordsZoom:
-            let day = store.days(in: app.recordsMonth).first ?? app.recordsMonth.firstDay
+            let day = store.latestDay(in: app.recordsMonth) ?? app.recordsMonth.firstDay
             app.navigate(to: day, level: .month)
             app.requestReveal(day)
         case .monthScroll:
             let first = CalendarRange.firstMonth(today: app.today, earliestRecord: store.earliestDay)
             let target = app.focusedMonth.adding(months: app.focusedMonth <= first ? 1 : -1)
             app.focusedMonth = target
-            app.requestReveal(store.days(in: target).first ?? target.firstDay)
+            app.requestReveal(store.latestDay(in: target) ?? target.firstDay)
             scrolledMonth()
         case .monthZoom:
-            let day = store.days(in: app.focusedMonth).first ?? app.focusedMonth.firstDay
+            let day = store.latestDay(in: app.focusedMonth) ?? app.focusedMonth.firstDay
             app.navigate(to: day, level: .year)
             app.requestReveal(day)
         case .yearOpen:
             let month = app.focusedMonth
-            let day = month == app.selectedDay.monthKey ? app.selectedDay : store.days(in: month).first ?? month.firstDay
+            let day = month == app.selectedDay.monthKey ? app.selectedDay : store.latestDay(in: month) ?? month.firstDay
             app.navigate(to: day, level: .month)
             app.requestReveal(day)
         case .pickDay:
-            openCalendarDay(store.days(in: app.focusedMonth).first ?? app.focusedMonth.firstDay)
+            openCalendarDay(store.latestDay(in: app.focusedMonth) ?? app.focusedMonth.firstDay)
         }
     }
 }
