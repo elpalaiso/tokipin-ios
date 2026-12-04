@@ -72,9 +72,9 @@ final class LocalizationTests: XCTestCase {
     /// UX v0.8: the story strings follow the count, and the counter keeps its two numbers in order.
     func testStoryStringsFollowTheCount() throws {
         let key = "조각 %lld개와 이야기를 삭제했어요."
-        XCTAssertEqual(try text(key, "en", 1), "Deleted 1 moment and the story.")
-        XCTAssertEqual(try text(key, "en", 3), "Deleted 3 moments and the story.")
-        XCTAssertEqual(try text(key, "ru", 5), "Удалены 5 моментов и история.")
+        XCTAssertEqual(try text(key, "en", 1), "Deleted 1 moment and the day note.")
+        XCTAssertEqual(try text(key, "en", 3), "Deleted 3 moments and the day note.")
+        XCTAssertEqual(try text(key, "ru", 5), "Удалены 5 моментов и заметка.")
         XCTAssertEqual(try text("%lld자, 최대 %lld자", "en", 962, 1000), "962 of 1,000 characters")
         XCTAssertEqual(try text("%lld자, 최대 %lld자", "ko", 962, 1000), "962자, 최대 1,000자")
         for language in Self.languages {

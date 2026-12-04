@@ -309,7 +309,7 @@ struct MonthGrid: View {
         }
         .buttonStyle(.plain)
         .trialHighlight(tour?.guided == true && tour?.cue == .pickDay &&
-                        month == app.focusedMonth && day == (store.latestDay(in: month) ?? month.firstDay))
+                        month == app.focusedMonth && day == tour?.pickDay(in: month))
         .accessibilityIdentifier(tour == nil ? "" : "trial.monthCell.\(day.string)")
         .pinchTarget(.day(day), in: .month)
         .accessibilityLabel(items.isEmpty ? day.spokenLabel : "\(day.spokenLabel), \(items.map(\.displayValue).joined(separator: ", "))")

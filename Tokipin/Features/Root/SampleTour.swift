@@ -8,7 +8,7 @@ final class SampleTour: Identifiable {
     /// How the open panel may be closed (v0.5 sheetChrome).
     var panelRules: ScreenChrome.SheetRules { ScreenChrome.sheet(panel == .invitation ? .startOwnRecords : .tourGuideClose) }
     enum Cue: String {
-        case daySwipe, dayZoom, recordsSwipe, recordsZoom, monthScroll, monthZoom, yearOpen, pickDay
+        case daySwipe, dayZoom, recordsSwipe, recordsZoom, monthScroll, monthZoom, yearOpen, pickDay, story
 
         var title: LocalizedStringKey {
             switch self {
@@ -20,6 +20,7 @@ final class SampleTour: Identifiable {
             case .monthZoom: "두 손가락을 모으면 한 해가 보여요."
             case .yearOpen: "월을 누르거나 두 손가락을 벌려 한 달을 펼치세요."
             case .pickDay: "날짜를 눌러 그날의 기록을 열어 보세요."
+            case .story: "조각 아래에 그날의 이야기도 쓸 수 있어요."
             }
         }
         static func first(for level: ExploreLevel) -> Self {
@@ -72,16 +73,38 @@ final class SampleTour: Identifiable {
 
     func changedLevel(from old: ExploreLevel, to new: ExploreLevel) {
         guard guided, app.editorDay == nil else { return }
+        if cue == .story {
+            // The guided date tap opens its day on the story cue; leaving 일간 ends the tour like 다음.
+            if old == .month && new == .day { return }
+            if old == .day && new != .day, TourStory.event(.leaveDay).step == .end { finishGuide(); return }
+        }
         cue = old == .year && new == .month ? .pickDay : .first(for: new)
     }
 
+    /// The day 날짜를 눌러 points at and 다음 opens (UX v0.12 `tourPickDayNext`): the month's most
+    /// recent day with a story, else its most recent recorded day.
+    func pickDay(in month: MonthKey) -> DayKey {
+        let days = store.days(in: month).map { (day: $0, story: store.story(on: $0) != nil) }
+        return TourStory.pickDayNext(month: month, today: app.today, days: days).open
+    }
+
     func openCalendarDay(_ day: DayKey) {
-        let completesGuide = guided && cue == .pickDay && app.level == .month
+        let guidedTap = guided && cue == .pickDay && app.level == .month
         app.openDay(day)
-        if completesGuide {
-            guided = false
-            panel = .invitation
+        guard guidedTap else { return }
+        // UX v0.12 `tourAfterPickDay`: a day without moments has no story row and ends the tour.
+        if TourStory.afterPickDay(itemCount: store.items(on: day).count) == .story {
+            cue = .story
+            AccessibilityNotification.Announcement(String(localized: "조각 아래에 그날의 이야기도 쓸 수 있어요.")).post()
+        } else {
+            finishGuide()
         }
+    }
+
+    /// The last step: '내 기록 시작' (theme dots and 시작).
+    private func finishGuide() {
+        guided = false
+        panel = .invitation
     }
 
     func changedDay() {
@@ -131,7 +154,10 @@ final class SampleTour: Identifiable {
             app.navigate(to: day, level: .month)
             app.requestReveal(day)
         case .pickDay:
-            openCalendarDay(store.latestDay(in: app.focusedMonth) ?? app.focusedMonth.firstDay)
+            openCalendarDay(pickDay(in: app.focusedMonth))
+        case .story:
+            // 다음 does not open the writing screen; it moves on to the start sheet.
+            if TourStory.event(.next).step == .end { finishGuide() }
         }
     }
 }
@@ -150,7 +176,10 @@ struct SampleTourHost: View {
 
     var body: some View {
         Group {
-            if let day = tour.app.editorDay {
+            if let day = tour.app.editorDay, tour.app.editorIsStory {
+                // The story row opens the real writing screen on the sample journal.
+                StoryEditorView(day: day).id("story" + day.string)
+            } else if let day = tour.app.editorDay {
                 EditorView(day: day, focusItem: tour.app.editorFocusItem, startsWithKeyboard: tour.app.editorStartsWithKeyboard)
                     .id(day)
             } else {

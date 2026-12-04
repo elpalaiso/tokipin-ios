@@ -207,9 +207,17 @@ struct DayPage: View {
     /// The offset still to reach after appearing in a new layout; until then nothing is recorded.
     @State private var restoring: CGFloat?
     @State private var appeared = false
+    /// Where the scroll view and the story row are, read when the tour's story step begins (not
+    /// observed: scrolling must not rebuild the page).
+    @State private var reveal = RevealGeometry()
+    @Environment(SampleTour.self) private var tour: SampleTour?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let day: DayKey
     let onUndo: (PendingUndo) -> Void
     let onError: (Error) -> Void
+
+    /// The tour's story step points at this page's story row.
+    private var storyCue: Bool { tour?.guided == true && tour?.cue == .story && tour?.panel == nil && day == app.selectedDay }
 
     var body: some View {
         ScrollView {
@@ -218,7 +226,7 @@ struct DayPage: View {
                     .containerRelativeFrame([.horizontal, .vertical])
                     .hiddenWithLayer()
             } else {
-                DayBody(day: day, onUndo: onUndo, onError: onError)
+                DayBody(day: day, onUndo: onUndo, onError: onError, onStoryFrame: { reveal.target = $0 })
                     .padding(.horizontal, 20)
                     .padding(.top, 6)
                     .padding(.bottom, 24)
@@ -243,6 +251,26 @@ struct DayPage: View {
             }
             if day == app.selectedDay { app.dayScroll = (day, max(0, g[0])) }
         }
+        .onScrollGeometryChange(for: [CGFloat].self) { [$0.contentOffset.y, $0.containerSize.height] } action: { _, g in
+            reveal.offset = g[0]
+            reveal.height = g[1]
+        }
+        // UX v0.12 `tourStoryReveal`: entering the story step scrolls once so the highlighted row is in
+        // view with a 16 margin, its top never pushed out (no animation with Reduce Motion).
+        .task(id: storyCue) {
+            guard storyCue else { return }
+            try? await Task.sleep(for: .milliseconds(120))
+            guard !Task.isCancelled, let target = reveal.target else { return }
+            let r = TourStory.reveal(targetTop: target.minY, targetBottom: target.maxY, viewTop: 0,
+                                     viewBottom: reveal.height, reduceMotion: reduceMotion)
+            guard r.scrollBy > 0 else { return }
+            let y = reveal.offset + r.scrollBy
+            if r.animated {
+                withAnimation(.easeOut(duration: 0.3)) { position.scrollTo(y: y) }
+            } else {
+                position.scrollTo(y: y)
+            }
+        }
         .onAppear {
             if let saved = app.dayScroll, saved.day == day, saved.y > 0 {
                 restoring = saved.y
@@ -258,9 +286,12 @@ struct DayPage: View {
 struct DayBody: View {
     @Environment(RecordStore.self) private var store
     @Environment(AppModel.self) private var app
+    @Environment(SampleTour.self) private var tour: SampleTour?
     let day: DayKey
     let onUndo: (PendingUndo) -> Void
     let onError: (Error) -> Void
+    /// The story row's highlight box in the scroll view's visible coordinates.
+    var onStoryFrame: ((CGRect) -> Void)? = nil
 
     var body: some View {
         let items = store.items(on: day)
@@ -298,6 +329,20 @@ struct DayBody: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            // UX v0.12 `tourStoryTarget`: the tour ring 8 outside the story, or on the faint row's tap
+            // area (up to 338 wide).
+            .overlay(alignment: .leading) {
+                if tour?.guided == true && tour?.cue == .story && day == app.selectedDay {
+                    RoundedRectangle(cornerRadius: TourStory.highlightRadius)
+                        .strokeBorder(Palette.accentFill, lineWidth: TourStory.highlightWidth)
+                        .padding(story == nil ? 0 : -TourStory.storyInset)
+                        .frame(maxWidth: story == nil ? TourStory.promptWidth : .infinity)
+                        .allowsHitTesting(false).accessibilityHidden(true)
+                }
+            }
+            .onGeometryChange(for: CGRect.self) {
+                $0.frame(in: .scrollView).insetBy(dx: 0, dy: story == nil ? 0 : -TourStory.storyInset)
+            } action: { onStoryFrame?($0) }
             .padding(.top, DayStory.gapAfterLastMoment - (story == nil ? 10 : 0))
             .accessibilityLabel(story.map { Text("이야기, \($0)") } ?? Text("이날의 이야기 쓰기"))
             .accessibilityHint(story == nil ? Text("") : Text("편집하려면 두 번 탭"))
@@ -373,4 +418,11 @@ struct WeekRailMetrics {
         CalendarText.weekRail(railWidth: railWidth, numberHeight: numberHeight, weekdayWidth: weekdayWidth,
                               selected: selected, weekStart: selected.weekStart())
     }
+}
+
+/// Plain storage for the tour's story reveal: written on every scroll, read once.
+final class RevealGeometry {
+    var offset: CGFloat = 0
+    var height: CGFloat = 0
+    var target: CGRect?
 }

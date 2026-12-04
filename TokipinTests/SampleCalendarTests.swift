@@ -146,12 +146,64 @@ final class SampleCalendarTests: XCTestCase {
         tour.changedLevel(from: .year, to: .month)
         tour.nextInArchive()
         tour.changedLevel(from: .month, to: .day)
+        // The guided date tap opens the day on the story step; 다음 there brings the start sheet.
+        XCTAssertEqual(tour.app.level, .day)
+        XCTAssertEqual(tour.cue, .story)
+        XCTAssertNil(tour.panel)
+        XCTAssertNil(tour.app.editorDay)
+        tour.nextInArchive()
+        XCTAssertNil(tour.app.editorDay, "다음 does not open the writing screen")
         XCTAssertEqual(tour.panel, .invitation)
         tour.panel = nil
         XCTAssertFalse(tour.guided)
         tour.replay()
         XCTAssertTrue(tour.guided)
         XCTAssertEqual(tour.cue, .daySwipe)
+    }
+
+    func testStoryStepPointsAtTheDayAndSkipsADayWithoutMoments() throws {
+        let tour = SampleTour()
+        tour.app.editorDay = nil
+        let month = tour.app.today.monthKey
+        let latest = try XCTUnwrap(tour.store.latestDay(in: month))
+        // No story in the month yet: the most recent recorded day, with its dim row.
+        if tour.store.days(in: month).allSatisfy({ tour.store.story(on: $0) == nil }) {
+            XCTAssertEqual(tour.pickDay(in: month), latest)
+        }
+        let days = tour.store.days(in: month)
+        if days.count > 1 {
+            try tour.store.saveStory("A sample story.", for: days[0])
+            XCTAssertEqual(tour.pickDay(in: month), days[0], "a day with a story wins over a later day without")
+        }
+
+        // A day without moments has no story row: the date tap ends the guide as before.
+        tour.app.navigate(to: latest, level: .month)
+        tour.cue = .pickDay
+        let empty = try XCTUnwrap((0..<31).lazy.map { month.firstDay.adding(days: $0) }
+            .first { $0.monthKey == month && tour.store.items(on: $0).isEmpty })
+        tour.openCalendarDay(empty)
+        XCTAssertEqual(tour.panel, .invitation)
+        XCTAssertFalse(tour.guided)
+
+        // Opening the story from the step and coming back keeps the step; so does another day.
+        tour.replay()
+        tour.panel = nil
+        tour.app.navigate(to: latest, level: .month)
+        tour.cue = .pickDay
+        tour.openCalendarDay(latest)
+        tour.changedLevel(from: .month, to: .day)
+        XCTAssertEqual(tour.cue, .story)
+        tour.app.openStory(for: latest)
+        tour.app.editorDay = nil
+        tour.app.editorIsStory = false
+        tour.app.select(latest.adding(days: -1))
+        tour.changedDay()
+        XCTAssertEqual(tour.cue, .story)
+        XCTAssertTrue(tour.guided)
+        // Leaving 일간 ends the tour like 다음 (UX v0.12 `tourStoryEvent.leaveDay`).
+        tour.changedLevel(from: .day, to: .records)
+        XCTAssertEqual(tour.panel, .invitation)
+        XCTAssertFalse(tour.guided)
     }
 
     func testOnboardingCompletionAndExistingInstallSignalsSurviveRelaunch() async throws {
