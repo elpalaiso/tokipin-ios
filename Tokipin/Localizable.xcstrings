@@ -21069,7 +21069,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "साथ दें"
+            "value" : "आँकड़े शेयर करें"
           }
         },
         "id" : {
@@ -21093,7 +21093,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quero participar"
+            "value" : "Compartilhar estatísticas"
           }
         },
         "ru" : {
