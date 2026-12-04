@@ -119,7 +119,7 @@ final class WideScreenUITests: XCTestCase {
         // Figma 545:5714 (2026-12-03): the tools capsule with 검색 sits in the day pane header.
         XCTAssertGreaterThan(search.frame.midX, window.midX, "search button lives in the day pane tools")
         search.tap()
-        let box = app.textViews.firstMatch   // the search field wraps (vertical axis)
+        let box = app.textFields.firstMatch   // one line since large text stage 2
         XCTAssertTrue(box.waitForExistence(timeout: 5))
         XCTAssertLessThan(box.frame.maxX, window.midX + 1, "the search list takes the calendar pane")
         for key in ["2", "0"] { box.typeKey(key, modifierFlags: []) }
@@ -157,9 +157,9 @@ final class WideScreenUITests: XCTestCase {
     /// back to one column; the undo notice must still be there and bring the record back.
     func testUndoAfterDeletingTheLastRecordInTwoPanes() {
         launch(["-uiTestOneRecordToday"])
-        let more = onScreen("이날 더보기")
+        let more = onScreen("이날 기록 메뉴")
         XCTAssertTrue(more.waitForExistence(timeout: 10))
-        XCTAssertGreaterThan(more.frame.midX, window.midX, "the day pane's 더보기")
+        XCTAssertGreaterThan(more.frame.midX, window.midX, "the day pane's 기록 메뉴")
         more.tap()
         let delete = onScreen("이날 기록 삭제")
         XCTAssertTrue(delete.waitForExistence(timeout: 5))
@@ -171,7 +171,7 @@ final class WideScreenUITests: XCTestCase {
         XCTAssertTrue(undo.waitForExistence(timeout: 5), "the undo notice survived the change to one column")
         shot("undo after the last record")
         undo.tap()
-        XCTAssertTrue(onScreen("이날 더보기").waitForExistence(timeout: 5), "the record is back")
+        XCTAssertTrue(onScreen("이날 기록 메뉴").waitForExistence(timeout: 5), "the record is back")
     }
 
     /// v0.4 review §1: the software keyboard does not change the layout (two panes stay in a

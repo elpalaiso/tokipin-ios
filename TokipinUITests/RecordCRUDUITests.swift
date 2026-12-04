@@ -97,7 +97,7 @@ final class RecordCRUDUITests: XCTestCase {
 
     func testDeleteWholeDayFromDayMenuEmptiesTheDayAndStaysDeletedAfterRelaunch() {
         XCTAssertTrue(text("바나나").waitForExistence(timeout: 10))
-        onScreen("이날 더보기").tap()
+        onScreen("이날 기록 메뉴").tap()
         onScreen("이날 기록 삭제").tap()
         let confirm = onScreen(NSPredicate(format: "label CONTAINS %@", "3개 삭제"))
         XCTAssertTrue(confirm.waitForExistence(timeout: 3), "the confirmation names the 3 items")
@@ -120,7 +120,7 @@ final class RecordCRUDUITests: XCTestCase {
 
     func testUndoWholeDayDeleteBringsItemsBackInOrderAndKeepsThem() {
         XCTAssertTrue(text("바나나").waitForExistence(timeout: 10))
-        onScreen("이날 더보기").tap()
+        onScreen("이날 기록 메뉴").tap()
         onScreen("이날 기록 삭제").tap()
         onScreen(NSPredicate(format: "label CONTAINS %@", "3개 삭제")).tap()
         XCTAssertTrue(waitGone(text("바나나")))
@@ -139,7 +139,7 @@ final class RecordCRUDUITests: XCTestCase {
 
     func testCancelWholeDayDeleteKeepsEverything() {
         XCTAssertTrue(text("바나나").waitForExistence(timeout: 10))
-        onScreen("이날 더보기").tap()
+        onScreen("이날 기록 메뉴").tap()
         onScreen("이날 기록 삭제").tap()
         let cancel = onScreen("취소")
         XCTAssertTrue(cancel.waitForExistence(timeout: 3))
@@ -229,7 +229,7 @@ final class RecordCRUDUITests: XCTestCase {
         XCTAssertTrue(text("draftpiece").waitForExistence(timeout: 3))
         onScreen("홈으로, 초안 보관").tap()
         XCTAssertTrue(text("바나나").waitForExistence(timeout: 5))
-        onScreen("이날 더보기").tap()
+        onScreen("이날 기록 메뉴").tap()
         onScreen("이날 기록 삭제").tap()
         onScreen(NSPredicate(format: "label CONTAINS %@", "3개 삭제")).tap()
         XCTAssertTrue(waitGone(text("바나나")))
@@ -254,7 +254,7 @@ final class RecordCRUDUITests: XCTestCase {
         field.tap()
         field.typeText("draftpiece\n")
         onScreen("홈으로, 초안 보관").tap()
-        onScreen("이날 더보기").tap()
+        onScreen("이날 기록 메뉴").tap()
         onScreen("이날 기록 삭제").tap()
         onScreen(NSPredicate(format: "label CONTAINS %@", "3개 삭제")).tap()
         XCTAssertTrue(waitGone(text("바나나")))
@@ -302,5 +302,20 @@ final class RecordCRUDUITests: XCTestCase {
         XCTAssertTrue(waitGone(card))
         XCTAssertTrue(onScreen(NSPredicate(format: "label CONTAINS %@", "바나나")).exists, "today is untouched")
         XCTAssertTrue(onScreen("실행 취소").waitForExistence(timeout: 3))
+    }
+
+    /// A sideways swipe that starts on the full-width '이날의 이야기 쓰기' row moves to the other
+    /// day; it must not open the story of the day being left (found in the end-of-round run).
+    func testSwipeStartingOnTheStoryRowOnlyChangesTheDay() {
+        XCTAssertTrue(shown("바나나"))
+        let story = app.descendants(matching: .any)["day.story"]
+        let row = app.descendants(matching: .any).matching(identifier: "day.story").allElementsBoundByIndex
+            .first { $0.isHittable && app.windows.firstMatch.frame.contains($0.frame) } ?? story
+        XCTAssertTrue(row.exists)
+        let start = row.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 240, dy: 0)))
+        settle()
+        XCTAssertFalse(app.buttons["이야기 저장"].exists, "the story editor stays closed")
+        XCTAssertTrue(shown("어제"), "the pager moved to yesterday")
     }
 }
