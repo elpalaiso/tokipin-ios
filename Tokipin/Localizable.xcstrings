@@ -3005,43 +3005,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geschichte"
+            "value" : "Tagesnotiz"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Story"
+            "value" : "About this day"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Historia"
+            "value" : "Nota del día"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Historia"
+            "value" : "Nota del día"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Récit"
+            "value" : "Note du jour"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कहानी"
+            "value" : "इस दिन के बारे में"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cerita"
+            "value" : "Tentang hari itu"
           }
         },
         "ja" : {
@@ -3059,49 +3059,49 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "História"
+            "value" : "Nota do dia"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "История"
+            "value" : "Заметка"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เรื่องราว"
+            "value" : "เกี่ยวกับวันนั้น"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hikâye"
+            "value" : "Bu gün hakkında"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Câu chuyện"
+            "value" : "Về ngày này"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "故事"
+            "value" : "小記"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "故事"
+            "value" : "小记"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "故事"
+            "value" : "小記"
           }
         }
       }
@@ -14070,13 +14070,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Moment dieses Tages und die Geschichte löschen"
+                  "value" : "%lld Moment dieses Tages und die Tagesnotiz löschen"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Momente dieses Tages und die Geschichte löschen"
+                  "value" : "%lld Momente dieses Tages und die Tagesnotiz löschen"
                 }
               }
             }
@@ -14088,13 +14088,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Delete %lld moment from this day and the story"
+                  "value" : "Delete %lld moment from this day and the day note"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Delete %lld moments from this day and the story"
+                  "value" : "Delete %lld moments from this day and the day note"
                 }
               }
             }
@@ -14106,19 +14106,19 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Eliminar %lld momentos de este día y la historia"
+                  "value" : "Eliminar %lld momentos de este día y la nota del día"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Eliminar %lld momento de este día y la historia"
+                  "value" : "Eliminar %lld momento de este día y la nota del día"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Eliminar %lld momentos de este día y la historia"
+                  "value" : "Eliminar %lld momentos de este día y la nota del día"
                 }
               }
             }
@@ -14130,19 +14130,19 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Eliminar %lld momentos de este día y la historia"
+                  "value" : "Eliminar %lld momentos de este día y la nota del día"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Eliminar %lld momento de este día y la historia"
+                  "value" : "Eliminar %lld momento de este día y la nota del día"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Eliminar %lld momentos de este día y la historia"
+                  "value" : "Eliminar %lld momentos de este día y la nota del día"
                 }
               }
             }
@@ -14154,13 +14154,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Supprimer %lld moment de cette journée et le récit"
+                  "value" : "Supprimer %lld moment de cette journée et la note du jour"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Supprimer %lld moments de cette journée et le récit"
+                  "value" : "Supprimer %lld moments de cette journée et la note du jour"
                 }
               }
             }
@@ -14169,13 +14169,13 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इस दिन के %lld पल और कहानी मिटाएँ"
+            "value" : "इस दिन के %lld पल और दिन का नोट मिटाएँ"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hapus %lld momen pada hari ini dan ceritanya"
+            "value" : "Hapus %lld momen pada tanggal yang dipilih dan tulisannya"
           }
         },
         "ja" : {
@@ -14202,19 +14202,19 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Excluir %lld momentos deste dia e a história"
+                  "value" : "Excluir %lld momentos deste dia e a nota do dia"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Excluir %lld momento deste dia e a história"
+                  "value" : "Excluir %lld momento deste dia e a nota do dia"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Excluir %lld momentos deste dia e a história"
+                  "value" : "Excluir %lld momentos deste dia e a nota do dia"
                 }
               }
             }
@@ -14226,25 +14226,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Удалить %lld момента этого дня и историю"
+                  "value" : "Удалить %lld момента этого дня и заметку"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Удалить %lld моментов этого дня и историю"
+                  "value" : "Удалить %lld моментов этого дня и заметку"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Удалить %lld момент этого дня и историю"
+                  "value" : "Удалить %lld момент этого дня и заметку"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Удалить %lld момента этого дня и историю"
+                  "value" : "Удалить %lld момента этого дня и заметку"
                 }
               }
             }
@@ -14253,37 +14253,37 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ลบ %lld ช่วงเวลาของวันนี้และเรื่องราว"
+            "value" : "ลบ %lld โมเมนต์ของวันที่เลือกและข้อความ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu günün %lld anını ve hikâyesini sil"
+            "value" : "Bu günün %lld anını ve gün notunu sil"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Xóa %lld khoảnh khắc của ngày này và câu chuyện"
+            "value" : "Xóa %lld khoảnh khắc của ngày này và đoạn viết"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "刪除這一天的 %lld 個片段和故事"
+            "value" : "刪除呢一日嘅 %lld 個片段同小記"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "删除这一天的 %lld 个片段和故事"
+            "value" : "删除这一天的 %lld 个片段和小记"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "刪除這一天的 %lld 個片段和故事"
+            "value" : "刪除這一天的 %lld 個片段和小記"
           }
         }
       }
@@ -14296,13 +14296,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Moment dieses Tages und die Geschichte gelöscht."
+                  "value" : "%lld Moment dieses Tages und die Tagesnotiz gelöscht."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Momente dieses Tages und die Geschichte gelöscht."
+                  "value" : "%lld Momente dieses Tages und die Tagesnotiz gelöscht."
                 }
               }
             }
@@ -14314,13 +14314,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Deleted %lld moment from this day and the story."
+                  "value" : "Deleted %lld moment from this day and the day note."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Deleted %lld moments from this day and the story."
+                  "value" : "Deleted %lld moments from this day and the day note."
                 }
               }
             }
@@ -14332,19 +14332,19 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Se eliminaron %lld momentos de este día y la historia."
+                  "value" : "Se eliminaron %lld momentos de este día y la nota del día."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Se eliminaron %lld momento de este día y la historia."
+                  "value" : "Se eliminaron %lld momento de este día y la nota del día."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Se eliminaron %lld momentos de este día y la historia."
+                  "value" : "Se eliminaron %lld momentos de este día y la nota del día."
                 }
               }
             }
@@ -14356,19 +14356,19 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Se eliminaron %lld momentos de este día y la historia."
+                  "value" : "Se eliminaron %lld momentos de este día y la nota del día."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Se eliminaron %lld momento de este día y la historia."
+                  "value" : "Se eliminaron %lld momento de este día y la nota del día."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Se eliminaron %lld momentos de este día y la historia."
+                  "value" : "Se eliminaron %lld momentos de este día y la nota del día."
                 }
               }
             }
@@ -14380,13 +14380,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld moment de cette journée et le récit supprimés."
+                  "value" : "%lld moment de cette journée et la note du jour supprimés."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld moments de cette journée et le récit supprimés."
+                  "value" : "%lld moments de cette journée et la note du jour supprimés."
                 }
               }
             }
@@ -14395,13 +14395,13 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इस दिन के %lld पल और कहानी मिटा दिए गए।"
+            "value" : "इस दिन के %lld पल और दिन का नोट मिटा दिए गए।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld momen pada hari ini dan ceritanya dihapus."
+            "value" : "%lld momen pada tanggal yang dipilih dan tulisannya dihapus."
           }
         },
         "ja" : {
@@ -14428,19 +14428,19 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld momentos deste dia e a história foram excluídos."
+                  "value" : "%lld momentos deste dia e a nota do dia foram excluídos."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld momento deste dia e a história foram excluídos."
+                  "value" : "%lld momento deste dia e a nota do dia foram excluídos."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld momentos deste dia e a história foram excluídos."
+                  "value" : "%lld momentos deste dia e a nota do dia foram excluídos."
                 }
               }
             }
@@ -14452,25 +14452,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Удалены %lld момента этого дня и история."
+                  "value" : "Удалены %lld момента этого дня и заметка."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Удалены %lld моментов этого дня и история."
+                  "value" : "Удалены %lld моментов этого дня и заметка."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Удалены %lld момент этого дня и история."
+                  "value" : "Удалены %lld момент этого дня и заметка."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Удалены %lld момента этого дня и история."
+                  "value" : "Удалены %lld момента этого дня и заметка."
                 }
               }
             }
@@ -14479,37 +14479,37 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ลบ %lld ช่วงเวลาของวันนี้และเรื่องราวแล้ว"
+            "value" : "ลบ %lld โมเมนต์ของวันที่เลือกและข้อความแล้ว"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu günün %lld anı ve hikâyesi silindi."
+            "value" : "Bu günün %lld anı ve gün notu silindi."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đã xóa %lld khoảnh khắc của ngày này và câu chuyện."
+            "value" : "Đã xóa %lld khoảnh khắc của ngày này và đoạn viết."
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已刪除這一天的 %lld 個片段和故事。"
+            "value" : "已刪除呢一日嘅 %lld 個片段同小記。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已删除这一天的 %lld 个片段和故事。"
+            "value" : "已删除这一天的 %lld 个片段和小记。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已刪除這一天的 %lld 個片段和故事。"
+            "value" : "已刪除這一天的 %lld 個片段和小記。"
           }
         }
       }
@@ -15049,43 +15049,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geschichte dieses Tages"
+            "value" : "Über diesen Tag"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This day's story"
+            "value" : "About this day"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Historia de este día"
+            "value" : "Nota del día"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Historia de este día"
+            "value" : "Nota del día"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Récit de cette journée"
+            "value" : "Note du jour"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इस दिन की कहानी"
+            "value" : "इस दिन के बारे में"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cerita hari itu"
+            "value" : "Tentang hari itu"
           }
         },
         "ja" : {
@@ -15103,49 +15103,49 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "História deste dia"
+            "value" : "Nota do dia"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "История этого дня"
+            "value" : "Об этом дне"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เรื่องราวของวันนั้น"
+            "value" : "เกี่ยวกับวันนั้น"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu günün hikâyesi"
+            "value" : "Bu gün hakkında"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Câu chuyện của ngày này"
+            "value" : "Về ngày này"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這一天的故事"
+            "value" : "呢一日"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这一天的故事"
+            "value" : "这一天"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這一天的故事"
+            "value" : "這一天"
           }
         }
       }
@@ -15155,43 +15155,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geschichte dieses Tages schreiben"
+            "value" : "Über diesen Tag schreiben"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Write this day's story"
+            "value" : "Write about this day"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escribir la historia de este día"
+            "value" : "Escribir la nota del día"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escribir la historia de este día"
+            "value" : "Escribir la nota del día"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Écrire le récit de cette journée"
+            "value" : "Écrire la note du jour"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इस दिन की कहानी लिखें"
+            "value" : "इस दिन के बारे में लिखें"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tulis cerita hari itu"
+            "value" : "Tulis tentang hari itu"
           }
         },
         "ja" : {
@@ -15209,49 +15209,49 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escrever a história deste dia"
+            "value" : "Escrever a nota do dia"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Написать историю этого дня"
+            "value" : "Написать об этом дне"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เขียนเรื่องราวของวันนั้น"
+            "value" : "เขียนถึงวันนั้น"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu günün hikâyesini yaz"
+            "value" : "Bu gün hakkında yaz"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Viết câu chuyện của ngày này"
+            "value" : "Viết về ngày này"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "寫下這一天的故事"
+            "value" : "寫低呢一日"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "写下这一天的故事"
+            "value" : "写写这一天"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "寫下這一天的故事"
+            "value" : "寫寫這一天"
           }
         }
       }
@@ -15691,43 +15691,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geschichte"
+            "value" : "Tagesnotiz"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Story"
+            "value" : "About this day"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Historia"
+            "value" : "Nota del día"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Historia"
+            "value" : "Nota del día"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Récit"
+            "value" : "Note du jour"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कहानी"
+            "value" : "इस दिन के बारे में"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cerita"
+            "value" : "Tentang hari itu"
           }
         },
         "ja" : {
@@ -15745,49 +15745,49 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "História"
+            "value" : "Nota do dia"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "История"
+            "value" : "Заметка"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เรื่องราว"
+            "value" : "เกี่ยวกับวันนั้น"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hikâye"
+            "value" : "Bu gün hakkında"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Câu chuyện"
+            "value" : "Về ngày này"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "故事"
+            "value" : "小記"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "故事"
+            "value" : "小记"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "故事"
+            "value" : "小記"
           }
         }
       }
@@ -15797,43 +15797,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geschichten: %lld"
+            "value" : "Tagesnotizen: %lld"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stories: %lld"
+            "value" : "Day notes: %lld"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Historias: %lld"
+            "value" : "Notas del día: %lld"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Historias: %lld"
+            "value" : "Notas del día: %lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Récits : %lld"
+            "value" : "Notes du jour : %lld"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कहानियाँ: %lld"
+            "value" : "दिन के नोट: %lld"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cerita: %lld"
+            "value" : "Tulisan: %lld"
           }
         },
         "ja" : {
@@ -15857,49 +15857,49 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Histórias: %lld"
+            "value" : "Notas do dia: %lld"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Истории: %lld"
+            "value" : "Заметки о дне: %lld"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เรื่องราว: %lld"
+            "value" : "ข้อความ: %lld"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hikâyeler: %lld"
+            "value" : "Gün notları: %lld"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Câu chuyện: %lld"
+            "value" : "Đoạn viết: %lld"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "故事：%lld"
+            "value" : "小記：%lld"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "故事：%lld"
+            "value" : "小记：%lld"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "故事：%lld"
+            "value" : "小記：%lld"
           }
         }
       }
@@ -15909,43 +15909,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geschichte schließen, Entwurf behalten"
+            "value" : "Schließen, Entwurf behalten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Close story, keep draft"
+            "value" : "Close, keep draft"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cerrar la historia y conservar el borrador"
+            "value" : "Cerrar y conservar el borrador"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cerrar la historia y conservar el borrador"
+            "value" : "Cerrar y conservar el borrador"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fermer le récit, garder le brouillon"
+            "value" : "Fermer, garder le brouillon"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कहानी बंद करें, ड्राफ़्ट रखें"
+            "value" : "बंद करें, ड्राफ़्ट रखें"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutup cerita dan simpan draf"
+            "value" : "Tutup dan simpan draf"
           }
         },
         "ja" : {
@@ -15963,49 +15963,49 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fechar a história e manter o rascunho"
+            "value" : "Fechar e manter o rascunho"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Закрыть историю, сохранить черновик"
+            "value" : "Закрыть, сохранить черновик"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ปิดเรื่องราวและเก็บฉบับร่างไว้"
+            "value" : "ปิดและเก็บฉบับร่างไว้"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hikâyeyi kapat, taslağı sakla"
+            "value" : "Kapat, taslağı sakla"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đóng câu chuyện và giữ bản nháp"
+            "value" : "Đóng và giữ bản nháp"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "關閉故事並保留草稿"
+            "value" : "關閉並保留草稿"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "关闭故事并保留草稿"
+            "value" : "关闭并保留草稿"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "關閉故事並保留草稿"
+            "value" : "關閉並保留草稿"
           }
         }
       }
@@ -16015,43 +16015,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geschichte speichern"
+            "value" : "Tagesnotiz speichern"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Save story"
+            "value" : "Save day note"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guardar historia"
+            "value" : "Guardar nota del día"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guardar historia"
+            "value" : "Guardar nota del día"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrer le récit"
+            "value" : "Enregistrer la note du jour"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कहानी सहेजें"
+            "value" : "दिन का नोट सहेजें"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Simpan cerita"
+            "value" : "Simpan tulisan"
           }
         },
         "ja" : {
@@ -16069,49 +16069,49 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salvar história"
+            "value" : "Salvar nota do dia"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сохранить историю"
+            "value" : "Сохранить заметку"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "บันทึกเรื่องราว"
+            "value" : "บันทึกข้อความ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hikâyeyi kaydet"
+            "value" : "Gün notunu kaydet"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lưu câu chuyện"
+            "value" : "Lưu đoạn viết"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "儲存故事"
+            "value" : "儲存小記"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存故事"
+            "value" : "保存小记"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "儲存故事"
+            "value" : "儲存小記"
           }
         }
       }
@@ -16121,43 +16121,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geschichte, %@"
+            "value" : "Tagesnotiz, %@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Story, %@"
+            "value" : "About this day, %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Historia, %@"
+            "value" : "Nota del día, %@"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Historia, %@"
+            "value" : "Nota del día, %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Récit, %@"
+            "value" : "Note du jour, %@"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कहानी, %@"
+            "value" : "इस दिन के बारे में, %@"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cerita, %@"
+            "value" : "Tentang hari itu, %@"
           }
         },
         "ja" : {
@@ -16175,49 +16175,49 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "História, %@"
+            "value" : "Nota do dia, %@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "История, %@"
+            "value" : "Заметка, %@"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เรื่องราว, %@"
+            "value" : "เกี่ยวกับวันนั้น, %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hikâye, %@"
+            "value" : "Bu gün hakkında, %@"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Câu chuyện, %@"
+            "value" : "Về ngày này, %@"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "故事，%@"
+            "value" : "小記，%@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "故事，%@"
+            "value" : "小记，%@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "故事，%@"
+            "value" : "小記，%@"
           }
         }
       }
@@ -16227,43 +16227,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geschichte, %1$@, %2$@"
+            "value" : "Tagesnotiz, %1$@, %2$@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Story, %1$@, %2$@"
+            "value" : "About this day, %1$@, %2$@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Historia, %1$@, %2$@"
+            "value" : "Nota del día, %1$@, %2$@"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Historia, %1$@, %2$@"
+            "value" : "Nota del día, %1$@, %2$@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Récit, %1$@, %2$@"
+            "value" : "Note du jour, %1$@, %2$@"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कहानी, %1$@, %2$@"
+            "value" : "इस दिन के बारे में, %1$@, %2$@"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cerita, %1$@, %2$@"
+            "value" : "Tentang hari itu, %1$@, %2$@"
           }
         },
         "ja" : {
@@ -16281,49 +16281,49 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "História, %1$@, %2$@"
+            "value" : "Nota do dia, %1$@, %2$@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "История, %1$@, %2$@"
+            "value" : "Заметка, %1$@, %2$@"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เรื่องราว, %1$@, %2$@"
+            "value" : "เกี่ยวกับวันนั้น, %1$@, %2$@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hikâye, %1$@, %2$@"
+            "value" : "Bu gün hakkında, %1$@, %2$@"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Câu chuyện, %1$@, %2$@"
+            "value" : "Về ngày này, %1$@, %2$@"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "故事，%1$@，%2$@"
+            "value" : "小記，%1$@，%2$@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "故事，%1$@，%2$@"
+            "value" : "小记，%1$@，%2$@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "故事，%1$@，%2$@"
+            "value" : "小記，%1$@，%2$@"
           }
         }
       }
@@ -18032,13 +18032,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Moment und die Geschichte löschen"
+                  "value" : "%lld Moment und die Tagesnotiz löschen"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Momente und die Geschichte löschen"
+                  "value" : "%lld Momente und die Tagesnotiz löschen"
                 }
               }
             }
@@ -18050,13 +18050,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Delete %lld moment and the story"
+                  "value" : "Delete %lld moment and the day note"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Delete %lld moments and the story"
+                  "value" : "Delete %lld moments and the day note"
                 }
               }
             }
@@ -18068,19 +18068,19 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Eliminar %lld momentos y la historia"
+                  "value" : "Eliminar %lld momentos y la nota del día"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Eliminar %lld momento y la historia"
+                  "value" : "Eliminar %lld momento y la nota del día"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Eliminar %lld momentos y la historia"
+                  "value" : "Eliminar %lld momentos y la nota del día"
                 }
               }
             }
@@ -18092,19 +18092,19 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Eliminar %lld momentos y la historia"
+                  "value" : "Eliminar %lld momentos y la nota del día"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Eliminar %lld momento y la historia"
+                  "value" : "Eliminar %lld momento y la nota del día"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Eliminar %lld momentos y la historia"
+                  "value" : "Eliminar %lld momentos y la nota del día"
                 }
               }
             }
@@ -18116,13 +18116,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Supprimer %lld moment et le récit"
+                  "value" : "Supprimer %lld moment et la note du jour"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Supprimer %lld moments et le récit"
+                  "value" : "Supprimer %lld moments et la note du jour"
                 }
               }
             }
@@ -18131,13 +18131,13 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld पल और कहानी मिटाएँ"
+            "value" : "%lld पल और दिन का नोट मिटाएँ"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hapus %lld momen dan ceritanya"
+            "value" : "Hapus %lld momen dan tulisannya"
           }
         },
         "ja" : {
@@ -18164,19 +18164,19 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Excluir %lld momentos e a história"
+                  "value" : "Excluir %lld momentos e a nota do dia"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Excluir %lld momento e a história"
+                  "value" : "Excluir %lld momento e a nota do dia"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Excluir %lld momentos e a história"
+                  "value" : "Excluir %lld momentos e a nota do dia"
                 }
               }
             }
@@ -18188,25 +18188,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Удалить %lld момента и историю"
+                  "value" : "Удалить %lld момента и заметку"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Удалить %lld моментов и историю"
+                  "value" : "Удалить %lld моментов и заметку"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Удалить %lld момент и историю"
+                  "value" : "Удалить %lld момент и заметку"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Удалить %lld момента и историю"
+                  "value" : "Удалить %lld момента и заметку"
                 }
               }
             }
@@ -18215,37 +18215,37 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ลบ %lld ช่วงเวลาและเรื่องราว"
+            "value" : "ลบ %lld โมเมนต์และข้อความ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld anı ve hikâyeyi sil"
+            "value" : "%lld anı ve gün notunu sil"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Xóa %lld khoảnh khắc và câu chuyện"
+            "value" : "Xóa %lld khoảnh khắc và đoạn viết"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "刪除 %lld 個片段和故事"
+            "value" : "刪除 %lld 個片段同小記"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "删除 %lld 个片段和故事"
+            "value" : "删除 %lld 个片段和小记"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "刪除 %lld 個片段和故事"
+            "value" : "刪除 %lld 個片段和小記"
           }
         }
       }
@@ -18258,13 +18258,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Moment und die Geschichte gelöscht."
+                  "value" : "%lld Moment und die Tagesnotiz gelöscht."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Momente und die Geschichte gelöscht."
+                  "value" : "%lld Momente und die Tagesnotiz gelöscht."
                 }
               }
             }
@@ -18276,13 +18276,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Deleted %lld moment and the story."
+                  "value" : "Deleted %lld moment and the day note."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Deleted %lld moments and the story."
+                  "value" : "Deleted %lld moments and the day note."
                 }
               }
             }
@@ -18294,19 +18294,19 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Se eliminaron %lld momentos y la historia."
+                  "value" : "Se eliminaron %lld momentos y la nota del día."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Se eliminaron %lld momento y la historia."
+                  "value" : "Se eliminaron %lld momento y la nota del día."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Se eliminaron %lld momentos y la historia."
+                  "value" : "Se eliminaron %lld momentos y la nota del día."
                 }
               }
             }
@@ -18318,19 +18318,19 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Se eliminaron %lld momentos y la historia."
+                  "value" : "Se eliminaron %lld momentos y la nota del día."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Se eliminaron %lld momento y la historia."
+                  "value" : "Se eliminaron %lld momento y la nota del día."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Se eliminaron %lld momentos y la historia."
+                  "value" : "Se eliminaron %lld momentos y la nota del día."
                 }
               }
             }
@@ -18342,13 +18342,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld moment et le récit supprimés."
+                  "value" : "%lld moment et la note du jour supprimés."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld moments et le récit supprimés."
+                  "value" : "%lld moments et la note du jour supprimés."
                 }
               }
             }
@@ -18357,13 +18357,13 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld पल और कहानी मिटा दिए गए।"
+            "value" : "%lld पल और दिन का नोट मिटा दिए गए।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld momen dan ceritanya dihapus."
+            "value" : "%lld momen dan tulisannya dihapus."
           }
         },
         "ja" : {
@@ -18390,19 +18390,19 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld momentos e a história foram excluídos."
+                  "value" : "%lld momentos e a nota do dia foram excluídos."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld momento e a história foram excluídos."
+                  "value" : "%lld momento e a nota do dia foram excluídos."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld momentos e a história foram excluídos."
+                  "value" : "%lld momentos e a nota do dia foram excluídos."
                 }
               }
             }
@@ -18414,25 +18414,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Удалены %lld момента и история."
+                  "value" : "Удалены %lld момента и заметка."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Удалены %lld моментов и история."
+                  "value" : "Удалены %lld моментов и заметка."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Удалены %lld момент и история."
+                  "value" : "Удалены %lld момент и заметка."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Удалены %lld момента и история."
+                  "value" : "Удалены %lld момента и заметка."
                 }
               }
             }
@@ -18441,37 +18441,37 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ลบ %lld ช่วงเวลาและเรื่องราวแล้ว"
+            "value" : "ลบ %lld โมเมนต์และข้อความแล้ว"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld an ve hikâye silindi."
+            "value" : "%lld an ve gün notu silindi."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đã xóa %lld khoảnh khắc và câu chuyện."
+            "value" : "Đã xóa %lld khoảnh khắc và đoạn viết."
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已刪除 %lld 個片段和故事。"
+            "value" : "已刪除 %lld 個片段同小記。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已删除 %lld 个片段和故事。"
+            "value" : "已删除 %lld 个片段和小记。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已刪除 %lld 個片段和故事。"
+            "value" : "已刪除 %lld 個片段和小記。"
           }
         }
       }
@@ -18578,6 +18578,112 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選擇片段"
+          }
+        }
+      }
+    },
+    "조각 아래에 그날의 이야기도 쓸 수 있어요." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter den Momenten kannst du auch eine Tagesnotiz schreiben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Below the moments, you can also write about the day."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debajo de los momentos también puedes escribir la nota del día."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debajo de los momentos también puedes escribir la nota del día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sous les moments, vous pouvez aussi écrire la note du jour."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पलों के नीचे आप इस दिन के बारे में भी लिख सकते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di bawah momen, kamu juga bisa menulis tentang hari itu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ひとこまの下に、この日のことも書けます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "조각 아래에 그날의 이야기도 쓸 수 있어요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abaixo dos momentos, você também pode escrever a nota do dia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Под моментами можно написать и заметку об этом дне."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใต้ช่วงเวลาต่าง ๆ คุณเขียนถึงวันนั้นได้ด้วย"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anların altına bu gün hakkında da yazabilirsin."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bên dưới các khoảnh khắc, bạn cũng có thể viết về ngày này."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "片段下面仲可以寫低呢一日嘅小記。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "片段下方还可以写一段这一天的小记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "片段下方還可以寫一段這一天的小記。"
           }
         }
       }
