@@ -53,6 +53,7 @@ struct ExploreView: View {
     @State private var dayToDelete: DayKey?
     @State private var errorMessage: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// Live pinch scale of the current view while two fingers are down.
     @State private var pinchScale: CGFloat = 1
     /// Date or month under the first valid two-finger midpoint; kept for the whole pinch.
@@ -410,6 +411,13 @@ struct ExploreView: View {
             .accessibilityHidden(!active)
     }
 
+    /// At large text the guide and the week rail leave the day little room, and 오늘 / ✎ would cover
+    /// the story the tour's story step points at: they step aside for that step (same as Android).
+    private var storyStepClearsBottom: Bool {
+        guard let tour, tour.guided, tour.cue == .story, tour.panel == nil else { return false }
+        return role != .calendar && shown == .day && dynamicTypeSize >= .xxxLarge  // ≈ Android font scale 1.3 (LargeText.STORY_STEP_CLEAR_SCALE)
+    }
+
     private var bottomBar: some View {
         VStack(spacing: 12) {
             // Two panes: under the day pane only (v0.4 §3).
@@ -419,7 +427,7 @@ struct ExploreView: View {
                     app.pendingUndo = nil
                 }
             }
-            if !(store.isEmpty && shown == .records) {
+            if !(store.isEmpty && shown == .records) && !storyStepClearsBottom {
                 HStack {
                     // Two panes: 오늘 in the calendar pane, pencil or + in the day pane.
                     if role != .day { FloatingCapsuleButton(title: "오늘") { app.goToday() } }
