@@ -66,7 +66,7 @@ final class PhoneKeyboardUITests: XCTestCase {
         let search = onScreen("기록 검색")
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         search.tap()
-        let box = app.textViews.firstMatch   // the search field wraps (vertical axis)
+        let box = app.textFields.firstMatch   // one line since large text stage 2
         XCTAssertTrue(box.waitForExistence(timeout: 5))
         let keyboard = try softwareKeyboard()
         box.typeText("부엌")
@@ -81,7 +81,10 @@ final class PhoneKeyboardUITests: XCTestCase {
                 .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)))
         }
         sleep(1)
-        let visible = rows.allElementsBoundByIndex.filter { $0.isHittable }
+        // By frame, not isHittable: with the keyboard up the simulator reports rows in plain view
+        // as not hittable.
+        let screen = app.windows.firstMatch.frame
+        let visible = rows.allElementsBoundByIndex.filter { $0.frame.minY >= screen.minY && $0.frame.maxY <= screen.maxY }
         let last = try XCTUnwrap(visible.max { $0.frame.maxY < $1.frame.maxY })
         XCTAssertLessThanOrEqual(last.frame.maxY, keyboard.frame.minY + 1, "the last result clears the keyboard")
         XCTAssertGreaterThan(last.frame.maxY, keyboard.frame.minY - 120, "and ends right above it")

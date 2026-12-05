@@ -40,6 +40,8 @@ enum LayoutAudit {
         var wrappedHeight: CGFloat = 0
         /// Size of the text on one unbroken line.
         var singleLine: CGSize = .zero
+        /// The text's `minimumScaleFactor`: it may shrink this far to fit one line before it is cut.
+        var minimumScale: CGFloat = 1
         /// In a layer that is not shown (ExploreView keeps its other levels alive at opacity 0).
         var hidden = false
         var sideways = false
@@ -88,7 +90,7 @@ enum LayoutAudit {
             if entry.wrappedHeight > frame.height + 1 {
                 found.append(Problem(kind: "clipped", sources: [entry.source],
                                      detail: "needs height \(Int(entry.wrappedHeight.rounded())) at \(describe(frame))"))
-            } else if abs(entry.singleLine.height - frame.height) <= 1, entry.singleLine.width > frame.width + 1 {
+            } else if abs(entry.singleLine.height - frame.height) <= 1, entry.singleLine.width * entry.minimumScale > frame.width + 1 {
                 found.append(Problem(kind: "truncated", sources: [entry.source],
                                      detail: "needs width \(Int(entry.singleLine.width.rounded())) at \(describe(frame))"))
             }
@@ -131,6 +133,7 @@ struct LayoutProbe: ViewModifier {
     @Environment(\.scrollsSideways) private var sideways
     @Environment(\.floatsOverContent) private var floating
     @Environment(\.layoutAuditClip) private var clip
+    @Environment(\.minimumScaleFactor) private var minimumScale
 
     func body(content: Content) -> some View {
         content
@@ -159,6 +162,7 @@ struct LayoutProbe: ViewModifier {
                     $0.sideways = sideways
                     $0.floating = floating
                     $0.clip = clip
+                    $0.minimumScale = minimumScale
                 }, source: source)
             }
             .onChange(of: hidden) { _, value in LayoutAudit.update(id, { $0.hidden = value }, source: source) }

@@ -311,7 +311,10 @@ struct DayBody: View {
         let entry = DayStory.entry(itemCount: itemCount, story: story, draft: store.storyDraft(for: day))
         if entry.row != .none {
             let highlighted = app.searchHighlight == DayStory.searchHighlightID
-            Button { app.openStory(for: day) } label: {
+            // A tap, not a Button: the row is as wide as the page, so a Button would still be under
+            // the finger at the end of a sideways swipe and open the story of the day being left.
+            // A tap fails once the finger moves.
+            Group {
                 Group {
                     if let story {
                         StoryText(text: story, opacity: DayStory.storyOpacity)
@@ -328,7 +331,10 @@ struct DayBody: View {
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .onTapGesture { app.openStory(for: day) }
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { app.openStory(for: day) }
             // UX v0.12 `tourStoryTarget`: the tour ring 8 outside the story, or on the faint row's tap
             // area (up to 338 wide).
             .overlay(alignment: .leading) {
