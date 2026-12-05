@@ -210,6 +210,7 @@ struct DayPage: View {
     /// Where the scroll view and the story row are, read when the tour's story step begins (not
     /// observed: scrolling must not rebuild the page).
     @State private var reveal = RevealGeometry()
+    @State private var revealHeight: CGFloat = 0
     @Environment(SampleTour.self) private var tour: SampleTour?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let day: DayKey
@@ -251,18 +252,24 @@ struct DayPage: View {
             }
             if day == app.selectedDay { app.dayScroll = (day, max(0, g[0])) }
         }
-        .onScrollGeometryChange(for: [CGFloat].self) { [$0.contentOffset.y, $0.containerSize.height] } action: { _, g in
+        .onScrollGeometryChange(for: [CGFloat].self) { [$0.contentOffset.y, $0.containerSize.height, $0.contentInsets.bottom] } action: { _, g in
             reveal.offset = g[0]
             reveal.height = g[1]
+            reveal.bottomInset = g[2]
+            // The guide above the day arrives a moment later and, at large text, takes much of the
+            // screen: reveal again when the visible height changes.
+            let visible = (g[1] - g[2]).rounded()
+            if visible != revealHeight { revealHeight = visible }
         }
         // UX v0.12 `tourStoryReveal`: entering the story step scrolls once so the highlighted row is in
         // view with a 16 margin, its top never pushed out (no animation with Reduce Motion).
-        .task(id: storyCue) {
+        .task(id: [storyCue ? 1 : 0, revealHeight]) {
             guard storyCue else { return }
             try? await Task.sleep(for: .milliseconds(120))
             guard !Task.isCancelled, let target = reveal.target else { return }
             let r = TourStory.reveal(targetTop: target.minY, targetBottom: target.maxY, viewTop: 0,
-                                     viewBottom: reveal.height, reduceMotion: reduceMotion)
+                                     // Ends above the floating bar, not behind it.
+                                     viewBottom: reveal.height - reveal.bottomInset, reduceMotion: reduceMotion)
             guard r.scrollBy > 0 else { return }
             let y = reveal.offset + r.scrollBy
             if r.animated {
@@ -430,5 +437,7 @@ struct WeekRailMetrics {
 final class RevealGeometry {
     var offset: CGFloat = 0
     var height: CGFloat = 0
+    /// What the floating 오늘 / ✎ bar covers at the bottom of the scroll view.
+    var bottomInset: CGFloat = 0
     var target: CGRect?
 }
