@@ -110,13 +110,16 @@ final class ThemeSpecTests: XCTestCase {
     func testThemeStoredReadsTheDevicesSettings() {
         let defaults = UserDefaults(suiteName: "ThemeSpecTests")!
         defaults.removePersistentDomain(forName: "ThemeSpecTests")
-        XCTAssertEqual(ThemeState(defaults: defaults).key, .cocoa)
+        XCTAssertEqual(ThemeState(defaults: defaults).key, .moon)
+        XCTAssertNil(defaults.object(forKey: ThemeState.storageKey), "reading the default saves nothing")
         let state = ThemeState(defaults: defaults)
         XCTAssertTrue(state.apply(.moon))
         XCTAssertFalse(state.apply(.moon))
         XCTAssertEqual(ThemeState(defaults: defaults).key, .moon)
         defaults.set("dawn", forKey: ThemeState.storageKey)
-        XCTAssertEqual(ThemeState(defaults: defaults).key, .cocoa)
+        XCTAssertEqual(ThemeState(defaults: defaults).key, .moon)
+        defaults.set("cocoa", forKey: ThemeState.storageKey)
+        XCTAssertEqual(ThemeState(defaults: defaults).key, .cocoa, "a saved cocoa stays after the default moved to moon")
         defaults.removePersistentDomain(forName: "ThemeSpecTests")
     }
 

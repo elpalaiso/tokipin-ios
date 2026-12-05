@@ -12,7 +12,8 @@ enum ThemeKey: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 
     /// The default for a new install, an existing user with nothing saved, and any unknown value.
-    static let fallback: ThemeKey = .cocoa
+    /// 달밤 since UX v0.13 (was 코코아); a saved key, cocoa included, stays.
+    static let fallback: ThemeKey = .moon
 
     /// UX v0.10 `themeStored`: the theme for a value read from the device's settings.
     static func stored(_ value: Any?) -> ThemeKey {
