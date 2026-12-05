@@ -2,28 +2,28 @@ import CryptoKit
 import XCTest
 @testable import Tokipin
 
-/// Runs the shared cases of "Tokipin Native UX v0.12" against the iOS rules: the 109 kept from v0.3,
+/// Runs the shared cases of "Tokipin Native UX v0.13" (v0.12 with the default theme moved to 달밤) against the iOS rules: the 109 kept from v0.3,
 /// the chrome cases of v0.5–v0.6 and the 14 journal start cases of v0.7 here, the 85 wide-screen
 /// cases in `AdaptiveSpecTests`, the 71 이야기 cases of v0.8 in `DayStorySpecTests`,
 /// the 28 calendar text cases of v0.9 in `CalendarTextSpecTests`, the 53 theme cases of v0.10 and the 12 start sheet theme cases of v0.11 in `ThemeSpecTests`,
 /// the 20 tour story cases of v0.12 in `TourStorySpecTests`.
 ///
-/// The spec has a single copy, shared with Android, at `../tokipin/native-spec/v0.12/`
+/// The spec has a single copy, shared with Android, at `../tokipin/native-spec/v0.13/`
 /// next to this repository (or `TOKIPIN_SPEC_DIR`, e.g. `TEST_RUNNER_TOKIPIN_SPEC_DIR=… xcodebuild test`).
 /// It is pinned by SHA-256 so both apps test the same version.
 @MainActor
 final class NativeUXSpecTests: XCTestCase {
-    static let pinnedSHA256 = "1e53b240d398079c796ea79896dd239d4568d57bfa52015d60f20af4c7b8814e"
+    static let pinnedSHA256 = "af7a3caf54b3abb78feb936cfe9d66fd1f81d74edf3a2a23d404427b28d81169"
 
     static var specURL: URL {
         if let dir = ProcessInfo.processInfo.environment["TOKIPIN_SPEC_DIR"], !dir.isEmpty {
-            return URL(fileURLWithPath: dir).appendingPathComponent("Tokipin-Native-UX-v0.12.json")
+            return URL(fileURLWithPath: dir).appendingPathComponent("Tokipin-Native-UX-v0.13.json")
         }
         return URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()      // TokipinTests
             .deletingLastPathComponent()      // tokipin-ios
             .deletingLastPathComponent()      // parent folder
-            .appendingPathComponent("tokipin/native-spec/v0.12/Tokipin-Native-UX-v0.12.json")
+            .appendingPathComponent("tokipin/native-spec/v0.13/Tokipin-Native-UX-v0.13.json")
     }
 
     private static var cachedCases: [[String: Any]]?
