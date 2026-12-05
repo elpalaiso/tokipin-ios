@@ -3,9 +3,10 @@ import Observation
 
 /// The four colour themes of UX v0.10 (native-spec/v0.10/themes.json, proposals/themes.md).
 /// All four are dark; the app never follows the system light/dark mode.
+/// Cases are in the picker's order: the default, 달밤, first (UX v0.13 `theme.order`).
 enum ThemeKey: String, CaseIterable, Identifiable {
-    case cocoa
     case moon
+    case cocoa
     case sage
     case ink
 
