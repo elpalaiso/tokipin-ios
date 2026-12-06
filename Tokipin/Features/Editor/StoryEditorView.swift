@@ -31,6 +31,7 @@ struct StoryEditorView: View {
             .contentColumn()
         }
         .onAppear(perform: load)
+        .task(id: day) { await focusOnOpen() }
         .onChange(of: text) { old, new in
             let edit = DayStory.applyEdit(old: old, new: new)
             if edit.text != new { text = edit.text; return }
@@ -134,9 +135,18 @@ struct StoryEditorView: View {
     private func load() {
         text = store.storyDraft(for: day) ?? saved ?? ""
         // Set after the first change has gone by, so opening writes no draft.
-        DispatchQueue.main.async {
-            loaded = true
+        DispatchQueue.main.async { loaded = true }
+    }
+
+    /// Opens with the keyboard up, as the record editor and Android do (spec: "focused on open").
+    /// Focus asked for while the screen is still sliding in is dropped, so ask again until the
+    /// field holds it; once it does, or the screen goes away, stop.
+    private func focusOnOpen() async {
+        for wait in [0, 120, 250, 450, 800] {
+            if wait > 0 { try? await Task.sleep(for: .milliseconds(wait)) }
+            if Task.isCancelled || focused { return }
             focused = true
+            await Task.yield()
         }
     }
 
