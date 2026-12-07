@@ -42,8 +42,22 @@ struct RecordArchive: Codable, Sendable {
 struct SearchResult: Identifiable, Hashable {
     let day: DayKey
     let item: RecordItem?
-    var story: String? = nil
-    var id: String { day.string + (item?.id.uuidString ?? "story") }
+    /// A story result's whole text and the query it matched; the row's line is cut from them when
+    /// the row is drawn, not for every story found.
+    var storySource: String? = nil
+    var query = ""
+    var locale = Locale(identifier: "en")
+
+    /// The line a story result shows (`DayStory.snippet`); nil for a moment.
+    var story: String? { storySource.map { DayStory.snippet($0, query: query, locale: locale) } }
+
+    /// The day and the moment (nil for the day's story): no text is built to tell rows apart.
+    struct ID: Hashable {
+        let day: DayKey
+        let item: UUID?
+    }
+
+    var id: ID { ID(day: day, item: item?.id) }
 }
 
 enum StoreError: Error {
@@ -78,6 +92,12 @@ final class RecordStore {
     @ObservationIgnored private var searchIndexLocale = ""
     /// Days written since `searchEntries` was made.
     @ObservationIgnored private var staleSearchDays: Set<DayKey> = []
+    /// The last search and its answer: the list asks again on every redraw while the query is the
+    /// same. Forgotten on any write.
+    @ObservationIgnored private var lastSearch: (key: SearchKey, results: [SearchResult])?
+    private struct SearchKey: Equatable {
+        let query: String, locale: String, kind: ItemKind?, storyKind: Bool
+    }
     /// Bumped on every full reindex so a background build never lands on other records.
     @ObservationIgnored private var indexGeneration = 0
     /// Encoded JSON per saved day (see `write`).
@@ -237,6 +257,7 @@ final class RecordStore {
         if items.isEmpty, storyDrafts[day] != nil { updateStoryDraft(nil, for: day) }
         reindex(month: day.monthKey)
         staleSearchDays.insert(day)
+        lastSearch = nil
     }
 
     /// Saves or removes (nil) the day's story; the day's updatedAt changes. A day without moments
@@ -355,6 +376,7 @@ final class RecordStore {
         earliestDay = records.keys.min()
         searchEntries = nil
         staleSearchDays = []
+        lastSearch = nil
         indexGeneration += 1
     }
 
@@ -507,20 +529,24 @@ final class RecordStore {
             kindLabel($0).compare(q, options: .caseInsensitive, range: nil, locale: locale) == .orderedSame
         }
         let storyKind = storyLabel.compare(q, options: .caseInsensitive, range: nil, locale: locale) == .orderedSame
+        let key = SearchKey(query: query, locale: locale.identifier, kind: kind, storyKind: storyKind)
+        if let lastSearch, lastSearch.key == key { return lastSearch.results }
         let entries = searchIndex(locale: locale)
+        // Bridged once: a Swift string handed to `range(of:)` is bridged again for every entry.
+        let needle = q as NSString
         var results: [SearchResult] = []
         // Dates only match queries made of digits and separators ("11.25", "2026.11").
         let datelike = q.count >= 2 && q.allSatisfy { $0.isNumber || $0 == "." || $0 == "-" }
         let labelLike = q.count >= 3
         for day in sortedDays { for entry in entries[day] ?? [] {
-            let dateMatch = (datelike && entry.date.range(of: q, options: .literal).location != NSNotFound)
-                || (labelLike && entry.label.range(of: q, options: .literal).location != NSNotFound)
+            let dateMatch = (datelike && entry.date.range(of: needle as String, options: .literal).location != NSNotFound)
+                || (labelLike && entry.label.range(of: needle as String, options: .literal).location != NSNotFound)
             let kindMatch = entry.item.map { $0.kind == kind } ?? storyKind
-            if dateMatch || kindMatch || entry.text.range(of: q, options: .literal).location != NSNotFound {
-                results.append(SearchResult(day: entry.day, item: entry.item,
-                                            story: entry.story.map { DayStory.snippet($0, query: query, locale: locale) }))
+            if dateMatch || kindMatch || entry.text.range(of: needle as String, options: .literal).location != NSNotFound {
+                results.append(SearchResult(day: entry.day, item: entry.item, storySource: entry.story, query: query, locale: locale))
             }
         } }
+        lastSearch = (key, results)
         return results
     }
 

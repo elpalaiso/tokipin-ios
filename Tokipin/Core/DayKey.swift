@@ -10,21 +10,26 @@ struct DayKey: Hashable, Comparable, Identifiable, Sendable {
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = Locale(identifier: "ko_KR")
         calendar.firstWeekday = 1
+        // Follows the device: a calendar made once otherwise keeps the time zone the app started
+        // in, and "today" would stay on the old zone's day after a flight until the next launch.
+        calendar.timeZone = .autoupdatingCurrent
         return calendar
     }()
 
     /// Short weekday names, Sunday first. Localizable (keys weekday.sun … weekday.sat).
-    static var weekdaySymbols: [String] {
-        [
-            String(localized: "weekday.sun", defaultValue: "일"),
-            String(localized: "weekday.mon", defaultValue: "월"),
-            String(localized: "weekday.tue", defaultValue: "화"),
-            String(localized: "weekday.wed", defaultValue: "수"),
-            String(localized: "weekday.thu", defaultValue: "목"),
-            String(localized: "weekday.fri", defaultValue: "금"),
-            String(localized: "weekday.sat", defaultValue: "토")
-        ]
-    }
+    static var weekdaySymbols: [String] { localizedWeekdaySymbols }
+
+    /// Read from the string catalog once: the app's language does not change while it runs, and
+    /// every header, week rail and day title asks for these on each render.
+    private static let localizedWeekdaySymbols = [
+        String(localized: "weekday.sun", defaultValue: "일"),
+        String(localized: "weekday.mon", defaultValue: "월"),
+        String(localized: "weekday.tue", defaultValue: "화"),
+        String(localized: "weekday.wed", defaultValue: "수"),
+        String(localized: "weekday.thu", defaultValue: "목"),
+        String(localized: "weekday.fri", defaultValue: "금"),
+        String(localized: "weekday.sat", defaultValue: "토")
+    ]
 
     init(year: Int, month: Int, day: Int) {
         self.year = year
@@ -104,10 +109,25 @@ struct DayKey: Hashable, Comparable, Identifiable, Sendable {
         return (0..<7).map { symbols[($0 + firstWeekday - 1) % 7] }
     }
 
-    var string: String { String(format: "%04d-%02d-%02d", year, month, day) }
+    var string: String { DayKey.fixed(year, month, day, separator: UInt8(ascii: "-")) }
 
     /// 2026.11.25
-    var dotted: String { String(format: "%04d.%02d.%02d", year, month, day) }
+    var dotted: String { DayKey.fixed(year, month, day, separator: UInt8(ascii: ".")) }
+
+    /// "2026-11-25" / "2026.11" written digit by digit: these are asked for per cell and per list
+    /// row on every render, where `String(format:)` is about ten times slower.
+    static func fixed(_ year: Int, _ month: Int, _ day: Int? = nil, separator: UInt8) -> String {
+        guard (0...9999).contains(year), (0...99).contains(month), (0...99).contains(day ?? 0) else {
+            let mark = String(UnicodeScalar(separator))
+            guard let day else { return String(format: "%04d%@%02d", year, mark, month) }
+            return String(format: "%04d%@%02d%@%02d", year, mark, month, mark, day)
+        }
+        let zero = UInt8(ascii: "0")
+        var bytes: [UInt8] = [zero + UInt8(year / 1000), zero + UInt8(year / 100 % 10), zero + UInt8(year / 10 % 10),
+                              zero + UInt8(year % 10), separator, zero + UInt8(month / 10), zero + UInt8(month % 10)]
+        if let day { bytes += [separator, zero + UInt8(day / 10), zero + UInt8(day % 10)] }
+        return String(decoding: bytes, as: UTF8.self)
+    }
 
     /// Full date for VoiceOver and titles. Korean keeps "2026.11.25(수)"; other languages use the
     /// locale's own date format (e.g. "Wed, Nov 25, 2026").
@@ -134,6 +154,7 @@ struct DayKey: Hashable, Comparable, Identifiable, Sendable {
         if let cached = formatters[key] { return cached }
         let formatter = DateFormatter()
         formatter.calendar = DayKey.calendar
+        formatter.timeZone = .autoupdatingCurrent
         formatter.locale = locale
         formatter.dateFormat = fixed ?? DateFormatter.dateFormat(fromTemplate: template, options: 0, locale: locale)
         formatters[key] = formatter
@@ -155,11 +176,7 @@ struct DayKey: Hashable, Comparable, Identifiable, Sendable {
     }
 
     static func formatted(_ date: Date, template: String, locale: Locale) -> String {
-        let formatter = DateFormatter()
-        formatter.calendar = DayKey.calendar
-        formatter.locale = locale
-        formatter.dateFormat = DateFormatter.dateFormat(fromTemplate: template, options: 0, locale: locale)
-        return formatter.string(from: date)
+        formatter(template: template, locale: locale).string(from: date)
     }
 
     /// 2026.11.25 (수) — editor header.
@@ -190,7 +207,7 @@ struct MonthKey: Hashable, Comparable, Identifiable, Sendable {
     let year: Int
     let month: Int
 
-    var id: String { String(format: "%04d-%02d", year, month) }
+    var id: String { DayKey.fixed(year, month, separator: UInt8(ascii: "-")) }
 
     var firstDay: DayKey { DayKey(year: year, month: month, day: 1) }
 
@@ -199,7 +216,7 @@ struct MonthKey: Hashable, Comparable, Identifiable, Sendable {
     }
 
     /// 2026.11
-    var dotted: String { String(format: "%04d.%02d", year, month) }
+    var dotted: String { DayKey.fixed(year, month, separator: UInt8(ascii: ".")) }
 
     func adding(months: Int) -> MonthKey {
         let total = year * 12 + (month - 1) + months

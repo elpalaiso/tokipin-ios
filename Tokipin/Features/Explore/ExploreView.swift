@@ -64,6 +64,8 @@ struct ExploreView: View {
     @State private var layerScale: [ExploreLevel: CGFloat] = [:]
     @State private var contentFrame: CGRect = .zero
     @State private var pinchActive = false
+    /// Levels built so far besides the one on screen (see `content`).
+    @State private var readyLevels: Set<ExploreLevel> = []
     @Environment(\.drawsOwnBackground) private var drawsOwnBackground
     @Environment(\.windowCornerShift) private var windowCornerShift
 
@@ -378,24 +380,39 @@ struct ExploreView: View {
     private var content: some View {
         ZStack {
             if role != .day {
-                layer(.year) { YearView() }
-                layer(.month) { MonthView() }
-                layer(.records) {
-                    if store.isEmpty {
-                        EmptyHome()
-                    } else {
-                        RecordsView(onLongPress: { dayToDelete = $0 })
+                if mounts(.year) { layer(.year) { YearView() } }
+                if mounts(.month) { layer(.month) { MonthView() } }
+                if mounts(.records) {
+                    layer(.records) {
+                        if store.isEmpty {
+                            EmptyHome()
+                        } else {
+                            RecordsView(onLongPress: { dayToDelete = $0 })
+                        }
                     }
                 }
             }
-            if role != .calendar {
+            if role != .calendar, mounts(.day) {
                 layer(.day) {
                     DayView(onUndo: showUndo, onError: showError)
                         .gesture(SecondaryClick { app.contextMenu = ContextMenuRequest(target: .day(app.selectedDay), role: role) })
                 }
             }
         }
+        // The first frame draws only the level on screen; the other three (kept ready so a pinch
+        // can grow into them) are built right after it instead of holding that frame back.
+        .task {
+            // One level a frame, so no single frame carries all three.
+            for level in ExploreLevel.allCases where !readyLevels.contains(level) {
+                try? await Task.sleep(for: .milliseconds(20))
+                readyLevels.insert(level)
+            }
+        }
+        // A level left before its turn came stays built, with the place it was scrolled to.
+        .onChange(of: shown) { old, _ in readyLevels.insert(old) }
     }
+
+    private func mounts(_ level: ExploreLevel) -> Bool { shown == level || readyLevels.contains(level) }
 
     private func layer<Content: View>(_ level: ExploreLevel, @ViewBuilder _ content: () -> Content) -> some View {
         let active = shown == level

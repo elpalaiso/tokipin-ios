@@ -60,6 +60,18 @@ struct Draft: Codable, Equatable, Sendable {
     var savedAt: Date?
 }
 
+extension Draft {
+    /// True when the draft holds nothing the saved day does not: the same moments, and a composer
+    /// that is empty or only shows a saved moment that was tapped and left as it was. Such a draft
+    /// is not kept, or the next launch would reopen the editor on a day nothing was written in.
+    func holdsNothingNew(saved: [RecordItem]) -> Bool {
+        guard items == saved else { return false }
+        if raw.isEmpty { return true }
+        guard let editingID, let item = saved.first(where: { $0.id == editingID }) else { return false }
+        return item.kind == kind && item.value == raw
+    }
+}
+
 /// Same rules as the web demo's `normalized()`:
 /// empty → nothing to add, invalid → keep the input and show a notice.
 enum ItemValidator {

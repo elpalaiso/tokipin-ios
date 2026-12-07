@@ -162,10 +162,7 @@ enum EmptyStateText {
 
     /// "12월에 남긴 기록이 없어요." with the month named in the app's language.
     static func month(_ month: MonthKey) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = TimeRules.displayLocale
-        formatter.setLocalizedDateFormatFromTemplate("MMMM")
-        let name = formatter.string(from: month.firstDay.date)
+        let name = DayKey.formatted(month.firstDay.date, template: "MMMM", locale: TimeRules.displayLocale)
         return String(localized: "\(name)에 남긴 기록이 없어요.")
     }
 }
