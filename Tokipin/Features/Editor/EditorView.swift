@@ -118,8 +118,11 @@ struct EditorView: View {
         .onChange(of: model.draft) { _, draft in
             // After ✓ the saved record is the truth; a late model change must not resurrect the draft.
             guard !finished else { return }
-            let matchesSaved = model.raw.isEmpty && model.items == store.items(on: model.day)
-            store.updateDraft(model.changed && !matchesSaved || !model.raw.isEmpty ? draft : nil, for: model.day)
+            // A saved moment that was only tapped is not a draft either (`holdsNothingNew`).
+            let keep = (model.changed || !model.raw.isEmpty) && !draft.holdsNothingNew(saved: store.items(on: model.day))
+            // Nothing to write when there was no draft and there still is none.
+            guard keep || store.draft(for: model.day) != nil else { return }
+            store.updateDraft(keep ? draft : nil, for: model.day)
         }
         .onChange(of: time) { _, value in
             // Only an explicit wheel change stages a time; opening the tool adds nothing.
@@ -718,7 +721,9 @@ struct EditorView: View {
     /// Back keeps the draft; + on the home screen continues it.
     private func close() {
         // Nothing to keep if the items match what is saved and nothing is being typed.
-        if model.raw.isEmpty && model.items == store.items(on: model.day) { store.updateDraft(nil, for: model.day) }
+        if model.draft.holdsNothingNew(saved: store.items(on: model.day)), store.draft(for: model.day) != nil {
+            store.updateDraft(nil, for: model.day)
+        }
         leave(to: nil)
     }
 

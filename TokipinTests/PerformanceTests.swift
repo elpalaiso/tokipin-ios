@@ -137,4 +137,34 @@ final class PerformanceTests: XCTestCase {
             for i in 0..<50 { store.updateStoryDraft(String(repeating: "나", count: i + 1), for: day) }
         }
     }
+
+    /// What the calendars pay per cell and per row on every render: date labels for VoiceOver,
+    /// times, weekday names, and what the search list pays for a query that matches most records.
+    func testLabelAndSearchCosts() async throws {
+        let days = (0..<1000).map { Self.today.adding(days: -$0) }
+        let months = CalendarRange.months(from: MonthKey(year: 2016, month: 11), through: Self.today.monthKey)
+        time("displayLocale x1000") { for _ in 0..<1000 { _ = TimeRules.displayLocale } }
+        time("day.spokenLabel x1000") { for day in days { _ = day.spokenLabel } }
+        time("day.label x1000") { for day in days { _ = day.label } }
+        time("day.weekdaySymbol x1000") { for day in days { _ = day.weekdaySymbol } }
+        time("day.string x1000") { for day in days { _ = day.string } }
+        time("month.spokenLabel x\(months.count)") { for month in months { _ = month.spokenLabel } }
+        time("month.monthName x\(months.count)") { for month in months { _ = month.monthName } }
+        time("spokenYear x100") { for year in 1926..<2026 { _ = MonthKey.spokenYear(year) } }
+        time("empty month text x100") { for month in months.prefix(100) { _ = EmptyStateText.month(month) } }
+        time("time display x1000") { for i in 0..<1000 { _ = TimeRules.display(TimeRules.canonical(hour: i % 24, minute: i % 60)) } }
+        time("ordered weekday symbols x1000") { for _ in 0..<1000 { _ = DayKey.orderedWeekdaySymbols() } }
+        time("very short weekday symbols x1000") { for _ in 0..<1000 { _ = DayKey.orderedVeryShortWeekdaySymbols() } }
+        time("month.weeks + first column x1000") { for i in 0..<1000 { let m = months[i % months.count]; _ = m.weeks(); _ = m.firstDay.column() } }
+
+        let (store, _) = try await loadedStore()
+        _ = store.search("산책")
+        for query in ["20", "2", "단어", "이야기", "이", "산책", "2025.03"] {
+            var count = 0
+            time("search \(query)", repeat: 1) { count = store.search(query).count }
+            Self.report("PERF   results \(count)")
+        }
+        let all = store.search("20")
+        time("result ids x\(all.count)") { for result in all { _ = result.id } }
+    }
 }

@@ -80,6 +80,7 @@ enum TimeRules {
 
     /// True when the device prefers a 24-hour clock (Settings › General › Date & Time).
     static func deviceUses24Hour(locale: Locale = .autoupdatingCurrent) -> Bool {
+        _ = settingsObserver
         let key = locale.identifier
         hourCycleLock.lock()
         defer { hourCycleLock.unlock() }
@@ -92,14 +93,41 @@ enum TimeRules {
 
     nonisolated(unsafe) private static var hourCycle: [String: Bool] = [:]
     private static let hourCycleLock = NSLock()
+    nonisolated(unsafe) private static var cachedDisplayLocale: Locale?
+
+    /// The 24-hour switch and the region can change while the app is in the background, and the
+    /// 24-hour switch does not change the locale's identifier: what was worked out from the old
+    /// settings is dropped when the system says they changed.
+    private static let settingsObserver: NSObjectProtocol = NotificationCenter.default.addObserver(
+        forName: NSLocale.currentLocaleDidChangeNotification, object: nil, queue: nil) { _ in forgetDeviceSettings() }
+
+    static func forgetDeviceSettings() {
+        hourCycleLock.lock()
+        hourCycle = [:]
+        shownTimes = [:]
+        cachedDisplayLocale = nil
+        hourCycleLock.unlock()
+    }
 
     /// "18:45" → "오후 6:45" or "18:45", following the device setting. Text in the app's language.
     static func display(_ value: String, uses24Hour: Bool = deviceUses24Hour()) -> String {
+        let key = uses24Hour ? "H" + value : value
+        hourCycleLock.lock()
+        let known = shownTimes[key]
+        hourCycleLock.unlock()
+        if let known { return known }
         guard let (hour, minute) = components(value) else { return value }
         let locale = displayLocale
         let formatter = DayKey.formatter(template: uses24Hour ? "HHmm" : "hmma", locale: locale, fixed: uses24Hour ? "HH:mm" : nil)
-        return formatter.string(from: clock(hour, minute))
+        let shown = formatter.string(from: clock(hour, minute))
+        hourCycleLock.lock()
+        shownTimes[key] = shown
+        hourCycleLock.unlock()
+        return shown
     }
+
+    /// Times as shown, by stored value (at most 1,440 a clock): cells and rows ask on every render.
+    nonisolated(unsafe) private static var shownTimes: [String: String] = [:]
 
     /// A fixed date carrying only the wall-clock time (formatting needs a Date).
     private static func clock(_ hour: Int, _ minute: Int) -> Date {
@@ -112,8 +140,16 @@ enum TimeRules {
 
     /// The app's display language with the person's region, so en-GB reads "25 Nov 2026" while the
     /// strings come from en.lproj. A localization that names its own region (es-419, pt-BR, zh-HK) keeps it.
+    /// Worked out once and kept until the device settings change: every date label and time on
+    /// screen asks for it.
     static var displayLocale: Locale {
-        locale(localization: Bundle.main.preferredLocalizations.first ?? "en", region: Locale.current.region)
+        _ = settingsObserver
+        hourCycleLock.lock()
+        defer { hourCycleLock.unlock() }
+        if let cachedDisplayLocale { return cachedDisplayLocale }
+        let locale = locale(localization: Bundle.main.preferredLocalizations.first ?? "en", region: Locale.current.region)
+        cachedDisplayLocale = locale
+        return locale
     }
 
     static func locale(localization: String, region: Locale.Region?) -> Locale {
