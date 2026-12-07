@@ -139,7 +139,7 @@ struct PaneContainer: View {
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom))
             } else if let editorDay = app.editorDay {
                 EditorView(day: editorDay, focusItem: app.editorFocusItem, startsWithKeyboard: app.editorStartsWithKeyboard,
-                           allowsKeyboard: editorAllowsKeyboard)
+                           allowsKeyboard: editorAllowsKeyboard, store: store)
                     .id(editorDay)
                     .environment(\.barTextScaling, BrandFont.barScaling(paneWidth: day.width))
                     .environment(\.drawsOwnBackground, !panes && !foldSide)

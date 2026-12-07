@@ -54,13 +54,17 @@ struct EditorView: View {
     }
 
 
-    init(day: DayKey, focusItem: UUID?, startsWithKeyboard: Bool = true, allowsKeyboard: Bool = true, startsSelecting: Bool = false) {
+    /// `store` fills the editor from its first frame (`setUp` reads it again on appear). Without it
+    /// the ⋯ button came in a moment after ✓, and on iOS 27 (iPhone Duo) ✓'s touch and VoiceOver
+    /// area then took the ⋯ button's place as well, so a tap on ✓'s centre opened 조각 선택.
+    init(day: DayKey, focusItem: UUID?, startsWithKeyboard: Bool = true, allowsKeyboard: Bool = true, startsSelecting: Bool = false,
+         store: RecordStore? = nil) {
         self.allowsKeyboard = allowsKeyboard
         self.startsSelecting = startsSelecting
         self.focusItem = focusItem
         _keyboardWanted = State(initialValue: startsWithKeyboard)
         _wholeDay = State(initialValue: !startsWithKeyboard)
-        _model = State(initialValue: EditorModel(day: day, items: [], draft: nil))
+        _model = State(initialValue: EditorModel(day: day, items: store?.items(on: day) ?? [], draft: store?.draft(for: day)))
     }
 
     var body: some View {
