@@ -180,7 +180,8 @@ struct SampleTourHost: View {
                 // The story row opens the real writing screen on the sample journal.
                 StoryEditorView(day: day).id("story" + day.string)
             } else if let day = tour.app.editorDay {
-                EditorView(day: day, focusItem: tour.app.editorFocusItem, startsWithKeyboard: tour.app.editorStartsWithKeyboard)
+                EditorView(day: day, focusItem: tour.app.editorFocusItem, startsWithKeyboard: tour.app.editorStartsWithKeyboard,
+                           store: tour.store)
                     .id(day)
             } else {
                 ExploreView()

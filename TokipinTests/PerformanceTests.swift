@@ -56,6 +56,10 @@ final class PerformanceTests: XCTestCase {
         await reread.load()
         Self.report(String(format: "PERF load: %.2f ms", (CFAbsoluteTimeGetCurrent() - start) * 1000))
         XCTAssertEqual(reread.records.count, store.records.count)
+        // The index is made in the background after loading; the first search finds it ready.
+        try await Task.sleep(for: .seconds(1))
+        time("search 산책 (first after launch)") { XCTAssertFalse(reread.search("산책").isEmpty) }
+        XCTAssertEqual(reread.search("산책").map(\.id), store.search("산책").map(\.id))
 
         let months = CalendarRange.months(from: MonthKey(year: 2016, month: 11), through: Self.today.monthKey)
         // 월간: one MonthGrid per month asks for its days.
@@ -82,6 +86,7 @@ final class PerformanceTests: XCTestCase {
         let check = RecordStore(directory: dir, defaults: UserDefaults(suiteName: UUID().uuidString)!)
         await check.load()
         XCTAssertEqual(check.records, store.records)
+        try time("export", repeat: 3) { _ = try store.exportData() }
         try time("save one day", repeat: 5) {
             try store.save(day: Self.today, items: [RecordItem(kind: .word, value: "측정")])
         }
@@ -104,5 +109,32 @@ final class PerformanceTests: XCTestCase {
         XCTAssertFalse(store.recordedYears.contains(2001))
         XCTAssertEqual(store.earliestDay, first)
         XCTAssertTrue(store.search("옛날").isEmpty)
+    }
+    /// Per-render costs that every calendar cell and text pays: the brand font for a text size,
+    /// the widest day number a month grid measures, and one editor/story keystroke's draft write.
+    func testRenderAndTypingCosts() async throws {
+        let sizes: [CGFloat] = [7, 9.5, 11, 12, 13, 14, 15, 16, 17, 18, 20, 30]
+        let traits = UITraitCollection(preferredContentSizeCategory: .large)
+        time("brand font x1000", repeat: 3) {
+            for i in 0..<1000 { _ = BrandFont.uiFont(sizes[i % sizes.count], i % 2 == 0 ? .regular : .semibold, compatibleWith: traits) }
+        }
+        time("month grid measure x100", repeat: 3) {
+            for _ in 0..<100 {
+                let font = CalendarText.font(14, .semibold, .large)
+                _ = CalendarText.widestDayNumber(font)
+            }
+        }
+        let (store, _) = try await loadedStore()
+        let day = Self.today
+        var draft = Draft(day: day, items: store.items(on: day), kind: .word, raw: "", editingID: nil, changed: true)
+        time("editor keystroke draft x50") {
+            for i in 0..<50 {
+                draft.raw = String(repeating: "가", count: i % 20 + 1)
+                store.updateDraft(draft, for: day)
+            }
+        }
+        time("story keystroke draft x50") {
+            for i in 0..<50 { store.updateStoryDraft(String(repeating: "나", count: i + 1), for: day) }
+        }
     }
 }

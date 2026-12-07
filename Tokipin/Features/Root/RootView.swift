@@ -41,7 +41,11 @@ struct RootView: View {
         .usageSharingInvitation(isPresented: $inviteFromExplore, onJoin: { usage.setEnabled(true) })
         .task { await load() }
         // The month may roll over while the app is in the background or the time zone changes.
-        .onChange(of: scenePhase) { _, phase in if phase == .active { refreshToday() } }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { refreshToday() }
+            // Drafts are written in the background; have them on disk before the app is suspended.
+            if phase == .background { store.finishDraftWrites() }
+        }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in refreshToday() }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in refreshToday() }
     }
@@ -58,7 +62,6 @@ struct RootView: View {
 
     private func load() async {
         showSkeleton = false
-        let started = Date()
         let slow = Task {
             try? await Task.sleep(for: .milliseconds(350))
             if !Task.isCancelled {
@@ -68,9 +71,6 @@ struct RootView: View {
         }
         await store.load()
         slow.cancel()
-        // Long enough to be seen as a splash, never longer than the read itself needs.
-        let remaining = 0.6 - Date().timeIntervalSince(started)
-        if remaining > 0 { try? await Task.sleep(for: .seconds(remaining)) }
         defer { hideSplash() }
         guard store.state == .loaded, !didRoute else { return }
         didRoute = true
