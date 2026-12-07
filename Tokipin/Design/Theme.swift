@@ -122,8 +122,33 @@ enum BrandFont {
             .scaledValue(for: value, compatibleWith: UITraitCollection(preferredContentSizeCategory: category))
     }
 
+    private struct FontKey: Hashable {
+        let size: CGFloat
+        let weight: Font.Weight
+        let style: UIFont.TextStyle
+        let scaling: Scaling
+        let category: UIContentSizeCategory
+    }
+    nonisolated(unsafe) private static var fonts: [FontKey: UIFont] = [:]
+    private static let fontsLock = NSLock()
+
+    /// Every text asks for its font on each render (a month screen has a few hundred), and building
+    /// one from the variable font's descriptor took about 0.05 ms, so each size is made once per
+    /// text size. Calls without traits follow the current traits and are not kept.
     static func uiFont(_ size: CGFloat, _ weight: Font.Weight = .regular, relativeTo style: UIFont.TextStyle = .body,
                        scaling: Scaling = .full, compatibleWith traits: UITraitCollection? = nil) -> UIFont {
+        guard let traits else { return makeFont(size, weight, relativeTo: style, scaling: scaling, compatibleWith: nil) }
+        let key = FontKey(size: size, weight: weight, style: style, scaling: scaling, category: traits.preferredContentSizeCategory)
+        fontsLock.lock()
+        defer { fontsLock.unlock() }
+        if let font = fonts[key] { return font }
+        let font = makeFont(size, weight, relativeTo: style, scaling: scaling, compatibleWith: traits)
+        fonts[key] = font
+        return font
+    }
+
+    private static func makeFont(_ size: CGFloat, _ weight: Font.Weight, relativeTo style: UIFont.TextStyle,
+                                 scaling: Scaling, compatibleWith traits: UITraitCollection?) -> UIFont {
         let w = numericWeight(weight)
         let noto = UIFontDescriptor(fontAttributes: [
             .name: "NotoSansKR-Thin",

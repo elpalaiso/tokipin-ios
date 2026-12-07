@@ -97,8 +97,20 @@ enum CalendarText {
         BrandFont.uiFont(size, weight, scaling: .full, compatibleWith: traits(typeSize))
     }
 
+    /// Measured widths, kept: the month grid measures its number and preview fonts for every month
+    /// it draws, and the same few texts in the same few fonts come back on every scroll.
+    private struct Measured: Hashable { let text: String; let font: UIFont }
+    nonisolated(unsafe) private static var widths: [Measured: CGFloat] = [:]
+    private static let widthsLock = NSLock()
+
     static func width(_ text: String, _ font: UIFont) -> CGFloat {
-        (text as NSString).size(withAttributes: [.font: font]).width
+        let key = Measured(text: text, font: font)
+        widthsLock.lock()
+        defer { widthsLock.unlock() }
+        if let width = widths[key] { return width }
+        let width = (text as NSString).size(withAttributes: [.font: font]).width
+        widths[key] = width
+        return width
     }
 
     /// The widest of `texts` in `font`.

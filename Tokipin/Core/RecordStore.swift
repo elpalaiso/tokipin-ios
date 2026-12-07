@@ -72,9 +72,14 @@ final class RecordStore {
     private(set) var recordedMonths: Set<MonthKey> = []
     private(set) var recordedYears: Set<Int> = []
     private(set) var earliestDay: DayKey?
-    /// Lower-cased search text, built on the first search after a change.
-    @ObservationIgnored private var searchIndex: [(day: DayKey, item: RecordItem?, story: String?, text: NSString, date: NSString, label: NSString)]?
+    /// Lower-cased search text per day, in the locale it was made for. Built in the background
+    /// after loading (or on the first search); a write remakes only the days it changed.
+    @ObservationIgnored private var searchEntries: [DayKey: [SearchEntry]]?
     @ObservationIgnored private var searchIndexLocale = ""
+    /// Days written since `searchEntries` was made.
+    @ObservationIgnored private var staleSearchDays: Set<DayKey> = []
+    /// Bumped on every full reindex so a background build never lands on other records.
+    @ObservationIgnored private var indexGeneration = 0
     /// Encoded JSON per saved day (see `write`).
     @ObservationIgnored private var dayJSON: [DayKey: Data] = [:]
     /// Bumped on every write so a background cache fill never lands on newer data.
@@ -129,6 +134,8 @@ final class RecordStore {
         let draftURL = files.draftURL
         let draftsURL = files.draftsURL
         let storyDraftsURL = files.storyDraftsURL
+        // Another store on the same folder may still be writing its drafts (tests, a reload).
+        DraftFiles.shared.flush()
         let result: Result<(RecordArchive?, [Draft], [String: String]), Error> = await Task.detached(priority: .userInitiated) {
             do {
                 var archive: RecordArchive?
@@ -140,6 +147,12 @@ final class RecordStore {
                 var drafts = (try? Data(contentsOf: draftsURL)).flatMap { try? JSONDecoder.tokipin.decode([Draft].self, from: $0) } ?? []
                 if drafts.isEmpty, let old = (try? Data(contentsOf: draftURL)).flatMap({ try? JSONDecoder.tokipin.decode(Draft.self, from: $0) }) {
                     drafts = [old]
+                }
+                // The single-draft file of early builds: read once above, replaced by drafts.json.
+                if !drafts.isEmpty, FileManager.default.fileExists(atPath: draftURL.path) {
+                    if (try? JSONEncoder.tokipin.encode(drafts).write(to: draftsURL, options: .atomic)) != nil {
+                        try? FileManager.default.removeItem(at: draftURL)
+                    }
                 }
                 let storyDrafts = (try? Data(contentsOf: storyDraftsURL)).flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
                 return .success((archive, drafts, storyDrafts))
@@ -168,6 +181,7 @@ final class RecordStore {
             })
             reindex()
             primeDayJSON()
+            prepareSearch()
             // A draft identical to what is saved holds nothing to resume.
             self.drafts = Dictionary(drafts.map { ($0.day, $0) }, uniquingKeysWith: { a, _ in a })
                 .filter { day, draft in !(draft.raw.isEmpty && draft.items == (records[day] ?? [])) }
@@ -222,6 +236,7 @@ final class RecordStore {
         stories = nextStories
         if items.isEmpty, storyDrafts[day] != nil { updateStoryDraft(nil, for: day) }
         reindex(month: day.monthKey)
+        staleSearchDays.insert(day)
     }
 
     /// Saves or removes (nil) the day's story; the day's updatedAt changes. A day without moments
@@ -338,7 +353,9 @@ final class RecordStore {
         recordedMonths = Set(index.keys)
         recordedYears = Set(index.keys.map(\.year))
         earliestDay = records.keys.min()
-        searchIndex = nil
+        searchEntries = nil
+        staleSearchDays = []
+        indexGeneration += 1
     }
 
     /// One month changed (a day saved or removed).
@@ -348,7 +365,6 @@ final class RecordStore {
         if days.isEmpty { recordedMonths.remove(month) } else { recordedMonths.insert(month) }
         recordedYears = Set(recordedMonths.map(\.year))
         earliestDay = monthIndex[recordedMonths.min() ?? month]?.first
-        searchIndex = nil
     }
 
     /// Writes the whole archive atomically. Each day's JSON is cached, so saving one day
@@ -400,6 +416,7 @@ final class RecordStore {
         updatedAt = nextUpdated
         stories = nextStories
         reindex()
+        prepareSearch()
         drafts = [:]
         writeDrafts()
         storyDrafts = [:]
@@ -426,19 +443,13 @@ final class RecordStore {
         writeDrafts()
     }
 
+    /// Drafts change on every keystroke, so their file is written off the main thread (only the
+    /// newest state, see `DraftFiles`). Drafts stay in memory; losing the on-disk copy is not fatal.
     private func writeDrafts() {
         guard let files else { return }
-        do {
-            try FileManager.default.createDirectory(at: files.directory, withIntermediateDirectories: true)
-            if drafts.isEmpty {
-                try? FileManager.default.removeItem(at: files.draftsURL)
-            } else {
-                let list = drafts.keys.sorted().map { drafts[$0]! }
-                try JSONEncoder.tokipin.encode(list).write(to: files.draftsURL, options: .atomic)
-            }
-            try? FileManager.default.removeItem(at: files.draftURL)
-        } catch {
-            // Drafts stay in memory; losing the on-disk copy is not fatal.
+        let list = drafts.keys.sorted().map { drafts[$0]! }
+        DraftFiles.shared.write(to: files.draftsURL, in: files.directory) {
+            list.isEmpty ? nil : try? JSONEncoder.tokipin.encode(list)
         }
     }
 
@@ -455,18 +466,14 @@ final class RecordStore {
 
     private func writeStoryDrafts() {
         guard let files else { return }
-        do {
-            if storyDrafts.isEmpty {
-                try? FileManager.default.removeItem(at: files.storyDraftsURL)
-            } else {
-                try FileManager.default.createDirectory(at: files.directory, withIntermediateDirectories: true)
-                let byKey = Dictionary(uniqueKeysWithValues: storyDrafts.map { ($0.key.string, $0.value) })
-                try JSONEncoder.tokipin.encode(byKey).write(to: files.storyDraftsURL, options: .atomic)
-            }
-        } catch {
-            // Kept in memory; losing the on-disk copy is not fatal.
+        let byKey = Dictionary(uniqueKeysWithValues: storyDrafts.map { ($0.key.string, $0.value) })
+        DraftFiles.shared.write(to: files.storyDraftsURL, in: files.directory) {
+            byKey.isEmpty ? nil : try? JSONEncoder.tokipin.encode(byKey)
         }
     }
+
+    /// Waits for draft files still being written (before the app is suspended).
+    func finishDraftWrites() { DraftFiles.shared.flush() }
 
     // MARK: Queries
 
@@ -500,30 +507,12 @@ final class RecordStore {
             kindLabel($0).compare(q, options: .caseInsensitive, range: nil, locale: locale) == .orderedSame
         }
         let storyKind = storyLabel.compare(q, options: .caseInsensitive, range: nil, locale: locale) == .orderedSame
-        if searchIndex == nil || searchIndexLocale != locale.identifier {
-            searchIndexLocale = locale.identifier
-            let labeler = DayKey.labeler(locale: locale)
-            let spoken = DayKey.formatter(template: "yMMMMdEEEE", locale: locale)
-            searchIndex = sortedDays.flatMap { day in
-                let date = (day.dotted + " " + day.string) as NSString
-                // The date as the app shows and reads it ("Wed, 25 Nov 2026", "Wednesday 25 November 2026").
-                let label = Self.searchForm(labeler(day) + "\n" + spoken.string(from: day.date), locale: locale) as NSString
-                var entries = (records[day] ?? []).map { item in
-                    // Times match as stored ("18:45") and as shown ("6:45 PM").
-                    let text = item.kind == .time ? item.value + "\n" + item.displayValue : item.value
-                    return (day, Optional(item), String?.none, Self.searchForm(text, locale: locale) as NSString, date, label)
-                }
-                if let story = stories[day] {
-                    entries.append((day, nil, story, Self.searchForm(story, locale: locale) as NSString, date, label))
-                }
-                return entries
-            }
-        }
+        let entries = searchIndex(locale: locale)
         var results: [SearchResult] = []
         // Dates only match queries made of digits and separators ("11.25", "2026.11").
         let datelike = q.count >= 2 && q.allSatisfy { $0.isNumber || $0 == "." || $0 == "-" }
         let labelLike = q.count >= 3
-        for entry in searchIndex! {
+        for day in sortedDays { for entry in entries[day] ?? [] {
             let dateMatch = (datelike && entry.date.range(of: q, options: .literal).location != NSNotFound)
                 || (labelLike && entry.label.range(of: q, options: .literal).location != NSNotFound)
             let kindMatch = entry.item.map { $0.kind == kind } ?? storyKind
@@ -531,13 +520,74 @@ final class RecordStore {
                 results.append(SearchResult(day: entry.day, item: entry.item,
                                             story: entry.story.map { DayStory.snippet($0, query: query, locale: locale) }))
             }
-        }
+        } }
         return results
+    }
+
+    /// One indexed moment or story.
+    struct SearchEntry: @unchecked Sendable {
+        let day: DayKey
+        let item: RecordItem?
+        let story: String?
+        let text: NSString
+        let date: NSString
+        let label: NSString
+    }
+
+    /// The index for `locale`, made whole when missing and brought up to date for written days.
+    private func searchIndex(locale: Locale) -> [DayKey: [SearchEntry]] {
+        if searchEntries == nil || searchIndexLocale != locale.identifier {
+            searchEntries = Self.searchEntries(records: records, stories: stories, locale: locale)
+            searchIndexLocale = locale.identifier
+            staleSearchDays = []
+        } else if !staleSearchDays.isEmpty {
+            let fresh = Self.searchEntries(records: records.filter { staleSearchDays.contains($0.key) }, stories: stories, locale: locale)
+            for day in staleSearchDays { searchEntries![day] = fresh[day] }
+            staleSearchDays = []
+        }
+        return searchEntries!
+    }
+
+    /// Makes the search index off the main thread, so the first search after launch does not wait
+    /// for it (about 0.08 s for ten years of records on a Mac, more on a phone).
+    func prepareSearch(locale: Locale = TimeRules.displayLocale) {
+        guard searchEntries == nil else { return }
+        let records = records, stories = stories, generation = indexGeneration
+        Task.detached(priority: .utility) {
+            let entries = Self.searchEntries(records: records, stories: stories, locale: locale)
+            await MainActor.run {
+                guard self.indexGeneration == generation, self.searchEntries == nil else { return }
+                self.searchEntries = entries
+                self.searchIndexLocale = locale.identifier
+            }
+        }
+    }
+
+    nonisolated private static func searchEntries(records: [DayKey: [RecordItem]], stories: [DayKey: String], locale: Locale) -> [DayKey: [SearchEntry]] {
+        let labeler = DayKey.labeler(locale: locale)
+        let spoken = DayKey.formatter(template: "yMMMMdEEEE", locale: locale)
+        var index: [DayKey: [SearchEntry]] = [:]
+        index.reserveCapacity(records.count)
+        for (day, items) in records {
+            let date = (day.dotted + " " + day.string) as NSString
+            // The date as the app shows and reads it ("Wed, 25 Nov 2026", "Wednesday 25 November 2026").
+            let label = searchForm(labeler(day) + "\n" + spoken.string(from: day.date), locale: locale) as NSString
+            var entries = items.map { item in
+                // Times match as stored ("18:45") and as shown ("6:45 PM").
+                let text = item.kind == .time ? item.value + "\n" + item.displayValue : item.value
+                return SearchEntry(day: day, item: item, story: nil, text: searchForm(text, locale: locale) as NSString, date: date, label: label)
+            }
+            if let story = stories[day] {
+                entries.append(SearchEntry(day: day, item: nil, story: story, text: searchForm(story, locale: locale) as NSString, date: date, label: label))
+            }
+            index[day] = entries
+        }
+        return index
     }
 
     /// Lower-cased in the app locale, with formatter spaces (narrow/no-break, thin) turned into
     /// plain spaces so a typed "6:45 PM" matches the formatted "6:45\u{202F}PM".
-    static func searchForm(_ text: String, locale: Locale) -> String {
+    nonisolated static func searchForm(_ text: String, locale: Locale) -> String {
         let lowered = text.lowercased(with: locale)
         // Most strings hold none of these spaces: one scan, no copy.
         guard lowered.unicodeScalars.contains(where: isSpecialSpace) else { return lowered }
@@ -547,7 +597,7 @@ final class RecordStore {
     }
 
     /// Narrow no-break, no-break, thin and figure spaces that formatters put in dates and times.
-    private static func isSpecialSpace(_ scalar: Unicode.Scalar) -> Bool {
+    nonisolated private static func isSpecialSpace(_ scalar: Unicode.Scalar) -> Bool {
         switch scalar.value {
         case 0x202F, 0x00A0, 0x2009, 0x2007: true
         default: false
@@ -601,6 +651,7 @@ final class RecordStore {
             updatedAt = stamps
             stories = nextStories
             reindex()
+            prepareSearch()
         }
         return summary
     }
@@ -626,4 +677,38 @@ extension JSONDecoder {
         decoder.dateDecodingStrategy = .iso8601
         return decoder
     }
+}
+
+/// Writes draft files in order on one background queue. A file asked for again before its write
+/// starts is written once, with the newest content (typing produces one request per keystroke).
+final class DraftFiles: @unchecked Sendable {
+    static let shared = DraftFiles()
+
+    private let queue = DispatchQueue(label: "com.tokipin.app.drafts", qos: .utility)
+    private let lock = NSLock()
+    /// The newest content per file not yet written; the closure returns nil to remove the file.
+    private var pending: [URL: @Sendable () -> Data?] = [:]
+
+    func write(to url: URL, in directory: URL, _ content: @escaping @Sendable () -> Data?) {
+        lock.lock()
+        let queued = pending[url] != nil
+        pending[url] = content
+        lock.unlock()
+        guard !queued else { return }
+        queue.async { [self] in
+            lock.lock()
+            let next = pending.removeValue(forKey: url)
+            lock.unlock()
+            guard let next else { return }
+            if let data = next() {
+                try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+                try? data.write(to: url, options: .atomic)
+            } else {
+                try? FileManager.default.removeItem(at: url)
+            }
+        }
+    }
+
+    /// Returns once every write asked for so far is on disk.
+    func flush() { queue.sync {} }
 }
