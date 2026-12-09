@@ -74,4 +74,22 @@ final class LaunchMonthUITests: XCTestCase {
         XCTAssertTrue(waitNearTop(yearTitle, timeout: 5), "연간 did not open on this year")
         shot("year")
     }
+
+    /// From the first month of a long journal, one tap of 오늘 lands on today's month (0.2.1 and
+    /// 0.2.2 needed several taps: each went only part of the way).
+    func testOneTapOfTodayFromTheFirstMonth() {
+        XCTAssertTrue(waitNearTop(monthTitle(thisMonth)))
+        let window = app.windows.firstMatch
+        var swipes = 0
+        while nearTop(monthTitle("2017년 5월")) == nil && swipes < 60 {
+            window.swipeDown(velocity: .fast)
+            swipes += 1
+        }
+        XCTAssertNotNil(nearTop(monthTitle("2017년 5월")), "could not scroll back to the first month")
+        sleep(1)
+        app.buttons["오늘"].firstMatch.tap()
+        sleep(2)
+        shot("after one tap of 오늘")
+        XCTAssertNotNil(nearTop(monthTitle(thisMonth)), "one tap of 오늘 did not reach today's month")
+    }
 }

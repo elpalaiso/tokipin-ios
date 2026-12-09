@@ -63,6 +63,8 @@ struct YearView: View {
                 openGap(for: year)
                 Task { @MainActor in
                     withAnimation(.easeOut(duration: InteractionRules.commitDuration)) {
+                        // As in the month list: the position binding carries a move to a far year.
+                        visibleYear = year
                         proxy.scrollTo(year, anchor: .top)
                     }
                 }
