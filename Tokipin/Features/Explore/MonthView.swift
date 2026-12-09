@@ -77,6 +77,10 @@ struct MonthView: View {
                     openGap(for: month)
                     Task { @MainActor in
                         withAnimation(.easeOut(duration: InteractionRules.commitDuration)) {
+                            // The position binding carries the move: a `scrollTo` alone into a month
+                            // far from the ones laid out did nothing, so 오늘 from years back needed
+                            // several taps. `scrollTo` then places it at the requested height.
+                            visibleMonth = month
                             proxy.scrollTo(month, anchor: UnitPoint(x: 0.5, y: request.anchorY ?? 0))
                         }
                     }
