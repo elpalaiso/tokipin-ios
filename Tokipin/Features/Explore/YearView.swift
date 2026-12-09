@@ -52,7 +52,10 @@ struct YearView: View {
                 guard !didInitialScroll else { return }
                 didInitialScroll = true
                 openGap(for: app.focusedMonth.year)
-                proxy.scrollTo(clamped(app.focusedMonth.year), anchor: .top)
+                // Same as the month list: the position binding owns where the list starts.
+                let year = clamped(app.focusedMonth.year)
+                visibleYear = year
+                proxy.scrollTo(year, anchor: .top)
             }
             .onChange(of: app.reveal) { _, request in
                 guard let request, (shownLevel ?? app.level) == .year else { return }

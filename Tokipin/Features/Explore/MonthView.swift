@@ -63,7 +63,12 @@ struct MonthView: View {
                     guard !didInitialScroll else { return }
                     didInitialScroll = true
                     openGap(for: app.focusedMonth)
-                    proxy.scrollTo(clamped(app.focusedMonth), anchor: .top)
+                    // The position binding owns where the list starts: a `scrollTo` this early can
+                    // come before the list has its size and be dropped, leaving the list at its first
+                    // month (0.2.1, when the first frame stopped building the other levels).
+                    let month = clamped(app.focusedMonth)
+                    visibleMonth = month
+                    proxy.scrollTo(month, anchor: .top)
                 }
                 .onChange(of: app.reveal) { _, request in
                     guard let request, (shownLevel ?? app.level) == .month else { return }

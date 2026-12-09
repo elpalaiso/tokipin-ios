@@ -97,6 +97,11 @@ final class LayoutAuditTests: XCTestCase {
                 window.makeKeyAndVisible()
                 window.layoutIfNeeded()
                 try? await Task.sleep(for: .milliseconds(450))
+                // A screen that animates in on appear (the editor's selection header) can still be
+                // mid-transition here: look once more before reporting, so only what stays counts.
+                if !LayoutAudit.problems(in: window.bounds).isEmpty {
+                    try? await Task.sleep(for: .milliseconds(900))
+                }
                 let combination = Combination(width: width, size: size)
                 for problem in LayoutAudit.problems(in: window.bounds) {
                     report.append("\(combination): \(problem)")
